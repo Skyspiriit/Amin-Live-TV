@@ -852,7 +852,10 @@ class MainActivity : Activity() {
         }
         youTubePlayer = player
         content.addView(player.view, frame(-1, -1))
-        channelName = CinematicUi.playerTitle(this, selected.name)
+        channelName = CinematicUi.playerTitle(this, selected.name).apply {
+            // Leave room for documentary actions on the opposite upper edge.
+            maxWidth = dp((resources.configuration.screenWidthDp - 400).coerceAtLeast(240))
+        }
         content.addView(channelName, frame(-2, -2, Gravity.TOP or Gravity.START).apply {
             topMargin = dp(20)
             marginStart = dp(32)
@@ -863,8 +866,9 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         content.addView(message, frame(-2, -2, Gravity.CENTER))
-        content.addView(controls, frame(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
-            bottomMargin = dp(20)
+        content.addView(controls, frame(-2, -2, Gravity.TOP or Gravity.END).apply {
+            // Keep the original upper placement clear of YouTube captions and bottom branding.
+            topMargin = dp(20)
             marginEnd = dp(32)
         })
         install(content)

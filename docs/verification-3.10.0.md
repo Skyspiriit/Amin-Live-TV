@@ -7,8 +7,8 @@ Baseline: latest `main` at `d8aaa60`; its production application is 3.9.2/code 1
 ## Build and identity
 
 - Debug preview, instrumentation APK and signed release candidate built with JDK 17, Gradle 8.13 and SDK/Build Tools 35.
-- Release candidate: **3.10.0 / versionCode 19**, `com.enigma.aminlivetv`, **4,572,681 bytes (4.36 MiB)**. It is 646,791 bytes smaller than the published 3.9.2 APK. No new runtime dependency or architecture restriction was added; the existing ARMv7-compatible platform player remains.
-- Release APK SHA-256: `d468aee2f7bb8b310c51d59e677ef1f6a6519e7ec1480569dfbe040872b8ce77`.
+- Release candidate: **3.10.0 / versionCode 19**, `com.enigma.aminlivetv`, **4,572,429 bytes (4.36 MiB)**. It is 647,043 bytes smaller than the published 3.9.2 APK. No new runtime dependency or architecture restriction was added; the existing ARMv7-compatible platform player remains.
+- Release APK SHA-256: `2ba0c818a7250a4f703c918b4f28ca9bec7210a23f41a10aa879e531eef7f253`.
 - Signature verified with the existing certificate, matching the checksum-verified published 3.9.2 APK: `ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`. Package/version and alignment checks passed. The production candidate is not debuggable.
 - Preview package is **`com.enigma.aminlivetv.qa`**, label **Amin TV Preview**; it cannot replace production. Ordinary previews suppress production APK update offers. Local test-catalogue updater fixtures remain supported.
 - Existing signing material was used locally; no key or credential was copied into source, public artifacts, cloud environments or GitHub secrets.
@@ -47,13 +47,14 @@ The subsequent API 30 runs passed all six tests at both resolutions, but their a
 
 ## Documentary controls and saved round — emulator QA app
 
-Existing tile `doc-arte-reportage` (DW selection) built a **25-distinct-video** round through its approved existing playlist.
+Existing tile `doc-arte-reportage` (DW selection) retained a **25-distinct-video** round through its approved existing playlist. The final caption-area correction was checked again using actual playback.
 
 - Remote pause kept the current video and saved queue position.
-- Remote **مستند بعدی** advanced from position 0 to 1 and played the next video.
-- Back advanced the saved position from 1 to 2 and returned to the grid.
-- A process restart/reopen retained the exact same round and began its next video near zero (**0.842769 seconds**).
-- Accelerated natural completion advanced automatically to position 3 and played the next video near zero (**0.950613 seconds**).
+- Remote **مستند بعدی** advanced from position 4 to 5 and played the next video.
+- Back advanced the saved position from 5 to 6 and returned to the grid.
+- A process restart/reopen retained the exact same round and began its next video near zero (**0.584705 seconds**).
+- Accelerated natural completion advanced automatically to position 8 and played the next video near zero (**1.336318 seconds**).
+- The original upper control placement leaves the lower YouTube caption/branding area clear; the opposite title is width-bounded. No subtitle or player policy changed.
 - The existing documentary Persian-subtitle request remained enabled. This confirms policy, not the availability or translation quality of every video's captions.
 
 Full 25-video live rollover, refresh failure, unavailable-source recovery and cross-tile repeat avoidance were not all re-exercised online. Existing unit tests cover distinct/capped rounds, unavailable exclusions, unseen/least-recent preference and exhaustion without wrapping. Queue/source-refresh code and subtitle policy are byte-for-byte unchanged. WildEarth live/fallback code is unchanged and was not independently played in this checkpoint.
@@ -64,7 +65,7 @@ The published **3.9.2/code 18** APK played native `sport1` and the first Hezarto
 
 The signed **3.10.0/code 19** candidate then installed with `install -r --user 0` on the disposable emulator, with no uninstall or data clearing. Live and series continuation survived. Saffron migrated to Golden Cinema; both intro switches remained on. The retained live station rendered frames again and the retained episode played again. The native playback confirmation requires both a rendered first frame and active playback. Exact fractional resume timing was measured in the separate QA test above, not introspected inside the non-debuggable signed release.
 
-The final visual pass reduced the live channel strip to 52dp items with a lighter shared scrim. Both API 34 resolution suites and the real signed upgrade/live playback check were repeated on this final binary.
+The final visual pass reduced the live channel strip to 52dp items with a lighter shared scrim. Both API 34 resolution suites, actual documentary playback/queue checks and the real signed upgrade/live playback check were repeated after the final caption-area correction.
 
 ## Startup and rendering
 

@@ -4,27 +4,28 @@
   "physicalDevice": false,
   "tile": "doc-arte-reportage",
   "first": {
-    "position": 0,
-    "videoId": "qUY5slpcUf0",
+    "position": 4,
+    "videoId": "qrvkHyYIUyE",
     "roundSize": 25,
     "subtitlesRequested": true
   },
   "pauseKeptQueuePosition": true,
   "remoteNext": {
-    "position": 1,
-    "videoId": "s-HIt_XPyqU"
+    "position": 5,
+    "videoId": "XxyEE_BB5yE"
   },
   "backAdvancedQueue": true,
   "processRestartPreservedRound": true,
   "reopened": {
-    "position": 2,
-    "videoId": "iQuwhR99YdA",
-    "seconds": 0.8427691621246338
+    "position": 6,
+    "videoId": "DsP5oP62fU8",
+    "seconds": 0.5847048912811279
   },
   "naturalCompletionAdvancedAutomatically": {
-    "position": 3,
-    "videoId": "YJLzd8EK__g",
-    "seconds": 0.9506129923706055
+    "position": 8,
+    "videoId": "Kd8kxPa7SFM",
+    "seconds": 1.3363182002716065
   },
-  "ok": true
+  "ok": true,
+  "previewApkSha256": "c1d401326ef28b28ad3d988dc47f4fea18824623aaf0e28059bc0c060b2b74d5"
 }

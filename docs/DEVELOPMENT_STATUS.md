@@ -22,6 +22,8 @@ Evidence: [verification](verification-3.10.0.md), [before/after gallery](cinemat
 
 The final live-player strip uses 52dp items and a lighter shared scrim. The two API 34 suites and the actual signed-upgrade/native/series check were repeated successfully after this final polish.
 
+Documentary actions retain their original upper placement with the new styling; this keeps the lower YouTube caption/branding area clear. The title width is bounded to avoid colliding with those actions. No player/subtitle policy changes.
+
 ## Preserved baseline / concurrent work
 
 The complete catalogue remains revision 12 with 38 Iranian series / 1,134 episode records; its bytes are unchanged. Media3, official YouTube playback/fallback, subtitles, documentary queue/health logic, updater verification and all viewing-store formats are preserved.
