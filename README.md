@@ -64,17 +64,9 @@ Sports remains a single grid: native live channels first, then official full-mat
 
 The small 3.9.2 app update enables Sports programmes and curated lists in the existing YouTube player. Revision 12 remains safe for older clients, which skip the new Sports programmes and keep Persian Chess in its original group. Future Sports selections can be updated through the catalogue alone. The existing Persian subtitle policy applies to the moved chess playlist and new replay collections; native sports playback is unchanged. The Xiaomi installation was left untouched.
 
-## Planned next version — optional yt-dlp catalogue discovery (not implemented)
+## Development roadmap
 
-**Status: roadmap only.** Do not bundle yt-dlp or Python in the Android TV APK, change the existing playback engines, or mark this work as delivered in 3.9.2. Evaluate this as a separate, off-device catalogue-maintenance utility in the next development cycle.
-
-- **Discovery:** Use `yt-dlp` on a developer computer or CI runner, if appropriate, to inspect *official and permitted* sports, documentary, nature, science, film and series YouTube sources. Find candidate full-length videos, complete matches, official event replays and new uploads rather than automatically adding every item from a channel feed.
-- **Metadata:** Extract stable video IDs and useful metadata (title, uploader/channel, duration, upload date, playlist membership, available formats and caption language availability). Distinguish a video's upload date from the date a playable link was added to a third-party website; do not equate them.
-- **Subtitles:** Use caption metadata for *availability checks only*. Preserve the current YouTube IFrame player's Persian-caption / auto-translation mechanism; do not download or proxy subtitle files to the TV or add live translation.
-- **Verification:** Review source legitimacy, rights, relevance, full-length status, availability in Portugal and YouTube embed playback. Metadata extraction or a resolved media URL does **not** establish that the official embedded player works. Reject shorts, highlights-only feeds, duplicates, restricted videos, broken embeds and unverifiable material.
-- **Catalogue output:** Propose reviewed edits to `channels.json`, retaining existing IDs, ordering, source attribution and backward compatibility. Store stable YouTube IDs/official playlist references rather than transient signed playback URLs. Increment the catalogue revision only after validation; never auto-publish unreviewed discoveries.
-- **Performance and maintenance:** Keep scanning bounded and off-device, avoid repeated expensive requests, and allow a human to approve candidates. Run the existing sports catalogue validator and relevant Gradle tests. Keep native HLS/DASH playback in Media3 and official YouTube playback in `YouTubePlayer.kt`; do not bypass embedding restrictions or DRM.
-- **Acceptance criteria:** A small, documented prototype that produces a reviewable candidate report and a validated catalogue patch without increasing the ARMv7 APK size or changing playback behaviour. Record the actually checked sources and tests separately from the proposal.
+Future priorities, implementation status, acceptance criteria and next-version ideas (including optional off-device `yt-dlp`-assisted catalogue discovery) are maintained in [ROADMAP.md](ROADMAP.md). Planned items are not included in the current release until separately implemented and verified.
 
 ## Maintain the catalogue
 
