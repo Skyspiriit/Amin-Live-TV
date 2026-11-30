@@ -221,89 +221,65 @@ class MainActivity : Activity() {
         monitor.setEnabled(foreground)
         scheduleUpdates()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val root = column()
+        val root = column().apply { tag = "cinematic-home" }
         val content = column().apply {
-            setPadding(dp(44), dp(4), dp(44), dp(26))
+            setPadding(dp(32), dp(2), dp(32), dp(20))
             clipChildren = false
             clipToPadding = false
         }
-        // Top menu, as in Amin Player: the gold mark and name, one button per section with the same
-        // icon set as the tiles, and «تنظیمات». A section button jumps to that section's first tile.
         val sectionStarts = HashMap<Int, Pair<View, View>>()
         val scroll = android.widget.ScrollView(this)
         val header = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             clipChildren = false
-            setPadding(dp(44), dp(12), dp(44), dp(8))
+            setPadding(dp(32), dp(8), dp(32), dp(8))
         }
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.intro_mark)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(44), dp(44)))
-        header.addView(text(getString(R.string.title_fa), 24, bold = true).apply {
+        }, LinearLayout.LayoutParams(dp(34), dp(34)))
+        header.addView(text(getString(R.string.title_fa), 20, bold = true).apply {
             gravity = Gravity.START
             maxLines = 1
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
         val tiles = LinkedHashMap<Any, View>()
-        for ((heading, icon) in listOf(R.string.home_live to Category.DOMESTIC, R.string.home_films_docs to Category.MOVIES,
-                R.string.home_series to Category.SERIES)) {
+        for ((heading, icon) in listOf(R.string.home_live to Category.DOMESTIC,
+                R.string.home_films_docs to Category.MOVIES, R.string.home_series to Category.SERIES)) {
             header.addView(menuButton(getString(heading), CategoryIcon(this, icon, ACCENT)).apply {
                 tag = "menu-$heading"
                 tiles[tag] = this
                 setOnClickListener {
                     val (title, first) = sectionStarts[heading] ?: return@setOnClickListener
                     first.requestFocus()
-                    scroll.post { scroll.smoothScrollTo(0, (title.top - dp(8)).coerceAtLeast(0)) }
+                    scroll.post { scroll.smoothScrollTo(0, (title.top - dp(4)).coerceAtLeast(0)) }
                 }
-            }, LinearLayout.LayoutParams(-2, dp(46)).apply { marginEnd = dp(8) })
+            }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(6) })
         }
         val themeButton = menuButton(getString(R.string.settings), PaletteIcon(this)).apply {
             tag = THEME_TAG
             setOnClickListener { showThemePicker() }
         }
-        header.addView(themeButton, LinearLayout.LayoutParams(-2, dp(46)).apply { marginEnd = dp(18) })
+        header.addView(themeButton, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(16) })
         val clock = column().apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
-        clockTime = text("", 25, bold = true).apply { gravity = Gravity.END }
-        clockDate = text("", 14, MUTED).apply { gravity = Gravity.END }
+        clockTime = text("", 20, bold = true).apply { gravity = Gravity.END }
+        clockDate = text("", 12, MUTED).apply { gravity = Gravity.END }
         clock.addView(clockTime)
         clock.addView(clockDate)
         header.addView(clock, LinearLayout.LayoutParams(-2, -2))
-        root.addView(header, LinearLayout.LayoutParams(-1, dp(76)))
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(64)))
+        root.addView(View(this).apply { setBackgroundColor(AppTheme.current.line) }, LinearLayout.LayoutParams(-1, dp(1)))
         tickClock()
 
-        // «ادامهٔ تماشا» over the theme's artwork: the last station and the latest series episode.
-        val band = FrameLayout(this).apply {
-            background = surface(AppTheme.current.backgroundDeep)
-            clipToOutline = true
-        }
-        band.addView(ImageView(this).apply {
-            setImageResource(AppTheme.current.artwork)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, frame(-1, -1))
-        band.addView(View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.argb(10, 5, 10, 20), Color.argb(242, 5, 10, 20)))
-        }, frame(-1, -1))
-        val bandCopy = column().apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(24), dp(12), dp(24), dp(12))
-        }
-        val resumeRow = LinearLayout(this)
         val lastCategory = savedCategory("watched-category")
         val lastId = preferences.getString("watched-channel", null)
         val now = System.currentTimeMillis()
-        val last = catalogue.channels.find {
-            it.id == lastId && it.listedInApp && history.isVisible(it, now)
-        }
+        val last = catalogue.channels.find { it.id == lastId && it.listedInApp && history.isVisible(it, now) }
         val resume = last?.let { channel ->
-            actionButton(getString(R.string.resume_live, channel.name), 20, highlighted = true).apply {
+            resumeCard(channel.name, getString(R.string.home_live), channel.logo).apply {
                 tag = RESUME_TAG
-                maxLines = 1
                 setOnClickListener {
-                    val targetCategory = lastCategory?.takeIf(channel::belongsTo)
-                        ?: channel.categories.first(channel::belongsTo)
-                    selectCategory(targetCategory)
+                    val target = lastCategory?.takeIf(channel::belongsTo) ?: channel.categories.first(channel::belongsTo)
+                    selectCategory(target)
                     currentList = visibleChannels()
                     val index = currentList.indexOfFirst { it.id == channel.id }
                     if (index >= 0) beginPlayback(index) else showGrid(null)
@@ -311,58 +287,57 @@ class MainActivity : Activity() {
             }
         }
         val resumeSeries = seriesProgress.latest(catalogue.iranianSeries)?.let { (title, episode) ->
-            actionButton(getString(R.string.resume_series_episode, title.title, persianNumber(episode.number)), 20, highlighted = true).apply {
+            resumeCard(title.title, getString(R.string.series_episode, persianNumber(episode.number)), title.thumbnail).apply {
                 tag = RESUME_SERIES_TAG
-                maxLines = 2
                 setOnClickListener { openSeries(resume = true) }
             }
         }
-        listOfNotNull(resume, resumeSeries).forEachIndexed { index, button ->
-            resumeRow.addView(button, LinearLayout.LayoutParams(0, dp(52), 1f).apply { if (index > 0) marginStart = dp(12) })
-        }
-        bandCopy.addView(text(AppTheme.current.sceneName, 14, ACCENT, bold = true).apply { gravity = Gravity.START })
-        if (resumeRow.childCount > 0) {
-            bandCopy.addView(text(getString(R.string.continue_watching), 22, bold = true).apply { gravity = Gravity.START })
-            bandCopy.addView(resumeRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        if (resume != null || resumeSeries != null) {
+            content.addView(text(getString(R.string.continue_watching), 20, bold = true).apply {
+                gravity = Gravity.START
+            }, LinearLayout.LayoutParams(-1, dp(30)).apply { topMargin = dp(6) })
+            val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
+            listOfNotNull(resume, resumeSeries).forEachIndexed { index, card ->
+                row.addView(card, LinearLayout.LayoutParams(dp(280), dp(92)).apply { if (index > 0) marginStart = dp(12) })
+            }
+            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         } else {
-            bandCopy.addView(text(getString(R.string.home_welcome), 32, bold = true).apply { gravity = Gravity.START })
-            bandCopy.addView(text(getString(R.string.home_tagline), 18, MUTED).apply { gravity = Gravity.START },
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            content.addView(text(getString(R.string.home_tagline), 16, MUTED).apply {
+                gravity = Gravity.START
+            }, LinearLayout.LayoutParams(-1, dp(30)).apply { topMargin = dp(6) })
         }
-        band.addView(bandCopy, frame(dp(if (resumeRow.childCount > 1) 700 else 520), -1, Gravity.START))
-        content.addView(band, LinearLayout.LayoutParams(-1, dp(148)).apply { topMargin = dp(16) })
 
-        // Each category is reachable from exactly one tile; focus returns to that tile.
         val byCategory = HashMap<Category, View>()
         fun section(heading: Int, entries: List<HomeTile>) {
             if (entries.isEmpty()) return
-            val title = text(getString(heading), 22, ACCENT, bold = true).apply { gravity = Gravity.START }
-            content.addView(title, LinearLayout.LayoutParams(-1, dp(34)).apply { topMargin = dp(16) })
-            val row = LinearLayout(this).apply { clipChildren = false }
-            for ((index, entry) in entries.withIndex()) {
-                val tile = homeTile(entry)
-                tiles[entry.tag] = tile
-                entry.covers.forEach { byCategory[it] = tile }
-                if (index == 0) sectionStarts[heading] = title to tile
-                row.addView(tile, LinearLayout.LayoutParams(0, dp(84), 1f).apply {
-                    if (index < entries.lastIndex) marginEnd = dp(12)
+            val title = text(getString(heading), 20, bold = true).apply { gravity = Gravity.START }
+            content.addView(title, LinearLayout.LayoutParams(-1, dp(28)).apply { topMargin = dp(10) })
+            val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
+            for (index in 0 until 4) {
+                val entry = entries.getOrNull(index)
+                val tile = if (entry != null) homeTile(entry) else View(this)
+                if (entry != null) {
+                    tiles[entry.tag] = tile
+                    entry.covers.forEach { byCategory[it] = tile }
+                    if (index == 0) sectionStarts[heading] = title to tile
+                }
+                row.addView(tile, LinearLayout.LayoutParams(0, dp(70), 1f).apply {
+                    if (index < 3) marginEnd = dp(12)
                 })
             }
-            content.addView(row, LinearLayout.LayoutParams(-1, -2))
+            content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         }
         section(R.string.home_live, LIVE.filter(::hasContent).map(::categoryTile))
         section(R.string.home_films_docs, listOfNotNull(
             categoryTile(Category.MOVIES).takeIf { hasContent(Category.MOVIES) },
             hubTile(Hub.DOCUMENTARIES, Category.DOCUMENTARY),
             categoryTile(Category.SCIENCE).takeIf { hasContent(Category.SCIENCE) },
-            hubTile(Hub.OTHER_TOPICS, Category.GAMES)
-        ))
+            hubTile(Hub.OTHER_TOPICS, Category.GAMES)))
         section(R.string.home_series, listOfNotNull(
             HomeTile(IRANIAN_SERIES_TAG, R.string.iranian_series, Category.SERIES) { openSeries() }
                 .takeIf { catalogue.iranianSeries.isNotEmpty() },
             HomeTile(Category.SERIES, R.string.series, Category.CINEMA, listOf(Category.SERIES)) { openCategory(Category.SERIES) }
-                .takeIf { hasContent(Category.SERIES) }
-        ))
+                .takeIf { hasContent(Category.SERIES) }))
 
         val update = latestRelease?.let { tag ->
             val ready = readyUpdate
@@ -379,7 +354,7 @@ class MainActivity : Activity() {
                         downloadingRelease == null -> downloadRelease(tag)
                     }
                 }
-                content.addView(this, 0, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
+                content.addView(this, 0, LinearLayout.LayoutParams(-1, dp(44)).apply { bottomMargin = dp(8) })
             }
         }
         scroll.apply {
@@ -397,11 +372,37 @@ class MainActivity : Activity() {
             THEME_TAG -> themeButton
             is Category -> byCategory[restoreFocus]
             null -> byCategory[category]
-            else -> restoreFocus?.let(tiles::get)
+            else -> restoreFocus.let(tiles::get)
         }
         homeFocus = restored ?: byCategory[category] ?: tiles.values.firstOrNull() ?: themeButton
         homeFocus?.requestFocus()
     }
+
+    private fun resumeCard(title: String, subtitle: String, imageUrl: String?) = FrameLayout(this).apply {
+        isFocusable = true
+        isClickable = true
+        contentDescription = "$title، $subtitle، ${getString(R.string.continue_watching)}"
+        background = CinematicUi.control(this@MainActivity)
+        clipToOutline = true
+        val row = LinearLayout(this@MainActivity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(14), dp(8))
+        }
+        row.addView(ImageView(this@MainActivity).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = surface(AppTheme.current.background)
+            clipToOutline = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            logos.load(imageUrl, this)
+        }, LinearLayout.LayoutParams(dp(96), dp(66)).apply { marginEnd = dp(12) })
+        row.addView(column().apply {
+            addView(text(subtitle, 13, ACCENT).apply { gravity = Gravity.START; maxLines = 1 })
+            addView(text(title, 19, bold = true).apply { gravity = Gravity.START; maxLines = 2 }, LinearLayout.LayoutParams(-1, -2))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(row, frame(-1, -1))
+        CinematicUi.focus(this)
+    }
+
 
     // One home tile: its tag restores focus, `covers` lists the categories it leads to.
     private class HomeTile(
@@ -421,14 +422,14 @@ class MainActivity : Activity() {
 
     private fun homeTile(entry: HomeTile) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), dp(8), dp(14), dp(8))
+        setPadding(dp(14), dp(8), dp(14), dp(8))
         background = cardSurface()
         isFocusable = true
         isClickable = true
         tag = entry.tag
         contentDescription = getString(entry.label)
-        addView(CategoryIcon(this@MainActivity, entry.icon, ACCENT), LinearLayout.LayoutParams(dp(32), dp(32)))
-        addView(text(getString(entry.label), 22, bold = true).apply {
+        addView(CategoryIcon(this@MainActivity, entry.icon, ACCENT), LinearLayout.LayoutParams(dp(26), dp(26)))
+        addView(text(getString(entry.label), 19, bold = true).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             maxLines = 2
         }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(12) })
@@ -452,45 +453,28 @@ class MainActivity : Activity() {
     // A top-menu button: icon and label, with the theme's focus outline.
     private fun menuButton(label: String, icon: View) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(12), 0, dp(14), 0)
+        setPadding(dp(10), 0, dp(10), 0)
         isFocusable = true
         isClickable = true
         contentDescription = label
         background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), surface(SELECTED, ACCENT))
+            addState(intArrayOf(android.R.attr.state_focused), CinematicUi.surface(this@MainActivity, SELECTED, AppTheme.current.focus, strokeWidth = 2))
             addState(intArrayOf(), surface(Color.TRANSPARENT))
         }
-        addView(icon, LinearLayout.LayoutParams(dp(24), dp(24)))
-        addView(text(label, 18, bold = true).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+        addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)))
+        addView(text(label, 16, bold = true).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         liftOnFocus()
     }
 
     private fun actionButton(label: String, size: Int, highlighted: Boolean = false) = text(label, size, bold = true).apply {
         isFocusable = true
         isClickable = true
-        background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), surface(SELECTED, ACCENT))
-            addState(intArrayOf(), if (highlighted) surface(SURFACE, (ACCENT and 0x00FFFFFF) or (0x80 shl 24)) else surface(SURFACE))
-        }
+        background = CinematicUi.control(this@MainActivity, highlighted)
         liftOnFocus()
     }
 
-    private fun View.liftOnFocus() {
-        setOnFocusChangeListener { view, focused ->
-            val scale = if (focused) 1.04f else 1f
-            view.animate().scaleX(scale).scaleY(scale).setDuration(140).start()
-        }
-    }
-
-    private fun cardSurface() = StateListDrawable().apply {
-        val theme = AppTheme.current
-        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable(
-            GradientDrawable.Orientation.TL_BR, intArrayOf(theme.selected, theme.tileStart)
-        ).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(3), theme.accent) })
-        addState(intArrayOf(), GradientDrawable(
-            GradientDrawable.Orientation.TL_BR, intArrayOf(theme.tileStart, theme.tileEnd)
-        ).apply { cornerRadius = dp(20).toFloat() })
-    }
+    private fun View.liftOnFocus() = CinematicUi.focus(this)
+    private fun cardSurface() = CinematicUi.control(this)
 
     private val clockTick = Runnable { tickClock() }
     private var clockTime: TextView? = null
@@ -512,57 +496,68 @@ class MainActivity : Activity() {
     // Lets the viewer pick one of the colour themes; the home screen redraws in the new colours.
     private fun showThemePicker() {
         val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen)
-        val dim = FrameLayout(this).apply { setBackgroundColor(Color.argb(200, 0, 0, 0)) }
+        val dim = FrameLayout(this).apply { setBackgroundColor(0xDD080709.toInt()); layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val panel = column().apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(36), dp(28), dp(36), dp(30))
-            background = surface(AppTheme.current.background, AppTheme.current.selected)
+            tag = "cinematic-settings"
+            setPadding(dp(24), dp(20), dp(24), dp(20))
+            background = surface(AppTheme.current.surface, AppTheme.current.line)
             clipChildren = false
             clipToPadding = false
         }
-        panel.addView(text(getString(R.string.settings), 26, bold = true))
-        panel.addView(text(getString(R.string.app_version, BuildConfig.VERSION_NAME), 16, MUTED),
-            LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
-        panel.addView(text(getString(R.string.theme_hint), 16, MUTED), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) })
+        panel.addView(text(getString(R.string.settings), 25, bold = true).apply { gravity = Gravity.START })
+        panel.addView(text(getString(R.string.app_version,
+            android.text.BidiFormatter.getInstance(true).unicodeWrap(BuildConfig.VERSION_NAME, android.text.TextDirectionHeuristics.LTR)), 14, MUTED).apply { gravity = Gravity.START },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+        panel.addView(text(getString(R.string.theme_hint), 16, MUTED).apply { gravity = Gravity.START },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        val themes = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
         var focus: View? = null
-        for (palettes in AppTheme.palettes.chunked(4)) {
-            val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
-            palettes.forEachIndexed { index, palette ->
-                val swatch = column().apply {
-                    gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(8), dp(8), dp(10))
-                    isFocusable = true
-                    isClickable = true
-                    contentDescription = palette.sceneName
-                    background = StateListDrawable().apply {
-                        addState(intArrayOf(android.R.attr.state_focused), surface(palette.surface, palette.accent))
-                        addState(intArrayOf(), surface(palette.background))
-                    }
-                    addView(ImageView(this@MainActivity).apply {
-                        setImageResource(palette.artwork)
-                        scaleType = ImageView.ScaleType.CENTER_CROP
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }, LinearLayout.LayoutParams(dp(168), dp(70)))
-                    addView(text(palette.sceneName, 19, palette.ink, bold = true), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
-                    setOnClickListener {
-                        AppTheme.select(this@MainActivity, palette)
-                        dialog.dismiss()
-                        showHome(THEME_TAG)
-                    }
-                    liftOnFocus()
+        AppTheme.palettes.forEachIndexed { index, palette ->
+            val selected = palette == AppTheme.current
+            val swatch = column().apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(10), dp(10), dp(8))
+                tag = "theme-${palette.key}"
+                isFocusable = true
+                isClickable = true
+                contentDescription = palette.name + if (selected) "، ${getString(R.string.theme_selected)}" else ""
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused), CinematicUi.surface(this@MainActivity, palette.selected, palette.focus, strokeWidth = 2))
+                    addState(intArrayOf(), surface(palette.background, if (selected) palette.accent else palette.line))
                 }
-                if (palette == AppTheme.current) focus = swatch
-                row.addView(swatch, LinearLayout.LayoutParams(dp(184), -2).apply { if (index > 0) marginStart = dp(14) })
+                addView(object : View(this@MainActivity) {
+                    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+                    override fun onDraw(canvas: Canvas) {
+                        val w = width.toFloat(); val h = height.toFloat()
+                        paint.color = palette.background
+                        canvas.drawRoundRect(0f, 0f, w, h, dp(5).toFloat(), dp(5).toFloat(), paint)
+                        paint.color = palette.accent
+                        canvas.drawRoundRect(w * .68f, h * .12f, w * .94f, h * .19f, 2f, 2f, paint)
+                        for (i in 0 until 4) {
+                            val x = w * (.06f + i * .225f)
+                            paint.color = if (i == 3) palette.selected else palette.surface
+                            canvas.drawRoundRect(x, h * .32f, x + w * .2f, h * .86f, 4f, 4f, paint)
+                        }
+                    }
+                }.apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, LinearLayout.LayoutParams(-1, dp(56)))
+                addView(text(palette.name, 18, palette.ink, bold = true).apply { maxLines = 1 },
+                    LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(4) })
+                setOnClickListener {
+                    AppTheme.select(this@MainActivity, palette)
+                    dialog.dismiss()
+                    showHome(THEME_TAG)
+                }
+                liftOnFocus()
             }
-            panel.addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(14) })
+            if (selected) focus = swatch
+            themes.addView(swatch, LinearLayout.LayoutParams(0, -2, 1f).apply { if (index > 0) marginStart = dp(12) })
         }
-        // Startup intro and its sound, as in Amin Player's settings.
-        val switches = LinearLayout(this)
+        panel.addView(themes, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         var animation = AppTheme.introAnimation(this)
         var sound = AppTheme.introSound(this)
         fun state(on: Boolean) = getString(if (on) R.string.switch_on else R.string.switch_off)
-        val animationButton = actionButton("", 18)
-        val soundButton = actionButton("", 18)
+        val animationButton = actionButton("", 18).apply { tag = "intro-animation"; gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(dp(16), 0, dp(16), 0) }
+        val soundButton = actionButton("", 18).apply { tag = "intro-sound"; gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(dp(16), 0, dp(16), 0) }
         fun refresh() {
             animationButton.text = getString(R.string.intro_animation, state(animation))
             soundButton.text = getString(R.string.intro_sound, state(sound))
@@ -570,15 +565,19 @@ class MainActivity : Activity() {
         refresh()
         animationButton.setOnClickListener { animation = !animation; AppTheme.setIntro(this, animation, sound); refresh() }
         soundButton.setOnClickListener { sound = !sound; AppTheme.setIntro(this, animation, sound); refresh() }
-        switches.addView(animationButton, LinearLayout.LayoutParams(dp(300), dp(48)))
-        switches.addView(soundButton, LinearLayout.LayoutParams(dp(300), dp(48)).apply { marginStart = dp(14) })
-        panel.addView(switches, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(20) })
-        dim.addView(panel, frame(-2, -2))
-        dim.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        panel.addView(animationButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(18) })
+        panel.addView(soundButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
+        panel.addView(actionButton(getString(R.string.close_settings), 18).apply { setOnClickListener { dialog.dismiss() } },
+            LinearLayout.LayoutParams(dp(120), dp(42)).apply { topMargin = dp(16) })
+        dim.addView(panel, frame(dp(minOf(800, resources.configuration.screenWidthDp - 64)), -2))
         dialog.setContentView(dim)
+        dialog.setOnDismissListener {
+            if (screen == Screen.HOME) window.decorView.findViewWithTag<View>(THEME_TAG)?.requestFocus()
+        }
         dialog.show()
         focus?.requestFocus()
     }
+
 
     // Downloads and checks a newer release in the background; the home button then installs it.
     private fun downloadRelease(tag: String) {
@@ -656,10 +655,10 @@ class MainActivity : Activity() {
         monitor.setEnabled(foreground)
         scheduleUpdates()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val content = column().apply { setPadding(dp(46), dp(24), dp(46), dp(22)) }
+        val content = column().apply { tag = "cinematic-grid"; setPadding(dp(32), dp(20), dp(32), dp(18)) }
         val hub = Hub.of(category)
-        content.addView(text(getString(hub?.title ?: category.title), 30, bold = true), LinearLayout.LayoutParams(-1, -2).apply {
-            bottomMargin = dp(14)
+        content.addView(text(getString(hub?.title ?: category.title), 26, bold = true), LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(10)
         })
         // Tabs for the other categories of the same home tile. Up from the grid reaches them.
         val tabs = hub?.members?.filter { it == category || hasContent(it) }.orEmpty()
@@ -667,14 +666,14 @@ class MainActivity : Activity() {
         if (tabs.size > 1) {
             val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
             for ((index, tab) in tabs.withIndex()) {
-                row.addView(actionButton(getString(tab.title), 20, highlighted = tab == category).apply {
+                row.addView(actionButton(getString(tab.title), 18, highlighted = tab == category).apply {
                     this.tag = tab
                     setPadding(dp(22), 0, dp(22), 0)
                     id = View.generateViewId()
                     nextFocusDownId = GRID_ID
                     if (tab == category) currentTab = id
                     setOnClickListener { if (tab != category) openCategory(tab) }
-                }, LinearLayout.LayoutParams(-2, dp(52)).apply { if (index > 0) marginStart = dp(12) })
+                }, LinearLayout.LayoutParams(-2, dp(44)).apply { if (index > 0) marginStart = dp(12) })
             }
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
         }
@@ -692,14 +691,14 @@ class MainActivity : Activity() {
             nextFocusUpId = currentTab
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             numColumns = GridView.AUTO_FIT
-            columnWidth = dp(152)
+            columnWidth = dp(if (category == Category.SERIES) 148 else 132)
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             horizontalSpacing = dp(12)
             verticalSpacing = dp(12)
             setPadding(dp(3), dp(3), dp(3), dp(5))
             isVerticalScrollBarEnabled = false
             setDrawSelectorOnTop(true)
-            selector = surface(Color.TRANSPARENT, ACCENT)
+            selector = CinematicUi.surface(this@MainActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
             adapter = ChannelAdapter(this@MainActivity)
             setOnItemClickListener { _, _, position, _ ->
                 val channel = currentList[position]
@@ -743,37 +742,35 @@ class MainActivity : Activity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
+            val poster = category == Category.SERIES
             val tile = recycled as? LinearLayout ?: column().apply {
-                layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(120))
+                layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(if (poster) 216 else 128))
                 gravity = Gravity.CENTER
-                background = surface(SURFACE)
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                background = surface(SURFACE, AppTheme.current.line)
+                setPadding(dp(10), dp(10), dp(10), dp(8))
                 addView(ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                }, LinearLayout.LayoutParams(dp(77), dp(41)))
-                addView(text("", 18, bold = true).apply { maxLines = 2 }, LinearLayout.LayoutParams(-1, -2).apply {
-                    topMargin = dp(5)
-                })
-                addView(text("", 14, MUTED), LinearLayout.LayoutParams(-1, -2))
+                    scaleType = if (poster) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    background = surface(AppTheme.current.background)
+                    clipToOutline = true
+                }, LinearLayout.LayoutParams(-1, dp(if (poster) 142 else 56)))
+                addView(text("", 18, bold = true).apply { maxLines = 2 }, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(4) })
+                addView(text("", 12, MUTED).apply { maxLines = 1 }, LinearLayout.LayoutParams(-1, -2))
             }
             val channel = getItem(position)
-            val icon = tile.getChildAt(0) as ImageView
-            logos.load(channel.logo, icon)
-            // Native streams have no tag; official playback says where it comes from.
+            logos.load(channel.logo, tile.getChildAt(0) as ImageView)
             val source = when {
                 channel.youtube != null -> getString(R.string.source_youtube)
                 channel.officialLiveUrl != null -> getString(R.string.source_official_site)
                 else -> null
             }
             (tile.getChildAt(1) as TextView).text = channel.name
-            (tile.getChildAt(2) as TextView).apply {
-                text = source
-                visibility = if (source == null) View.GONE else View.VISIBLE
-            }
+            (tile.getChildAt(2) as TextView).apply { text = source; visibility = if (source == null) View.GONE else View.VISIBLE }
             tile.contentDescription = listOfNotNull(channel.name, source).joinToString("، ")
             return tile
         }
     }
+
 
     private fun beginPlayback(index: Int) {
         if (index !in currentList.indices) return
@@ -790,13 +787,10 @@ class MainActivity : Activity() {
             setShutterBackgroundColor(Color.BLACK)
         }
         content.addView(playerView, frame(-1, -1))
-        channelName = text("", 24, bold = true).apply {
-            background = surface(PANEL)
-            setPadding(dp(21), dp(9), dp(21), dp(9))
-        }
+        channelName = CinematicUi.playerTitle(this, "")
         content.addView(channelName, frame(-2, -2, Gravity.TOP or Gravity.START).apply {
-            topMargin = dp(28)
-            marginStart = dp(42)
+            topMargin = dp(20)
+            marginStart = dp(32)
         })
         message = text("", 22).apply {
             background = surface(PANEL)
@@ -810,9 +804,9 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(9), dp(16), dp(12))
         }
         content.addView(rail, frame(-1, -2, Gravity.BOTTOM).apply {
-            bottomMargin = dp(26)
-            leftMargin = dp(42)
-            rightMargin = dp(42)
+            bottomMargin = dp(18)
+            leftMargin = dp(32)
+            rightMargin = dp(32)
         })
         install(content)
         content.isFocusableInTouchMode = true
@@ -836,12 +830,14 @@ class MainActivity : Activity() {
         val controls = LinearLayout(this).apply {
             visibility = View.GONE
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = surface(PANEL)
+            setPadding(dp(6), dp(6), dp(6), dp(6))
         }
-        val pause = button(getString(R.string.series_play_pause), 20).apply {
+        val pause = button(getString(R.string.series_play_pause), 18).apply {
             isFocusableInTouchMode = true
             setOnClickListener { youTubePlayer?.togglePause() }
         }
-        val next = button(getString(R.string.next_documentary), 20).apply {
+        val next = button(getString(R.string.next_documentary), 18).apply {
             setOnClickListener { youTubePlayer?.skipDocumentary(continuePlaying = true) }
         }
         controls.addView(pause, LinearLayout.LayoutParams(dp(140), dp(48)).apply { marginEnd = dp(8) })
@@ -856,13 +852,10 @@ class MainActivity : Activity() {
         }
         youTubePlayer = player
         content.addView(player.view, frame(-1, -1))
-        channelName = text(selected.name, 24, bold = true).apply {
-            background = surface(PANEL)
-            setPadding(dp(21), dp(9), dp(21), dp(9))
-        }
+        channelName = CinematicUi.playerTitle(this, selected.name)
         content.addView(channelName, frame(-2, -2, Gravity.TOP or Gravity.START).apply {
-            topMargin = dp(28)
-            marginStart = dp(42)
+            topMargin = dp(20)
+            marginStart = dp(32)
         })
         message = text("", 22).apply {
             background = surface(PANEL)
@@ -870,9 +863,9 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         content.addView(message, frame(-2, -2, Gravity.CENTER))
-        content.addView(controls, frame(-2, -2, Gravity.TOP or Gravity.END).apply {
-            topMargin = dp(26)
-            marginEnd = dp(42)
+        content.addView(controls, frame(-2, -2, Gravity.BOTTOM or Gravity.END).apply {
+            bottomMargin = dp(20)
+            marginEnd = dp(32)
         })
         install(content)
         content.isFocusableInTouchMode = true
@@ -943,7 +936,7 @@ class MainActivity : Activity() {
     private fun renderRail() {
         rail.removeAllViews()
         val caption = if (showRetry) R.string.retry else R.string.select_channel
-        rail.addView(text(getString(caption), 17, MUTED), LinearLayout.LayoutParams(-1, -2))
+        rail.addView(text("${currentList[currentIndex].name} · ${getString(caption)}", 18, INK, bold = true), LinearLayout.LayoutParams(-1, -2))
         val items = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val visible = visiblePlaybackIndices()
         val windowSize = minOf(visible.size, 5)
@@ -982,6 +975,11 @@ class MainActivity : Activity() {
         }
         val isOk = event.keyCode in setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
         if (screen == Screen.YOUTUBE) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                channelName.visibility = View.VISIBLE
+                ui.removeCallbacks(hideChannelName)
+                ui.postDelayed(hideChannelName, 4000)
+            }
             if (documentaryControls?.isShown == true) {
                 if (isOk) return super.dispatchKeyEvent(event)
                 if (event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
@@ -1015,7 +1013,11 @@ class MainActivity : Activity() {
                 if (overlay && showRetry) livePlayer?.retry()
                 overlay = !overlay
                 rail.visibility = if (overlay) View.VISIBLE else View.GONE
-                if (overlay) renderRail()
+                if (overlay) {
+                    renderRail()
+                    channelName.visibility = View.VISIBLE
+                    ui.removeCallbacks(hideChannelName)
+                } else ui.postDelayed(hideChannelName, 2400)
             } else if (offset != 0) stepChannel(offset)
         }
         return true
@@ -1087,9 +1089,7 @@ class MainActivity : Activity() {
     private fun install(content: View) {
         content.layoutDirection = View.LAYOUT_DIRECTION_RTL
         if (watching) content.setBackgroundColor(Color.BLACK)
-        else content.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(AppTheme.current.background, AppTheme.current.backgroundDeep)
-        )
+        else content.background = CinematicUi.backdrop()
         setContentView(content)
         immersive()
     }
@@ -1099,14 +1099,8 @@ class MainActivity : Activity() {
     private fun frame(width: Int, height: Int, gravity: Int = Gravity.CENTER) =
         FrameLayout.LayoutParams(width, height, gravity)
 
-    private fun text(label: String, size: Int, color: Int = INK, bold: Boolean = false) = TextView(this).apply {
-        text = label
-        textSize = size.toFloat()
-        gravity = Gravity.CENTER
-        textDirection = View.TEXT_DIRECTION_FIRST_STRONG_RTL
-        setTextColor(color)
-        if (bold) setTypeface(typeface, Typeface.BOLD)
-    }
+    private fun text(label: String, size: Int, color: Int = INK, bold: Boolean = false) =
+        CinematicUi.text(this, label, size, color, bold)
 
     private fun button(label: String, size: Int) = text(label, size, bold = true).apply {
         isFocusable = true
@@ -1114,16 +1108,10 @@ class MainActivity : Activity() {
         background = focusSurface()
     }
 
-    private fun focusSurface() = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_focused), surface(SELECTED, ACCENT))
-        addState(intArrayOf(), surface(SURFACE))
-    }
+    private fun focusSurface() = CinematicUi.control(this)
 
-    private fun surface(fill: Int, stroke: Int? = null) = GradientDrawable().apply {
-        setColor(fill)
-        cornerRadius = dp(12).toFloat()
-        if (stroke != null) setStroke(dp(3), stroke)
-    }
+    private fun surface(fill: Int, stroke: Int? = null) =
+        CinematicUi.surface(this, fill, stroke, strokeWidth = if (stroke == ACCENT) 2 else 1)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
@@ -1251,10 +1239,12 @@ class MainActivity : Activity() {
             canvas.save()
             canvas.scale(width / 32f, height / 32f)
             canvas.drawCircle(16f, 16f, 12.5f, pen)
-            val colours = AppTheme.palettes.map { it.accent }
-            listOf(10f to 12f, 16f to 8.5f, 22f to 12f, 22.5f to 19f).forEachIndexed { i, (x, y) ->
-                dot.color = colours[i % colours.size]
-                canvas.drawCircle(x, y, 2.6f, dot)
+            canvas.drawCircle(16f, 16f, 4f, pen)
+            for (angle in 0 until 8) {
+                canvas.save()
+                canvas.rotate(angle * 45f, 16f, 16f)
+                canvas.drawLine(16f, 1f, 16f, 5f, pen)
+                canvas.restore()
             }
             canvas.restore()
         }

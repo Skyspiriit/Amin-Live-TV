@@ -1,20 +1,26 @@
 # Amin Live TV
 
-Amin Live TV 3.9.2 is a standalone Persian-language live television app for Android TV 8.0 and later. It runs under `com.enigma.aminlivetv`, upgrades earlier signed releases in place and can be installed alongside Amin Player.
+**Development candidate: 3.10.0/code 19 — awaiting owner visual approval. Published production remains 3.9.2/code 18.** This is the existing native Persian Android TV app, package `com.enigma.aminlivetv`, with its original signing identity and saved viewing data.
 
-**Home screen (3.9.1).** The app now matches Amin Player: a gold TV mark on the launcher icon and banner, a short gold-pour startup intro inspired by Amin Player 1.37 and its strike sound, and a fixed top menu with «پخش زنده», «فیلم و مستند», «سریال‌ها» and «تنظیمات». Below the menu, «ادامهٔ تماشا» resumes the last station and the latest series episode. Three sections follow, always in this order:
+Phase 1 refines the home, category grids, series artwork cards, Settings and playback overlays using Amin Player 1.37's exact **سینمای طلایی**, **شب فیروزه‌ای** and **انار مخملی** palettes. Persian Vazirmatn typography, consistent compact cards and clear remote focus replace the fantasy artwork and oversized rows. The original gold-pour intro, TV mark and hammer sound are preserved.
 
-![Amin Live TV 3.9.1 home screen on the Xiaomi test copy](docs/images/home-3.9.1.png)
+![Cinematic candidate after a signed emulator upgrade](docs/images/cinematic-3.10/after-upgrade-continue-1080.png)
 
-- **پخش زنده**: شبکه‌های ایرانی، اخبار جهان، ورزش، فیلم و سرگرمی.
-- **فیلم و مستند**: فیلم سینمایی، مستند و طبیعت، علم و فضا، موضوعات دیگر.
-- **سریال‌ها**: سریال ایرانی، سریال خارجی.
+The home keeps the same order: **ادامهٔ تماشا**, **پخش زنده**, **فیلم و مستند**, **سریال‌ها**. Existing category hubs, health-based visibility, remembered grid positions and Back behavior remain. Continue Watching uses landscape cards; the complete catalogue and all saved episode IDs/positions are unchanged. The dedicated episode-selector/gap redesign remains Phase 2.
 
-«مستند و طبیعت» and «موضوعات دیگر» open a grid with a tab for each group (مستند، حیات وحش، طبیعت, and مافیا و مسابقه، سینما و فانتزی، دنیای خودرو، شطرنج، آیین و مداحی). Press Up from the grid to reach the tabs. Tiles without anything to play are hidden.
+Settings offers the three reference themes, the original animation/sound switches and a close action. Legacy theme choices migrate to their closest palette while all other preferences are retained. Any key still skips the intro, and reduced-motion behavior remains.
 
-Press «تنظیمات» to choose a theme, «سینمای طلایی» (the default, as in Amin Player) or one of the six fantasy themes, and to turn the startup intro or its sound off. The choices are saved on the TV. Any key skips the intro. The TV's reduced-motion setting is respected. The current app version appears in settings. See [3.9.1 release notes](docs/releases/v3.9.1.md), [verification results](docs/verification-3.9.1.md), the [3.9 home screen and source review](docs/home-3.9.md), [earlier content checks](docs/entertainment-sources.md) and [artwork and design notes](docs/home-artwork.md).
+[Before-and-after gallery](docs/cinematic-gallery-3.10.md) · [Design mapping](docs/cinematic-design-3.10.md) · [Detailed verification and limits](docs/verification-3.10.0.md) · [Development status](docs/DEVELOPMENT_STATUS.md).
 
-## Install on a Xiaomi Android TV Box
+## Preview and review
+
+Build/download **Amin TV Preview** from the development branch's **Build Android TV APK** workflow. Its verified artifact contains an APK and commit/checksum metadata; it uses the separate package `com.enigma.aminlivetv.qa` and cannot replace production. GitHub builds use their own Java/Android environment and do not need the owner's computer. Local builds use JDK 17 and SDK/Build Tools 35.
+
+Local verification passed 25 unit tests per variant, lint with zero errors, six API 34 TV navigation tests at both 1080p/720p, real YouTube resume and documentary controls, and a production-signed emulator upgrade retaining data. **These are emulator tests, not physical Xiaomi results.** Read the PR checks for the independent API 30 cloud jobs and current preview artifact.
+
+The locally signed release candidate preserves the original package/certificate and is 4.36 MiB. **Do not publish production or update the family box until owner approval.** The production updater still sees the existing public 3.9.2 release.
+
+## Install the published 3.9.2 release on a Xiaomi Android TV Box
 
 1. Copy `Amin-Live-TV-v3.9.2.apk` to a USB drive and plug it into the box.
 2. Open the drive from the box’s file manager and select the APK. If Android asks, allow the file manager to install unknown apps, then return to the APK and select **Install**. The setting’s name varies by model and firmware.
@@ -47,10 +53,12 @@ The app checks the repository’s published GitHub releases in the background at
 Open this folder in Android Studio with JDK 17, Android SDK Platform 35, and Android Build Tools 35.0.0.
 
 ```sh
-./gradlew assembleDebug testDebugUnitTest lintDebug
+./gradlew assembleDebug testDebugUnitTest testReleaseUnitTest lintDebug lintRelease
+node scripts/check-cinematic-catalogue.cjs
+node scripts/verify-preview.cjs
 ```
 
-On Windows, use `gradlew.bat`. The APK is in `app/build/outputs/apk/debug/`. The GitHub Actions workflow produces a development APK.
+On Windows, use `gradlew.bat`. The isolated QA APK is in `app/build/outputs/apk/debug/`; verified delivery files are in `app/build/outputs/preview/`. On a disposable TV emulator, run `ANDROID_SERIAL=emulator-5554 bash scripts/check-cinematic-tv.sh 1080p` (or `720p`). Never point these synthetic-data tests at the family installation.
 
 `Catalogue.kt` validates and stores the catalogue. `YouTubePlayer.kt` plays official YouTube content and hands blocked embeds to the YouTube app. `AppUpdate.kt` downloads, checks and installs new releases. `ChannelMonitor.kt` and `StreamProbe.kt` check channel health. `ChannelHistory.kt` controls visibility, scan priority and local history. `LivePlayer.kt` owns Media3 playback and failover, and `MainActivity.kt` owns the TV interface and resume state.
 

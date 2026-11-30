@@ -1,0 +1,31 @@
+# Amin TV development status
+
+Updated **30 November 2026**. Active checkpoint: owner-requested **Phase 1 cinematic UI redesign**, branch `feature/cinematic-ui-3.10`, based on latest `main` `d8aaa60`. Candidate **3.10.0/code 19**. Published production remains **3.9.2/code 18**.
+
+## Stable review checkpoint
+
+- Reused the exact three Player 1.37 palettes and the same upstream Persian font version as Player 1.39. Player is read-only; no VPN or catalogue changes.
+- Refined the header, landscape Continue Watching, equal category cards, all category grids, Iranian/international series cards, episode-list styling, Settings and native title/control overlays. Removed obsolete fantasy art. Kept the original intro renderer, TV mark and hammer audio.
+- Seven legacy themes migrate by changing only the existing theme key. All other preference formats, channel/episode IDs, progress and health/queue data remain.
+- Preview builds are always separate `com.enigma.aminlivetv.qa` and suppress production update offers. Production identity/certificate remain original. A locally signed release candidate is prepared; no signing secrets were provisioned remotely.
+- Local checks: **25 JVM tests in each variant**, both lint variants with zero errors, catalogue guard and Sports preservation validator passed. **Six API 34 TV UI tests passed at each of 1920×1080 and 1280×720.**
+- Actual emulator QA: official Hezartou playback, remote pause, Back checkpoint, process-restart resume, accelerated completion/next and captions off passed. Documentary 25-video round, pause, remote Next, Back, process restart and automatic next passed.
+- Actual signed emulator upgrade: production 3.9.2 → candidate 3.10.0 retained real live/series continuation, migrated saffron → cinema and kept both intro switches; both retained sources played after upgrade.
+- Startup returned home normally; the software emulator drew 12 frames in 2,082ms. Audio output and Xiaomi frame rate are unverified. This is not a hardware smoothness claim.
+- Development Actions provide a verified QA artifact, unit/lint reports and two-resolution API 30 UI jobs. Read the review PR checks for the current cloud run/artifact provenance; they are separate from the local API 34 observations.
+
+Evidence: [verification](verification-3.10.0.md), [before/after gallery](cinematic-gallery-3.10.md), [design reference/migration](cinematic-design-3.10.md), and the sanitized JSON records under `docs/verification/`.
+
+## Preserved baseline / concurrent work
+
+The complete catalogue remains revision 12 with 38 Iranian series / 1,134 episode records; its bytes are unchanged. Media3, official YouTube playback/fallback, subtitles, documentary queue/health logic, updater verification and all viewing-store formats are preserved.
+
+PR #2 (`dev/cloud-series-interface`, `79ef32e`) and PR #3 (documentation handover) remain separate and unmerged. Their purpose was reviewed. This Phase 1 branch starts from released application code and does not take the later episode/gap architecture or content research changes. Its overlapping UI/build changes must be reconciled deliberately if that work is later accepted; do not merge either branch blindly.
+
+## Approval and remaining work
+
+**No production merge, tag or release has been made. No physical Xiaomi app was installed, updated or tested.** The signed upgrade ran only on a new disposable emulator. Stop here for owner visual review.
+
+After approval, arrange explicit physical QA permission: viewing-distance text, overscan, D-pad/Back, renderer performance, audible hammer/disabled sound, representative native/YouTube playback, external fallback and retained continuation. Not every source, caption track, network failure or full documentary rollover was retested online.
+
+Only after visual acceptance should production publication be approved. Phase 2 episode selector/missing entries/catalogue architecture is a separate checkpoint. No content expansion or VPN implementation in this phase.

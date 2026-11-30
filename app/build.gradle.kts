@@ -6,13 +6,15 @@ plugins {
 android {
     namespace = "com.enigma.aminlivetv"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.enigma.aminlivetv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "3.9.2"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 19
+        versionName = "3.10.0"
         buildConfigField(
             "String", "CATALOG_URL",
             "\"https://raw.githubusercontent.com/Skyspiriit/Amin-Live-TV/main/channels.json\""
@@ -32,10 +34,12 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".qa"
+            versionNameSuffix = "-preview"
+            resValue("string", "app_name", "Amin TV Preview")
             providers.gradleProperty("testCatalogUrl").orNull?.let { url ->
                 require(url.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+/[a-zA-Z0-9/._-]+")))
-                applicationIdSuffix = ".qa"
-                resValue("string", "app_name", "Amin TV Preview")
+                versionNameSuffix = ""
                 buildConfigField("String", "CATALOG_URL", "\"$url\"")
                 buildConfigField("boolean", "TEST_CATALOG", "true")
                 manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
@@ -80,6 +84,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
     implementation("androidx.media3:media3-ui:$media3")
+    androidTestImplementation("androidx.test:core:1.7.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("junit:junit:4.13.2")
     // Real org.json for catalogue parsing tests; Android's copy is only a stub on the JVM.
     testImplementation("org.json:json:20240303")

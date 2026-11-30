@@ -6,6 +6,14 @@ Current documented baseline: **3.9.2**, catalogue **revision 12**.
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 
+## Current owner-requested checkpoint — cinematic Phase 1
+
+**30 November 2026: implemented as a 3.10.0/code 19 candidate for visual review, not production.** Refine the home, grids, series artwork library, playback overlays and Settings using Player's three exact palettes; preserve all content/data/player behavior and the gold-pour intro. Use a dedicated branch, isolated preview and the original certificate for a signed candidate. No catalogue additions, VPN or Phase 2 episode architecture.
+
+Local checks passed: 25 JVM tests per variant, both lint variants with zero errors, six UI tests at each TV resolution, actual YouTube/documentary playback and a compatible signed emulator upgrade retaining data. Physical Xiaomi acceptance is pending. [Verification](docs/verification-3.10.0.md) · [Visual review](docs/cinematic-gallery-3.10.md).
+
+**Next:** owner visual review, then separately approved physical QA and production publication. Do not publish or install on the family device automatically. Keep the separate unmerged episode-interface PR #2 intact.
+
 ## Product direction
 
 A reliable, simple, Persian-language Android TV app for family use, particularly on a low-resource **32-bit ARMv7 Xiaomi TV box**, with large remote-friendly controls and a consistent visual identity inspired by Amin Player. Offer legitimate, free, independently verified live channels and official recorded content. Keep the existing app stable and its catalogue remotely maintainable.
@@ -75,7 +83,7 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 ## P3 — TV usability and content polish (PLANNED, after source stability)
 
 - Improve remote focus, long Persian titles, legibility at a distance, loading feedback and empty/error states **only where a real issue is confirmed**.
-- Maintain the Amin Player-inspired gold visual identity without major redesign or unnecessary animation.
+- Review the owner-requested cinematic Phase 1 candidate; preserve its lightweight three-theme design after acceptance.
 - Continue reducing dead tiles and duplicate content while keeping catalogue history stable.
 
 **Done when:** a focused change passes remote-navigation and regression tests on the Android TV emulator and, when relevant, the physical Xiaomi box.
@@ -98,4 +106,4 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 ### Next decision
 
-**First complete P0 physical Xiaomi verification of 3.9.2.** Then choose a small batch of P1 official content and prototype P2 as an off-device assistant if it demonstrably reduces catalogue-maintenance effort.
+**Review the cinematic Phase 1 candidate first.** Physical acceptance and production publication need owner approval. Content discovery and the dedicated Phase 2 episode architecture remain later checkpoints.
