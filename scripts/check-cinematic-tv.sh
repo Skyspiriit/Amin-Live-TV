@@ -17,10 +17,12 @@ adb -s "$serial" install -r --user 0 app/build/outputs/apk/debug/app-debug.apk
 adb -s "$serial" install -r --user 0 app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 output="app/build/outputs/cinematic-checks/$resolution"
 mkdir -p "$output"
-# Keep the QA app installed until screenshots are pulled. The connected-test runner can uninstall
-# it during cleanup, which removes its external files before the CI artifact step can collect them.
+# Keep the QA app installed until evidence is collected. Screenshots live in its internal test
+# directory, exported through its own debuggable UID; Android 11 restricts shell access to external files.
 adb -s "$serial" shell am instrument -w -r \
   -e class com.enigma.aminlivetv.CinematicNavigationTest -e capturePrefix "$resolution" \
   com.enigma.aminlivetv.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
 grep -q 'OK (6 tests)' "$output/instrumentation.log"
-adb -s "$serial" pull /sdcard/Android/data/com.enigma.aminlivetv.qa/files/cinematic-checks "$output/"
+mkdir -p "$output/screenshots"
+adb -s "$serial" exec-out run-as com.enigma.aminlivetv.qa tar -C files/cinematic-checks -cf - . \
+  | tar -xf - -C "$output/screenshots"

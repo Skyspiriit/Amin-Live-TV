@@ -16,7 +16,7 @@ Review: [pull request #4](https://github.com/Skyspiriit/Amin-Live-TV/pull/4), op
 - Startup returned home normally; the software emulator drew 12 frames in 2,082ms. Audio output and Xiaomi frame rate are unverified. This is not a hardware smoothness claim.
 - Development Actions provide a verified QA artifact, unit/lint reports and two-resolution API 30 UI jobs. Read the review PR checks for the current cloud run/artifact provenance; they are separate from the local API 34 observations.
 - The first API 30 cloud attempt stopped before UI testing because its emulator exposes `ro.kernel.qemu` instead of API 34's `ro.boot.qemu`. The launcher now accepts either emulator property while still refusing physical serials. Cloud reruns verify this portability fix; no application code or signed APK changed.
-- Both API 30 resolutions then ran all six tests successfully, but Gradle's connected-test cleanup removed the screenshot directory before export. The cloud script now uses the same explicit build/install/instrument/pull sequence as the successful local checks, collecting evidence before emulator teardown.
+- Both API 30 resolutions then ran all six tests successfully, but the cloud artifact step could not read the app's external screenshot folder. An explicit runner confirmed Android 11 denies shell access there. Test screenshots now use QA internal storage and export through the debuggable QA app's own UID before teardown. No additional device/storage permission is introduced.
 
 Evidence: [verification](verification-3.10.0.md), [before/after gallery](cinematic-gallery-3.10.md), [design reference/migration](cinematic-design-3.10.md), and the sanitized JSON records under `docs/verification/`.
 

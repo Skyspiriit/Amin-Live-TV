@@ -224,7 +224,8 @@ class CinematicNavigationTest {
             (0 until node.childCount).joinToString(" ") { accessibilityText(node.getChild(it)) }
     private fun shot(name: String) {
         val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: error("Screenshot unavailable")
-        val file = File(context.getExternalFilesDir("cinematic-checks"), "$capturePrefix-$name.png")
+        val directory = File(context.filesDir, "cinematic-checks").apply { check(isDirectory || mkdirs()) }
+        val file = File(directory, "$capturePrefix-$name.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }

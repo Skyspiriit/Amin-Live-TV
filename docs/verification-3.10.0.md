@@ -32,7 +32,7 @@ The GitHub build workflow now produces a verified isolated preview and reports, 
 
 The first API 30 cloud attempt stopped at the emulator-identity launcher guard before executing UI tests. API 30 reports `ro.kernel.qemu`; the launcher now accepts that or `ro.boot.qemu` and continues to reject physical serials. The fix changes CI tooling only, with no application or signed-binary change.
 
-The subsequent API 30 runs passed all six tests at both resolutions. Their artifact step exposed Gradle connected-test cleanup removing screenshots before export. CI now explicitly builds/installs the isolated APKs, runs AndroidJUnitRunner, checks the six-test success result and pulls screenshots before teardown, as in the local test flow.
+The subsequent API 30 runs passed all six tests at both resolutions, but their artifact step could not access the external screenshot folder. Running explicitly confirmed Android 11's scoped-storage access restriction. CI now builds/installs the isolated APKs, runs AndroidJUnitRunner, checks the six-test success result and exports QA-private screenshots through the debuggable application's own UID before teardown. This introduces no new app/storage permission and does not change the production APK.
 
 ## Actual official YouTube playback — emulator QA app
 
