@@ -30,6 +30,8 @@ The first UI run found that dismissing Settings returned focus to Continue Watch
 
 The GitHub build workflow now produces a verified isolated preview and reports, plus separate API 30 TV navigation jobs at both resolutions. Its current results and downloadable artifacts are visible in the review PR's checks; local API 34 results above are not relabelled as cloud results.
 
+The first API 30 cloud attempt stopped at the emulator-identity launcher guard before executing UI tests. API 30 reports `ro.kernel.qemu`; the launcher now accepts that or `ro.boot.qemu` and continues to reject physical serials. The fix changes CI tooling only, with no application or signed-binary change.
+
 ## Actual official YouTube playback — emulator QA app
 
 `hezartou/s1e1`, video `D_VP8L4z0X0`, decoded non-ad 1280×720 frames through the existing official embedded player.

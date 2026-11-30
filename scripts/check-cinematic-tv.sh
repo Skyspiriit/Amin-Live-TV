@@ -4,7 +4,9 @@ cd "$(dirname "$0")/.."
 resolution=${1:-1080p}
 serial=${ANDROID_SERIAL:-emulator-5554}
 [[ "$serial" == emulator-* ]] || { echo "Only a disposable emulator is allowed"; exit 1; }
-[[ "$(adb -s "$serial" shell getprop ro.boot.qemu | tr -d '\r')" == 1 ]] || exit 1
+boot_qemu=$(adb -s "$serial" shell getprop ro.boot.qemu | tr -d '\r')
+kernel_qemu=$(adb -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')
+[[ "$boot_qemu" == 1 || "$kernel_qemu" == 1 ]] || { echo "Emulator identity could not be verified"; exit 1; }
 case "$resolution" in
   1080p) adb -s "$serial" shell wm size 1920x1080; adb -s "$serial" shell wm density 320 ;;
   720p) adb -s "$serial" shell wm size 1280x720; adb -s "$serial" shell wm density 213 ;;
