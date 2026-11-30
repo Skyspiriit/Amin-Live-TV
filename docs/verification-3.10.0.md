@@ -7,8 +7,8 @@ Baseline: latest `main` at `d8aaa60`; its production application is 3.9.2/code 1
 ## Build and identity
 
 - Debug preview, instrumentation APK and signed release candidate built with JDK 17, Gradle 8.13 and SDK/Build Tools 35.
-- Release candidate: **3.10.0 / versionCode 19**, `com.enigma.aminlivetv`, **4,572,685 bytes (4.36 MiB)**. It is 646,787 bytes smaller than the published 3.9.2 APK. No new runtime dependency or architecture restriction was added; the existing ARMv7-compatible platform player remains.
-- Release APK SHA-256: `138752b8f394883fb85a01d1c3520571dfccab6a71a081fdafae16dd15a685e7`.
+- Release candidate: **3.10.0 / versionCode 19**, `com.enigma.aminlivetv`, **4,572,681 bytes (4.36 MiB)**. It is 646,791 bytes smaller than the published 3.9.2 APK. No new runtime dependency or architecture restriction was added; the existing ARMv7-compatible platform player remains.
+- Release APK SHA-256: `d468aee2f7bb8b310c51d59e677ef1f6a6519e7ec1480569dfbe040872b8ce77`.
 - Signature verified with the existing certificate, matching the checksum-verified published 3.9.2 APK: `ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`. Package/version and alignment checks passed. The production candidate is not debuggable.
 - Preview package is **`com.enigma.aminlivetv.qa`**, label **Amin TV Preview**; it cannot replace production. Ordinary previews suppress production APK update offers. Local test-catalogue updater fixtures remain supported.
 - Existing signing material was used locally; no key or credential was copied into source, public artifacts, cloud environments or GitHub secrets.
@@ -31,6 +31,8 @@ The first UI run found that dismissing Settings returned focus to Continue Watch
 The GitHub build workflow now produces a verified isolated preview and reports, plus separate API 30 TV navigation jobs at both resolutions. Its current results and downloadable artifacts are visible in the review PR's checks; local API 34 results above are not relabelled as cloud results.
 
 The first API 30 cloud attempt stopped at the emulator-identity launcher guard before executing UI tests. API 30 reports `ro.kernel.qemu`; the launcher now accepts that or `ro.boot.qemu` and continues to reject physical serials. The fix changes CI tooling only, with no application or signed-binary change.
+
+The subsequent API 30 runs passed all six tests at both resolutions. Their artifact step exposed Gradle connected-test cleanup removing screenshots before export. CI now explicitly builds/installs the isolated APKs, runs AndroidJUnitRunner, checks the six-test success result and pulls screenshots before teardown, as in the local test flow.
 
 ## Actual official YouTube playback — emulator QA app
 
@@ -61,6 +63,8 @@ Full 25-video live rollover, refresh failure, unavailable-source recovery and cr
 The published **3.9.2/code 18** APK played native `sport1` and the first Hezartou episode, creating real Continue Watching data. Saffron was selected in its original settings.
 
 The signed **3.10.0/code 19** candidate then installed with `install -r --user 0` on the disposable emulator, with no uninstall or data clearing. Live and series continuation survived. Saffron migrated to Golden Cinema; both intro switches remained on. The retained live station rendered frames again and the retained episode played again. The native playback confirmation requires both a rendered first frame and active playback. Exact fractional resume timing was measured in the separate QA test above, not introspected inside the non-debuggable signed release.
+
+The final visual pass reduced the live channel strip to 52dp items with a lighter shared scrim. Both API 34 resolution suites and the real signed upgrade/live playback check were repeated on this final binary.
 
 ## Startup and rendering
 

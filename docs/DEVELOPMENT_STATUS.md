@@ -2,6 +2,8 @@
 
 Updated **30 November 2026**. Active checkpoint: owner-requested **Phase 1 cinematic UI redesign**, branch `feature/cinematic-ui-3.10`, based on latest `main` `d8aaa60`. Candidate **3.10.0/code 19**. Published production remains **3.9.2/code 18**.
 
+Review: [pull request #4](https://github.com/Skyspiriit/Amin-Live-TV/pull/4), open for visual approval; not merged.
+
 ## Stable review checkpoint
 
 - Reused the exact three Player 1.37 palettes and the same upstream Persian font version as Player 1.39. Player is read-only; no VPN or catalogue changes.
@@ -14,8 +16,11 @@ Updated **30 November 2026**. Active checkpoint: owner-requested **Phase 1 cinem
 - Startup returned home normally; the software emulator drew 12 frames in 2,082ms. Audio output and Xiaomi frame rate are unverified. This is not a hardware smoothness claim.
 - Development Actions provide a verified QA artifact, unit/lint reports and two-resolution API 30 UI jobs. Read the review PR checks for the current cloud run/artifact provenance; they are separate from the local API 34 observations.
 - The first API 30 cloud attempt stopped before UI testing because its emulator exposes `ro.kernel.qemu` instead of API 34's `ro.boot.qemu`. The launcher now accepts either emulator property while still refusing physical serials. Cloud reruns verify this portability fix; no application code or signed APK changed.
+- Both API 30 resolutions then ran all six tests successfully, but Gradle's connected-test cleanup removed the screenshot directory before export. The cloud script now uses the same explicit build/install/instrument/pull sequence as the successful local checks, collecting evidence before emulator teardown.
 
 Evidence: [verification](verification-3.10.0.md), [before/after gallery](cinematic-gallery-3.10.md), [design reference/migration](cinematic-design-3.10.md), and the sanitized JSON records under `docs/verification/`.
+
+The final live-player strip uses 52dp items and a lighter shared scrim. The two API 34 suites and the actual signed-upgrade/native/series check were repeated successfully after this final polish.
 
 ## Preserved baseline / concurrent work
 

@@ -21,7 +21,7 @@ Legacy mappings: `golden`/`saffron` → `cinema`; `emerald`/`lapis`/`turquoise` 
 - Category cards share four equal-width slots and 70dp height, including the two series entries. Section order and all existing category hubs are preserved. Empty/source-less tiles remain hidden by the existing rules.
 - Channel/programme grids use denser consistent cards, scaled logos, restrained source labels, two-line Persian titles and the same focus outline. International series use artwork cards. Existing ordering, health rules and saved selection are unchanged.
 - The Iranian library uses five-column artwork cards at the tested TV viewport, with titles and the existing complete/partial/ongoing information. The chronological episode selector is only restyled in this phase; no new gap records, renumbering, data schema or episode-count assumptions are introduced.
-- Native and YouTube title overlays share type, corners, translucent surfaces and margins. Documentary actions sit at the bottom. Native channel information remains visible with the channel strip; using the remote during YouTube playback reveals the current tile title again.
+- Native and YouTube title overlays share type, corners, translucent surfaces and margins. Documentary actions sit at the bottom. The live strip uses 52dp items and the shared translucent scrim; native channel information remains visible with it; using the remote during YouTube playback reveals the current tile title again.
 - Settings has three compact color previews, the two original startup switches and an explicit close action. Back restores focus to Settings.
 
 ## Rendering and accessibility

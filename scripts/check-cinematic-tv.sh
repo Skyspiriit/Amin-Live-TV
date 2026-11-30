@@ -12,8 +12,15 @@ case "$resolution" in
   720p) adb -s "$serial" shell wm size 1280x720; adb -s "$serial" shell wm density 213 ;;
   *) echo "Expected 1080p or 720p"; exit 1 ;;
 esac
-bash ./gradlew --no-daemon connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.enigma.aminlivetv.CinematicNavigationTest \
-  -Pandroid.testInstrumentationRunnerArguments.capturePrefix="$resolution"
-mkdir -p app/build/outputs/cinematic-checks
-adb -s "$serial" pull /sdcard/Android/data/com.enigma.aminlivetv.qa/files/cinematic-checks app/build/outputs/cinematic-checks/
+bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+adb -s "$serial" install -r --user 0 app/build/outputs/apk/debug/app-debug.apk
+adb -s "$serial" install -r --user 0 app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+output="app/build/outputs/cinematic-checks/$resolution"
+mkdir -p "$output"
+# Keep the QA app installed until screenshots are pulled. The connected-test runner can uninstall
+# it during cleanup, which removes its external files before the CI artifact step can collect them.
+adb -s "$serial" shell am instrument -w -r \
+  -e class com.enigma.aminlivetv.CinematicNavigationTest -e capturePrefix "$resolution" \
+  com.enigma.aminlivetv.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
+grep -q 'OK (6 tests)' "$output/instrumentation.log"
+adb -s "$serial" pull /sdcard/Android/data/com.enigma.aminlivetv.qa/files/cinematic-checks "$output/"

@@ -801,7 +801,7 @@ class MainActivity : Activity() {
         rail = column().apply {
             visibility = View.GONE
             background = surface(PANEL)
-            setPadding(dp(16), dp(9), dp(16), dp(12))
+            setPadding(dp(12), dp(6), dp(12), dp(8))
         }
         content.addView(rail, frame(-1, -2, Gravity.BOTTOM).apply {
             bottomMargin = dp(18)
@@ -936,7 +936,7 @@ class MainActivity : Activity() {
     private fun renderRail() {
         rail.removeAllViews()
         val caption = if (showRetry) R.string.retry else R.string.select_channel
-        rail.addView(text("${currentList[currentIndex].name} · ${getString(caption)}", 18, INK, bold = true), LinearLayout.LayoutParams(-1, -2))
+        rail.addView(text("${currentList[currentIndex].name} · ${getString(caption)}", 14, MUTED), LinearLayout.LayoutParams(-1, -2))
         val items = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val visible = visiblePlaybackIndices()
         val windowSize = minOf(visible.size, 5)
@@ -944,12 +944,12 @@ class MainActivity : Activity() {
         val first = (anchor - 2).coerceIn(0, visible.size - windowSize)
         for (index in visible.subList(first, first + windowSize)) {
             val selected = index == currentIndex
-            val label = text(currentList[index].name, 18, if (selected) INK else MUTED, selected).apply {
+            val label = text(currentList[index].name, 16, if (selected) INK else MUTED, selected).apply {
                 background = if (selected) surface(SELECTED, ACCENT) else surface(SURFACE)
-                setPadding(dp(7), dp(10), dp(7), dp(10))
+                setPadding(dp(7), dp(2), dp(7), dp(2))
                 maxLines = 2
             }
-            items.addView(label, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
+            items.addView(label, LinearLayout.LayoutParams(0, dp(52), 1f).apply {
                 setMargins(dp(4), dp(6), dp(4), 0)
             })
         }
@@ -1267,7 +1267,7 @@ class MainActivity : Activity() {
         val BACKGROUND get() = AppTheme.current.background
         val SURFACE get() = AppTheme.current.surface
         val SELECTED get() = AppTheme.current.selected
-        val PANEL get() = (AppTheme.current.backgroundDeep and 0x00FFFFFF) or (235 shl 24)
+        val PANEL get() = (AppTheme.current.backgroundDeep and 0x00FFFFFF) or (221 shl 24)
         val INK get() = AppTheme.current.ink
         val MUTED get() = AppTheme.current.muted
         val ACCENT get() = AppTheme.current.accent

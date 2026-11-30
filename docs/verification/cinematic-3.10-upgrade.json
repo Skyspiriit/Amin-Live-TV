@@ -12,5 +12,6 @@
   "introSwitchesRetained": true,
   "nativeAfter": true,
   "seriesAfter": true,
-  "ok": true
+  "ok": true,
+  "signedApkSha256": "d468aee2f7bb8b310c51d59e677ef1f6a6519e7ec1480569dfbe040872b8ce77"
 }
