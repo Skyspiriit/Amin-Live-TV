@@ -40,5 +40,16 @@ class P1aCatalogueProposalTest {
         }
         assertEquals(before.iranianSeries,after.iranianSeries)
         assertTrue(after.channels.any{it.id=="trt-world"})
+        // The unapplied P1A proposal must preserve the owner's published revision-13 exclusion.
+        for(catalogue in listOf(before,after)) {
+            val excluded=catalogue.channels.single{it.id=="iran-international"}
+            assertTrue(excluded.streams.isEmpty())
+            assertEquals("unavailable",excluded.status)
+            assertNull(excluded.youtube)
+            assertNull(excluded.officialLiveUrl)
+            for(state in Availability.entries) {
+                assertFalse(HealthRecord(availability=state,lastSource="previously-successful-source").canShow(excluded))
+            }
+        }
     }
 }

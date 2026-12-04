@@ -22,7 +22,7 @@ Production identity remains **`com.enigma.aminlivetv`**, certificate SHA-256 **`
 
 ## Data and compatibility
 
-`channels.json` remains byte-for-byte identical to production revision 12: SHA-256 `0feb14ef663c828a14a186febb0b693fe8f2944df16703162f6fd52969870aba`. No channel, programme, episode, sorting, source, visibility or subtitle fields change. There are still 38 Iranian series and 1,134 playable episode records.
+`channels.json` remains byte-for-byte identical to production revision 13: SHA-256 `68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6`. No channel, programme, episode, sorting, source, visibility or subtitle fields change. There are still 38 Iranian series and 1,134 playable episode records.
 
 Preserve `viewing`, `iranian-series-progress`, `channel-health`, `documentary-rounds`, `appearance`, `update`, and the internal cached catalogue. Bookmark series/episode/video IDs and fractional seconds are unchanged. The only migration replaces a legacy theme string with its closest supported palette; all other preferences survive.
 

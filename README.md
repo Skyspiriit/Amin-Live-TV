@@ -2,7 +2,7 @@
 
 **Golden Cinema development preview: 3.12.0/code 21**, branch `feature/golden-cinema-ui`, stacked on P1A PR #5 (`4eca2c9`). Public production remains **3.9.2**. This task forbids all access or installation on the family's Xiaomi.
 
-The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 12. No new runtime dependency.
+The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 13. No new runtime dependency.
 
 [Design](docs/golden-cinema-design.md) · [Verification / performance](docs/golden-cinema-verification.md) · [Before/after screenshots](docs/golden-cinema-gallery.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
 
@@ -18,7 +18,7 @@ Open **جستجو** from the home menu or **جستجوی شبکه‌ها** in a 
 
 Native automatic failover remains first. When alternatives exist, **منبع دیگر** or the Menu key offers numbered configured sources. An unsuccessful manual choice returns to Retry/choices without retry loops or a different channel. These controls receive the same Golden styling; their playback behavior is unchanged.
 
-P1A's [off-device source audit](tools/p1a-audit/README.md), [reviewed proposals](docs/p1a/catalogue-proposal.patch.json) and [dated source evidence](docs/p1a/discovery.md) remain separate. No proposal is applied and the catalogue is byte-identical to revision 12. Historical source checks are not a new availability claim.
+P1A's [off-device source audit](tools/p1a-audit/README.md), [reviewed proposals](docs/p1a/catalogue-proposal.patch.json) and [dated source evidence](docs/p1a/discovery.md) remain separate. No proposal is applied and the catalogue is byte-identical to revision 13. Historical source checks are not a new availability claim.
 
 ## Cinematic base
 

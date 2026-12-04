@@ -114,7 +114,7 @@ The requirements below remain the acceptance/rollout contract.
 
 ## P1B — Golden Cinema / Cinematic Art Deco visual refresh (IMPLEMENTED IN DEVELOPMENT; acceptance pending)
 
-**4 December development checkpoint:** native Golden Cinema is implemented on `feature/golden-cinema-ui`, version 3.12.0/code 21, stacked on P1A `4eca2c9` / PR #5. Shared gradients/stepped frames, expressive vectors, 1.035x/180ms reduced-motion-aware focus and Persian text spacing cover home, grids, Settings, existing search/source controls and playback UI. Catalogue revision 12, player engines, stores, intro, theme tokens, production identity/signing and updater are preserved.
+**4 December development checkpoint:** native Golden Cinema is implemented on `feature/golden-cinema-ui`, version 3.12.0/code 21, stacked on P1A `4eca2c9` / PR #5. Shared gradients/stepped frames, expressive vectors, 1.035x/180ms reduced-motion-aware focus and Persian text spacing cover home, grids, Settings, existing search/source controls and playback UI. Approved main catalogue revision 13 is carried byte-for-byte, preserving the concurrent owner exclusion. Player engines, stores, intro, theme tokens, production identity/signing and updater are preserved.
 
 **Recorded local checks:** 36 JVM tests in each variant, seven audit tests, both lint variants with zero errors, and 19 API 34 TV checks at each of 1080p/720p passed. Clean QA APK 5720586 bytes, minimum API 26, no packaged native libraries; matched growth 10341 bytes. Startup median 2357→2594ms, idle PSS 59826→62913KiB, focus P90 36.18→35.92ms, frame P95 50.57→57.98ms. These are software-emulator observations, not physical Xiaomi results.
 

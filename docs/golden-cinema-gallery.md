@@ -1,6 +1,6 @@
 # Golden Cinema — actual emulator review
 
-Unedited Android TV API 34 x86 screen captures, not Xiaomi photographs or mockups. Both before and after use the same QA package/version, 1080p viewport and synthetic 137.25-second Hezartou bookmark. The before UI is unchanged P1A; Golden styling is the after. Clock time and remote thumbnails can vary. Long-label capture deliberately uses a synthetic accessibility/typography example, not a catalogue change. Native player tests use the attributed test-only fixture. Series player captures exercise native controls; external YouTube availability is not asserted.
+Unedited Android TV API 34 x86 screen captures, not Xiaomi photographs or mockups. Both before and after use the same revision-13 catalogue, QA package/version, 1080p viewport and synthetic 137.25-second Hezartou bookmark. The before UI is unchanged P1A; Golden styling is the after. Clock time and remote thumbnails can vary. Long-label capture deliberately uses a synthetic accessibility/typography example, not a catalogue change. Native player tests use the attributed test-only fixture. Series player captures exercise native controls; external YouTube availability is not asserted.
 
 | Screen | Before (P1A UI) | After (Golden Cinema) |
 | --- | --- | --- |
