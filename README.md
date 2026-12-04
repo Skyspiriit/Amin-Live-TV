@@ -1,24 +1,26 @@
 # Amin Live TV
 
-**Development candidate: 3.10.0/code 19 — awaiting owner visual approval. Published production remains 3.9.2/code 18.** This is the existing native Persian Android TV app, package `com.enigma.aminlivetv`, with its original signing identity and saved viewing data.
+**P1A development preview: 3.11.0/code 20**, branch `feature/p1a-live-discovery-search`, stacked on cinematic PR #4 / `450bb4e`. Public production remains 3.9.2; the family's separately approved 3.10.0 candidate is unchanged by this task.
 
-Phase 1 refines the home, category grids, series artwork cards, Settings and playback overlays using Amin Player 1.37's exact **سینمای طلایی**, **شب فیروزه‌ای** and **انار مخملی** palettes. Persian Vazirmatn typography, consistent compact cards and clear remote focus replace the fantasy artwork and oversized rows. The original gold-pour intro, TV mark and hammer sound are preserved.
+The existing native Persian Android TV app now has global live-channel search and explicit configured-source selection. It keeps Amin Player's three cinematic themes, Persian typography, remote navigation, Continue Watching, original intro and existing content. No new runtime framework or dependency.
 
-![Cinematic candidate after a signed emulator upgrade](docs/images/cinematic-3.10/after-upgrade-continue-1080.png)
+[Implementation / tests](docs/p1a/verification.md) · [Source review](docs/p1a/discovery.md) · [Proposed catalogue operations](docs/p1a/catalogue-proposal.patch.json) · [Review screenshots](docs/p1a/screenshots.md) · [Development status](docs/DEVELOPMENT_STATUS.md).
 
-The home keeps the same order: **ادامهٔ تماشا**, **پخش زنده**, **فیلم و مستند**, **سریال‌ها**. Existing category hubs, health-based visibility, remembered grid positions and Back behavior remain. Continue Watching uses landscape cards; the complete catalogue and all saved episode IDs/positions are unchanged. The dedicated episode-selector/gap redesign remains Phase 2.
+## P1A preview and operation
 
-Settings offers the three reference themes, the original animation/sound switches and a close action. Legacy theme choices migrate to their closest palette while all other preferences are retained. Any key still skips the intro, and reduced-motion behavior remains.
+Download **Amin TV P1A Preview** from this branch's GitHub Actions artifact. Its package is `com.enigma.aminlivetv.p1a.qa`, separate from production and previous previews. The installable development APK is 5.64 MiB, minimum Android 26, with no packaged ABI restriction; physical ARMv7 checks remain pending. The production package/signing configuration and updater are unchanged. Never publish a stable release or catalogue revision without owner approval.
 
-[Before-and-after gallery](docs/cinematic-gallery-3.10.md) · [Design mapping](docs/cinematic-design-3.10.md) · [Detailed verification and limits](docs/verification-3.10.0.md) · [Development status](docs/DEVELOPMENT_STATUS.md).
+Open **جستجو** from the home menu or **جستجوی شبکه‌ها** in a grid. Enter a Persian/English name; OK opens the TV keyboard. Back closes the keyboard, then returns to the originating screen. Clear restores the eligible live list. Player Back restores the query and selected result. Existing health/visibility rules still apply.
 
-## Preview and review
+Automatic native source failover remains first. When a multi-source channel fails, **منبع دیگر** offers numbered configured alternatives. Left/Right moves between failure actions and OK selects; the Menu key also opens choices while playing. Failed manual choices return to Retry/choices, without silent cycling or switching channel. No raw technical URLs are shown.
 
-Build/download **Amin TV Preview** from the development branch's **Build Android TV APK** workflow. Its verified artifact contains an APK and commit/checksum metadata; it uses the separate package `com.enigma.aminlivetv.qa` and cannot replace production. GitHub builds use their own Java/Android environment and do not need the owner's computer. Local builds use JDK 17 and SDK/Build Tools 35.
+Local checks: 36 JVM tests per variant, seven audit tests, zero lint errors and 15 API 34 TV checks at each of 1080p/720p. Actual Media3 testing measured six Portugal A/V passes from seven sources; these are emulator results. Read the PR checks for independent API 30 cloud results. Physical QA was authorised but the Xiaomi went offline before P1A installation.
 
-Local verification passed 25 unit tests per variant, lint with zero errors, six API 34 TV navigation tests at both 1080p/720p, real YouTube resume and documentary controls, and a production-signed emulator upgrade retaining data. **These are emulator tests, not physical Xiaomi results.** Read the PR checks for the independent API 30 cloud jobs and current preview artifact.
+The [off-device audit tool](tools/p1a-audit/README.md) is not bundled in the APK. Only TRT World and a Telewebion Sport 1 alternative enter the separate proposal. Catalogue revision 12 is byte-for-byte unchanged; no source is added automatically.
 
-The locally signed release candidate preserves the original package/certificate and is 4.36 MiB. **Do not publish production or update the family box until owner approval.** The production updater still sees the existing public 3.9.2 release.
+## Cinematic base
+
+P1A preserves the home, grids, Iranian/international libraries, Settings and playback overlays prepared in 3.10.0. [Original before/after gallery](docs/cinematic-gallery-3.10.md), [design mapping](docs/cinematic-design-3.10.md), and [dated 3.10 verification](docs/verification-3.10.0.md) remain historical evidence. The later episode/gap architecture in PR #2 stays separate.
 
 ## Install the published 3.9.2 release on a Xiaomi Android TV Box
 

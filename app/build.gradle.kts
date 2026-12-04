@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 19
-        versionName = "3.10.0"
+        versionCode = 20
+        versionName = "3.11.0"
         buildConfigField(
             "String", "CATALOG_URL",
             "\"https://raw.githubusercontent.com/Skyspiriit/Amin-Live-TV/main/channels.json\""
@@ -34,9 +34,10 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".qa"
-            versionNameSuffix = "-preview"
-            resValue("string", "app_name", "Amin TV Preview")
+            applicationIdSuffix = ".p1a.qa"
+            versionNameSuffix = "-p1a-preview"
+            resValue("string", "app_name", "Amin TV P1A Preview")
+            manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
             providers.gradleProperty("testCatalogUrl").orNull?.let { url ->
                 require(url.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+/[a-zA-Z0-9/._-]+")))
                 versionNameSuffix = ""
@@ -76,6 +77,7 @@ tasks.named("preBuild").configure { dependsOn(bundleCatalogue) }
 
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     inputs.file(rootProject.file("channels.json"))
+    inputs.file(rootProject.file("docs/p1a/catalogue-proposal.patch.json"))
 }
 
 dependencies {

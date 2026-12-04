@@ -79,4 +79,18 @@
     <string name="close_settings">بستن</string>
     <string name="series_count">%1$s سریال</string>
     <string name="series_episode_count">%1$s قسمت</string>
+    <string name="search_channels">جستجوی شبکه‌ها</string>
+    <string name="search_short">جستجو</string>
+    <string name="search_hint">نام فارسی یا انگلیسی شبکه</string>
+    <string name="search_clear">پاک کردن</string>
+    <string name="search_back">بازگشت</string>
+    <string name="search_empty">شبکه‌ای با این نام پیدا نشد.</string>
+    <string name="search_count">%1$s شبکه</string>
+    <string name="alternative_source">منبع دیگر</string>
+    <string name="alternative_source_title">انتخاب منبع برای %1$s</string>
+    <string name="source_number">منبع %1$s</string>
+    <string name="source_current">منبع %1$s · فعلی</string>
+    <string name="source_attempted">منبع %1$s · امتحان‌شده</string>
+    <string name="source_failed">این منبع پخش نشد. منبع دیگری را انتخاب کنید یا دوباره تلاش کنید.</string>
+    <string name="alternative_hint">منبع دیگر: دکمهٔ چپ یا راست</string>
 </resources>

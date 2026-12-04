@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-04",
+  "branch": "feature/p1a-live-discovery-search",
+  "applicationBase": "450bb4e0f0b5518685d5a7b31d6070d6fc0505ae",
+  "roadmapBase": "e3143d3f12b1b0ae17205c89420f1b3a2c455248",
+  "version": "3.11.0-p1a-preview",
+  "versionCode": 20,
+  "package": "com.enigma.aminlivetv.p1a.qa",
+  "productionPackage": "com.enigma.aminlivetv",
+  "apkBytes": 5912926,
+  "apkSha256": "f954733d6bd57e99bc8083996c4c1fd08079294cb23627d9dca528ff62243482",
+  "minSdk": 26,
+  "abiRestriction": null,
+  "armeabiV7aCompatibleByPackaging": true,
+  "newRuntimeDependencies": 0,
+  "fixtureVideoInAppApk": false,
+  "units": {
+    "debug": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0
+    },
+    "release": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "lint": {
+    "debug": {
+      "errors": 0,
+      "warnings": 26
+    },
+    "release": {
+      "errors": 0,
+      "warnings": 25
+    }
+  },
+  "localTvApi": 34,
+  "localTestsPerResolution": 15,
+  "localResolutions": [
+    "1920x1080",
+    "1280x720"
+  ],
+  "auditToolTests": 7,
+  "liveSourcesTested": 7,
+  "liveSourcesPassed": 6,
+  "liveSourceTestRegion": "Portugal",
+  "physicalP1aInstalled": false,
+  "physicalP1aTested": false,
+  "physicalQaAuthorized": true,
+  "physicalBlocker": "Xiaomi debugging connection went offline before QA installation",
+  "productionInstalledVersionUnchanged": "3.10.0 / code 19",
+  "productionCatalogueModified": false,
+  "productionReleasePublished": false,
+  "catalogueRevision": 12,
+  "catalogueSha256": "0feb14ef663c828a14a186febb0b693fe8f2944df16703162f6fd52969870aba",
+  "protectedFiles": [
+    "channels.json",
+    "app/src/main/java/com/enigma/aminlivetv/AppTheme.kt",
+    "app/src/main/java/com/enigma/aminlivetv/CinematicUi.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ChannelHistory.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ChannelMonitor.kt",
+    "app/src/main/java/com/enigma/aminlivetv/StreamProbe.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ViewingSession.kt",
+    "app/src/main/java/com/enigma/aminlivetv/IranianSeries.kt",
+    "app/src/main/java/com/enigma/aminlivetv/IranianSeriesActivity.kt",
+    "app/src/main/java/com/enigma/aminlivetv/YouTubePlayer.kt",
+    "app/src/main/java/com/enigma/aminlivetv/DocumentaryQueue.kt",
+    "app/src/main/java/com/enigma/aminlivetv/Subtitles.kt",
+    "app/src/main/java/com/enigma/aminlivetv/IntroView.kt",
+    "app/src/main/java/com/enigma/aminlivetv/AppUpdate.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ReleaseCheck.kt"
+  ]
+}

@@ -20,9 +20,9 @@ mkdir -p "$output"
 # Keep the QA app installed until evidence is collected. Screenshots live in its internal test
 # directory, exported through its own debuggable UID; Android 11 restricts shell access to external files.
 adb -s "$serial" shell am instrument -w -r \
-  -e class com.enigma.aminlivetv.CinematicNavigationTest -e capturePrefix "$resolution" \
-  com.enigma.aminlivetv.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
-grep -q 'OK (6 tests)' "$output/instrumentation.log"
+  -e class com.enigma.aminlivetv.CinematicNavigationTest,com.enigma.aminlivetv.P1aNavigationTest,com.enigma.aminlivetv.P1aPlayerTest -e capturePrefix "$resolution" \
+  com.enigma.aminlivetv.p1a.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
+grep -q 'OK (15 tests)' "$output/instrumentation.log"
 mkdir -p "$output/screenshots"
-adb -s "$serial" exec-out run-as com.enigma.aminlivetv.qa tar -C files/cinematic-checks -cf - . \
+adb -s "$serial" exec-out run-as com.enigma.aminlivetv.p1a.qa tar -C files -cf - cinematic-checks p1a-checks \
   | tar -xf - -C "$output/screenshots"
