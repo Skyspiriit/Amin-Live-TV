@@ -112,7 +112,14 @@ The requirements below remain the acceptance/rollout contract.
 
 **Done when:** reviewable report and tested candidate sources exist, search and manual fallback pass meaningful emulator tests, and an ARMv7-compatible development APK is built without changes to the installed family application. Mark production rollout complete only after explicit approval and relevant physical-box checks.
 
-## P1B — Golden Cinema / Cinematic Art Deco visual refresh (NEXT; not implemented)
+## P1B — Golden Cinema / Cinematic Art Deco visual refresh (IMPLEMENTED IN DEVELOPMENT; acceptance pending)
+
+**4 December development checkpoint:** native Golden Cinema is implemented on `feature/golden-cinema-ui`, version 3.12.0/code 21, stacked on P1A `4eca2c9` / PR #5. Shared gradients/stepped frames, expressive vectors, 1.035x/180ms reduced-motion-aware focus and Persian text spacing cover home, grids, Settings, existing search/source controls and playback UI. Catalogue revision 12, player engines, stores, intro, theme tokens, production identity/signing and updater are preserved.
+
+**Recorded local checks:** 36 JVM tests in each variant, seven audit tests, both lint variants with zero errors, and 19 API 34 TV checks at each of 1080p/720p passed. Clean QA APK 5720586 bytes, minimum API 26, no packaged native libraries; matched growth 10341 bytes. Startup median 2357→2594ms, idle PSS 59826→62913KiB, focus P90 36.18→35.92ms, frame P95 50.57→57.98ms. These are software-emulator observations, not physical Xiaomi results.
+
+See [dated checks and matched performance](docs/golden-cinema-verification.md), [before/after gallery](docs/golden-cinema-gallery.md) and [implementation](docs/golden-cinema-design.md). An isolated ARMv7-compatible development APK is prepared for review. **Full P1B is not DONE:** owner visual approval and real low-end ARMv7 acceptance remain open. No Xiaomi connection/installation is permitted by the current task; earlier QA permission does not apply. No stable release or catalogue publication.
+
 
 **Approved direction: 2026-12-04.** The current buttons and navigation feel too plain. Create a distinctive, expressive, richly styled **cinematic Art Deco** identity inspired by Amin Player, with the warmth and glamour of an old theatre. The owner explicitly **does not want minimalist/flat buttons**. This is a focused visual/interaction improvement, **not** a player, catalogue or architectural rewrite.
 
@@ -184,7 +191,7 @@ The requirements below remain the acceptance/rollout contract.
 
 ### Next decision
 
-**Immediate requested task: P1B** — implement and benchmark the Golden Cinema / Cinematic Art Deco visual refresh on a dedicated branch with an ARMv7 development APK, without touching the installed family application. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+**Immediate checkpoint: P1B owner review** — review the implemented Golden Cinema development branch, emulator evidence and ARMv7-compatible preview. Do not access the family device; low-end hardware acceptance requires separate future approval. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
 
 
 **P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

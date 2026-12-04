@@ -26,9 +26,9 @@ class P1aNavigationTest {
     private val context get() = instrumentation.targetContext
     private val args get() = InstrumentationRegistry.getArguments()
     @Before fun isolate() {
-        assertEquals("com.enigma.aminlivetv.p1a.qa", context.packageName)
+        assertEquals("com.enigma.aminlivetv.golden.qa", context.packageName)
         assertTrue(BuildConfig.DEBUG)
-        check(Build.HARDWARE in setOf("ranchu", "goldfish") || args.getString("allowPhysicalQa") == "true")
+        check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Golden task permits emulator testing only" }
         instrumentation.setInTouchMode(false)
         // All state belongs to this task's separate QA package, never the family's installation.
         context.getSharedPreferences("channel-health",0).edit().clear().commit()

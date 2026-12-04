@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const folder=path.resolve(process.argv[2]||'.ci-packages');
 const info=JSON.parse(fs.readFileSync(path.join(folder,'verification.json'),'utf8'));
-assert.equal(info.app.package,'com.enigma.aminlivetv.p1a.qa');
+assert.equal(info.app.package,'com.enigma.aminlivetv.golden.qa');
 assert.equal(info.tests.package,info.app.package+'.test');
 assert.equal(info.app.file,'app.apk');assert.equal(info.tests.file,'tests.apk');
 assert.equal(info.commit,process.env.GITHUB_SHA,'Test packages must come from this exact CI commit');

@@ -1,6 +1,6 @@
 # Amin TV architecture
 
-P1A development preview: **3.11.0/code 20**, based on cinematic `450bb4e` (PR #4) and the main `e3143d3` roadmap. Public production remains 3.9.2; this task leaves the family's installed 3.10.0 candidate unchanged.
+Golden Cinema development preview: **3.12.0/code 21**, based on P1A `4eca2c9` / PR #5 and main roadmap `d739409`. Public production remains 3.9.2. The current task forbids connecting to or modifying the family device.
 
 One Kotlin Android application with native Activity/View screens. JDK 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, SDK 35, minimum Android 26. Runtime dependencies remain Media3 1.8.0 player/HLS/DASH/UI. The new AndroidX dependencies are instrumentation-only.
 
@@ -8,7 +8,7 @@ One Kotlin Android application with native Activity/View screens. JDK 17, Gradle
 | --- | --- |
 | `MainActivity` | Home, category grids/tabs, native playback overlays, remote navigation and update notices |
 | `AppTheme` | Three exact Amin Player palettes; migration of the existing `appearance/theme` key |
-| `CinematicUi` | Bundled Persian typography, shared surfaces, focus, static theme lighting and playback title styling |
+| `CinematicUi`, `DecoDrawable`, `DecoRule` | Native cached Art Deco gradients/paths, 180ms/1.035x focus, adapter selection visuals, bundled Persian typography, stage lighting and playback titles |
 | `IranianSeriesActivity` | Poster library, existing chronological episode list, playback controls and progress lifecycle |
 | `IranianSeries` / `SeriesProgress` | Unchanged stable episode/video IDs, exact-position bookmarks and continuation |
 | `CatalogueStore` / `CatalogueParser` | Unchanged bundled/cache-first catalogue and bounded remote refresh |
@@ -18,7 +18,7 @@ One Kotlin Android application with native Activity/View screens. JDK 17, Gradle
 | `IntroView` | Unchanged native gold-pour renderer and original hammer sound |
 | `ReleaseCheck` / `AppUpdate` | Existing production updater; ordinary QA builds suppress production APK offers |
 
-Production identity remains **`com.enigma.aminlivetv`**, certificate SHA-256 **`ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`**. P1A debug previews use **`com.enigma.aminlivetv.p1a.qa`**, label **Amin TV P1A Preview**, and a debug certificate. They cannot replace production.
+Production identity remains **`com.enigma.aminlivetv`**, certificate SHA-256 **`ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`**. Historical P1A previews used **`com.enigma.aminlivetv.p1a.qa`**. This branch uses **`com.enigma.aminlivetv.golden.qa`**, label **Amin TV Golden Preview**, and a debug certificate. Neither preview can replace production.
 
 ## Data and compatibility
 
@@ -37,3 +37,7 @@ Phase 1 changes presentation, not the episode model/selector architecture. Separ
 ## P1A boundaries
 
 Search is another native MainActivity screen using the existing adapter and shared history/monitor. The parser now retains the existing optional English name and internally distinguishes programme aliases; JSON/schema and saved data formats do not change. Source selection passes stable configured priorities, never raw URLs in the UI. Automatic mode stays unchanged; manual mode returns after a failed explicit attempt and updates preference only on real playback. Source-audit tools and media fixtures are off-device/test-only. See [P1A verification](p1a/verification.md).
+
+## P1B rendering checkpoint
+
+See [Golden design](golden-cinema-design.md), [matched benchmark/tests](golden-cinema-verification.md) and [screenshots](golden-cinema-gallery.md). Rendering uses cached native paths/linear gradients, five small vector assets and no new runtime/native dependency. Adapter focus visuals chain existing listeners; all search, player, remote and persistence callbacks retain their behavior. The debug package is `com.enigma.aminlivetv.golden.qa`; production identity/signing remain unchanged. Physical ARMv7 acceptance is pending and explicitly forbidden for this task.

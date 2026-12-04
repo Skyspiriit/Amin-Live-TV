@@ -186,12 +186,28 @@ class CinematicNavigationTest {
                 if (label == R.string.home_documentaries) {
                     key(KeyEvent.KEYCODE_DPAD_UP)
                     scenario.onActivity { assertTrue(it.currentFocus?.tag in setOf(Category.DOCUMENTARY, Category.WILDLIFE, Category.NATURE)) }
+                    // The app intentionally remembers the last hub tab. Start this left-navigation
+                    // assertion on the first tab, even on a repeated run after Nature was saved.
+                    scenario.onActivity { activity -> find(activity.window.decorView, Category.DOCUMENTARY)!!.requestFocus() }
                     key(KeyEvent.KEYCODE_DPAD_LEFT)
+                    scenario.onActivity { assertTrue(it.currentFocus?.tag in setOf(Category.WILDLIFE, Category.NATURE)) }
                     key(KeyEvent.KEYCODE_DPAD_CENTER)
+                    scenario.onActivity { assertNotNull(find(it.window.decorView, "cinematic-grid")) }
                     shot("grid-documentary-tab")
                 }
                 key(KeyEvent.KEYCODE_BACK)
-                scenario.onActivity { assertEquals(context.getString(label), it.currentFocus?.contentDescription?.toString()) }
+                // Health callbacks can rebuild home asynchronously; await the actual focus rather
+                // than assuming one fixed sleep fits a loaded software emulator.
+                var restored = false
+                val deadline = SystemClock.uptimeMillis() + 3000
+                while (!restored && SystemClock.uptimeMillis() < deadline) {
+                    scenario.onActivity { restored = it.currentFocus?.contentDescription?.toString() == context.getString(label) }
+                    if (!restored) SystemClock.sleep(100)
+                }
+                scenario.onActivity {
+                    assertEquals("Home=${find(it.window.decorView, "cinematic-home") != null}, focus=${it.currentFocus?.javaClass?.simpleName}",
+                        context.getString(label), it.currentFocus?.contentDescription?.toString())
+                }
             }
         }
     }

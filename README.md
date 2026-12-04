@@ -1,22 +1,24 @@
 # Amin Live TV
 
-**P1A development preview: 3.11.0/code 20**, branch `feature/p1a-live-discovery-search`, stacked on cinematic PR #4 / `450bb4e`. Public production remains 3.9.2; the family's separately approved 3.10.0 candidate is unchanged by this task.
+**Golden Cinema development preview: 3.12.0/code 21**, branch `feature/golden-cinema-ui`, stacked on P1A PR #5 (`4eca2c9`). Public production remains **3.9.2**. This task forbids all access or installation on the family's Xiaomi.
 
-The existing native Persian Android TV app now has global live-channel search and explicit configured-source selection. It keeps Amin Player's three cinematic themes, Persian typography, remote navigation, Continue Watching, original intro and existing content. No new runtime framework or dependency.
+The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 12. No new runtime dependency.
 
-[Implementation / tests](docs/p1a/verification.md) · [Source review](docs/p1a/discovery.md) · [Proposed catalogue operations](docs/p1a/catalogue-proposal.patch.json) · [Review screenshots](docs/p1a/screenshots.md) · [Development status](docs/DEVELOPMENT_STATUS.md).
+[Design](docs/golden-cinema-design.md) · [Verification / performance](docs/golden-cinema-verification.md) · [Before/after screenshots](docs/golden-cinema-gallery.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
 
-## P1A preview and operation
+## Development preview
 
-Download **Amin TV P1A Preview** from this branch's GitHub Actions artifact. Its package is `com.enigma.aminlivetv.p1a.qa`, separate from production and previous previews. The installable development APK is 5.64 MiB, minimum Android 26, with no packaged ABI restriction; physical ARMv7 checks remain pending. The production package/signing configuration and updater are unchanged. Never publish a stable release or catalogue revision without owner approval.
+Download **Amin TV Golden Preview** from this branch's GitHub Actions artifact. Its debug-signed package is `com.enigma.aminlivetv.golden.qa`, separate from production and earlier previews. It supports minimum Android 26, with no packaged native library or ABI restriction, preserving ARMv7 compatibility. Physical low-end performance remains **NOT TESTED**. No production key is provisioned in CI; release signing configuration and the production updater remain unchanged. Do not merge, publish a stable release or install on the family box in this checkpoint.
 
-Open **جستجو** from the home menu or **جستجوی شبکه‌ها** in a grid. Enter a Persian/English name; OK opens the TV keyboard. Back closes the keyboard, then returns to the originating screen. Clear restores the eligible live list. Player Back restores the query and selected result. Existing health/visibility rules still apply.
+Full P1B acceptance is pending owner visual review and separately authorised low-end hardware verification. The local benchmark compares matched before/after builds on one named emulator; it does not claim Xiaomi speed or 60fps.
 
-Automatic native source failover remains first. When a multi-source channel fails, **منبع دیگر** offers numbered configured alternatives. Left/Right moves between failure actions and OK selects; the Menu key also opens choices while playing. Failed manual choices return to Retry/choices, without silent cycling or switching channel. No raw technical URLs are shown.
+## Existing P1A controls
 
-Local checks: 36 JVM tests per variant, seven audit tests, zero lint errors and 15 API 34 TV checks at each of 1080p/720p. Actual Media3 testing measured six Portugal A/V passes from seven sources; these are emulator results. Read the PR checks for independent API 30 cloud results. Physical QA was authorised but the Xiaomi went offline before P1A installation.
+Open **جستجو** from the home menu or **جستجوی شبکه‌ها** in a grid. OK opens the native keyboard; Persian/English search, Clear, empty state and Back preserve the original health rules and return focus. Player Back restores the query and selected result.
 
-The [off-device audit tool](tools/p1a-audit/README.md) is not bundled in the APK. Only TRT World and a Telewebion Sport 1 alternative enter the separate proposal. Catalogue revision 12 is byte-for-byte unchanged; no source is added automatically.
+Native automatic failover remains first. When alternatives exist, **منبع دیگر** or the Menu key offers numbered configured sources. An unsuccessful manual choice returns to Retry/choices without retry loops or a different channel. These controls receive the same Golden styling; their playback behavior is unchanged.
+
+P1A's [off-device source audit](tools/p1a-audit/README.md), [reviewed proposals](docs/p1a/catalogue-proposal.patch.json) and [dated source evidence](docs/p1a/discovery.md) remain separate. No proposal is applied and the catalogue is byte-identical to revision 12. Historical source checks are not a new availability claim.
 
 ## Cinematic base
 
