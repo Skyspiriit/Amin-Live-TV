@@ -26,7 +26,7 @@ class P1aNavigationTest {
     private val context get() = instrumentation.targetContext
     private val args get() = InstrumentationRegistry.getArguments()
     @Before fun isolate() {
-        assertEquals("com.enigma.aminlivetv.golden.qa", context.packageName)
+        assertEquals("com.enigma.aminlivetv.captions.qa", context.packageName)
         assertTrue(BuildConfig.DEBUG)
         check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Golden task permits emulator testing only" }
         instrumentation.setInTouchMode(false)
@@ -91,6 +91,15 @@ class P1aNavigationTest {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
             s.onActivity { all(it.window.decorView).first { v -> v.isClickable && v.contentDescription==context.getString(R.string.news) }.requestFocus() }
             key(KeyEvent.KEYCODE_DPAD_CENTER)
+            // A preceding playback trial legitimately preserves a lower-row news selection.
+            // Seed a non-first top-row item for this Up-to-search route, rather than assuming
+            // that an older remembered position was lost. Production preferences are untouched.
+            s.onActivity { activity ->
+                all(activity.window.decorView).filterIsInstance<GridView>().single().apply {
+                    requestFocus(); setSelection(minOf(2, count - 1))
+                }
+            }
+            idle()
             var id=""
             s.onActivity { id=((all(it.window.decorView).filterIsInstance<GridView>().single()).selectedItem as Channel).id }
             key(KeyEvent.KEYCODE_DPAD_UP)

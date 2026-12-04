@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 21
-        versionName = "3.12.0"
+        versionCode = 22
+        versionName = "3.13.0"
         buildConfigField(
             "String", "CATALOG_URL",
             "\"https://raw.githubusercontent.com/Skyspiriit/Amin-Live-TV/main/channels.json\""
@@ -34,9 +34,9 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".golden.qa"
-            versionNameSuffix = "-golden-preview"
-            resValue("string", "app_name", "Amin TV Golden Preview")
+            applicationIdSuffix = ".captions.qa"
+            versionNameSuffix = "-captions-preview"
+            resValue("string", "app_name", "Amin TV Captions Preview")
             manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
             providers.gradleProperty("testCatalogUrl").orNull?.let { url ->
                 require(url.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+/[a-zA-Z0-9/._-]+")))

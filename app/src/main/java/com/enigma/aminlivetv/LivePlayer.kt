@@ -14,6 +14,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.C
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
@@ -44,6 +46,8 @@ internal class LivePlayer(
         .build()
     private var channel: Channel? = null
     private var orderedSources = emptyList<Stream>()
+    private var captionSources = emptyList<String>()
+    private val captionWindow = Timeline.Window()
     private var session: ViewingSession? = null
     private var attemptNetwork: Network? = null
     private var nextSource = 0
@@ -100,6 +104,7 @@ internal class LivePlayer(
         manualAttempt = false
         attemptedPriorities.clear()
         orderedSources = history.forChannel(selected, System.currentTimeMillis()).order(selected.streams)
+        captionSources = orderedSources.map { captionFingerprint(it.url) }
         session = ViewingSession { playedMs, newSession ->
             history.viewed(selected, playedMs, newSession, System.currentTimeMillis())
         }
@@ -135,6 +140,16 @@ internal class LivePlayer(
         player.audioDecoderCounters?.renderedOutputBufferCount ?: 0,
         player.currentPosition, player.isPlaying, firstFrame && started, diagnosticError
     )
+
+    /** Read-only programme clock; captions never alter audio, buffering or source selection. */
+    internal fun captionClock(): CaptionClock {
+        val timeline = player.currentTimeline
+        val start = if (timeline.isEmpty) C.TIME_UNSET else
+            timeline.getWindow(player.currentMediaItemIndex, captionWindow).windowStartTimeMs
+        return CaptionClock(channel?.id, captionSources.getOrNull(nextSource),
+            if (start == C.TIME_UNSET) null else start + player.currentPosition,
+            player.isPlaying && player.playbackState == Player.STATE_READY)
+    }
 
     private fun attempt() {
         resetAttempt()

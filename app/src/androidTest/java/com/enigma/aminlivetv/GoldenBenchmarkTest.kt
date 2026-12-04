@@ -26,7 +26,7 @@ class GoldenBenchmarkTest {
     private val instrumentation=InstrumentationRegistry.getInstrumentation()
     private val context get()=instrumentation.targetContext
     @Before fun safety(){
-        assertEquals("com.enigma.aminlivetv.golden.qa",context.packageName)
+        assertEquals("com.enigma.aminlivetv.captions.qa",context.packageName)
         assertTrue(BuildConfig.DEBUG && Build.HARDWARE in setOf("ranchu","goldfish"))
         instrumentation.setInTouchMode(false)
     }

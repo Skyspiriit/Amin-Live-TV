@@ -1,0 +1,66 @@
+{
+  "media": "creator-owned synthetic English speech; not live news",
+  "loadTimingIncludesRemainingDownload": true,
+  "results": [
+    {
+      "modelsLoaded": true,
+      "seconds": 177.16,
+      "device": "cuda"
+    },
+    {
+      "english": "This is a test of live Persian subtitles. The original English sound is unchanged.",
+      "persian": "این یک آزمایش از زیرنویس های زنده فارسی است. صداهای انگلیسی اصلی بدون تغییر است.",
+      "ms": 781
+    },
+    {
+      "english": "The weather in Portugal will be cool this weekend.",
+      "persian": "هوا در پرتغال در آخر هفته خنک خواهد بود.",
+      "ms": 219
+    },
+    {
+      "asrEnglish": "This is a test of Persian subtitles.",
+      "persian": "این یک آزمون زیرنویس فارسی است.",
+      "startS": 0.0,
+      "asrMs": 453,
+      "translationMs": 156,
+      "windowMs": 656
+    },
+    {
+      "asrEnglish": "The original",
+      "persian": "اصل",
+      "startS": 5.63,
+      "asrMs": 453,
+      "translationMs": 47,
+      "windowMs": 656
+    },
+    {
+      "asrEnglish": "original English audio continues without any changes.",
+      "persian": "صداي اصلي انگليسي بدون هيچ تغيير ادامه ميده",
+      "startS": 6.0,
+      "asrMs": 110,
+      "translationMs": 250,
+      "windowMs": 360
+    },
+    {
+      "asrEnglish": "The weather in Portugal will be cool this weekend.",
+      "persian": "هوا در پرتغال در آخر هفته خنک خواهد بود.",
+      "startS": 12.0,
+      "asrMs": 109,
+      "translationMs": 203,
+      "windowMs": 312
+    },
+    {
+      "asrEnglish": "This sample is not a live news broadcast.",
+      "persian": "این نمونه یک پخش خبری زنده نیست.",
+      "startS": 18.0,
+      "asrMs": 125,
+      "translationMs": 141,
+      "windowMs": 266
+    },
+    {
+      "gpuAllocatedBytes": 1242869760,
+      "gpuPeakBytes": 1247747584,
+      "sampleSeconds": 24.9221875
+    }
+  ]
+}

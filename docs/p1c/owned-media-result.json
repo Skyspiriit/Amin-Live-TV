@@ -1,0 +1,78 @@
+{
+  "physicalDevice": false,
+  "media": "creator-owned synthetic English speech\/test pattern; NOT live news",
+  "realModelsRequired": true,
+  "tlsWrongPinRejected": true,
+  "captionsOffPssKiB": [
+    72091,
+    74885,
+    74911
+  ],
+  "decodedVideoFrames": 654,
+  "decodedAudioBuffers": 1242,
+  "positionAdvanceMs": -1512,
+  "persianDisplayed": "صداي اصلي انگليسي بدون هيچ تغيير ادامه ميده",
+  "firstRenderTiming": {
+    "contentToProducedMs": 9182,
+    "estimatedContentToDisplayMs": 22496,
+    "programmeAlignmentMs": 38,
+    "pollRoundTripMs": 27,
+    "event": "a543e92eacce960b21bf87cdec4d2b44:11"
+  },
+  "programmeAdvanceMs": 16488,
+  "renderTimingSamples": [
+    {
+      "contentToProducedMs": 9182,
+      "estimatedContentToDisplayMs": 22496,
+      "programmeAlignmentMs": 38,
+      "pollRoundTripMs": 27,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:11"
+    },
+    {
+      "contentToProducedMs": 4470,
+      "estimatedContentToDisplayMs": 22484,
+      "programmeAlignmentMs": 30,
+      "pollRoundTripMs": 29,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:12"
+    },
+    {
+      "contentToProducedMs": 4995,
+      "estimatedContentToDisplayMs": 22515,
+      "programmeAlignmentMs": 53,
+      "pollRoundTripMs": 24,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:13"
+    },
+    {
+      "contentToProducedMs": 4496,
+      "estimatedContentToDisplayMs": 22473,
+      "programmeAlignmentMs": 3,
+      "pollRoundTripMs": 44,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:14"
+    },
+    {
+      "contentToProducedMs": 4532,
+      "estimatedContentToDisplayMs": 22539,
+      "programmeAlignmentMs": 74,
+      "pollRoundTripMs": 34,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:15"
+    },
+    {
+      "contentToProducedMs": 7852,
+      "estimatedContentToDisplayMs": 22522,
+      "programmeAlignmentMs": 67,
+      "pollRoundTripMs": 21,
+      "event": "a543e92eacce960b21bf87cdec4d2b44:16"
+    }
+  ],
+  "captionsOnPssKiB": [
+    80786,
+    80912,
+    80976
+  ],
+  "captionTransportOutageKeepsVideoAndRecovers": true,
+  "bothAllowlistedIds": true,
+  "pauseResume": true,
+  "channelChangeDefaultsOff": true,
+  "remoteToggle": true,
+  "backCancelsTransport": true
+}

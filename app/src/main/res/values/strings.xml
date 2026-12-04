@@ -93,4 +93,21 @@
     <string name="source_attempted">منبع %1$s · امتحان‌شده</string>
     <string name="source_failed">این منبع پخش نشد. منبع دیگری را انتخاب کنید یا دوباره تلاش کنید.</string>
     <string name="alternative_hint">منبع دیگر: دکمهٔ چپ یا راست</string>
+    <string name="live_captions">زیرنویس زنده فارسی</string>
+    <string name="live_player_options">گزینه‌های پخش</string>
+    <string name="live_captions_setup_required">زیرنویس راه‌اندازی نشده است؛ اتصال سرویس در تنظیمات</string>
+    <string name="live_captions_connecting">در حال اتصال زیرنویس…</string>
+    <string name="live_captions_unavailable">زیرنویس فعلاً در دسترس نیست؛ پخش ادامه دارد</string>
+    <string name="live_captions_no_clock">زمان برنامه مشخص نیست؛ زیرنویس نمایش داده نمی‌شود</string>
+    <string name="live_captions_test_media">محتوای آزمایشی — خبر زنده نیست</string>
+    <string name="live_captions_pair">اتصال سرویس زیرنویس</string>
+    <string name="live_captions_pair_hint">تنظیم یک‌باره توسط صاحب برنامه؛ رایانهٔ سرویس باید روشن بماند. اثر انگشت گواهی را از همان رایانه بررسی کنید.</string>
+    <string name="live_captions_address">نشانی HTTPS سرویس</string>
+    <string name="live_captions_fingerprint">اثر انگشت SHA-256 گواهی</string>
+    <string name="live_captions_code">کد شش‌رقمی اتصال</string>
+    <string name="live_captions_connect">اتصال</string>
+    <string name="live_captions_disconnect">حذف اتصال</string>
+    <string name="live_captions_pair_invalid">نشانی، اثر انگشت یا کد صحیح نیست</string>
+    <string name="live_captions_pair_failed">اتصال انجام نشد؛ گواهی، کد و دسترسی شبکه را بررسی کنید</string>
+    <string name="live_captions_paired">اتصال ذخیره شد؛ زیرنویس در پخش با دکمهٔ زیرنویس یا منو روشن می‌شود</string>
 </resources>
