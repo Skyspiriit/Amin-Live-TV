@@ -12,6 +12,8 @@ Implemented real off-device English ASR/Persian translation using pinned local F
 
 **P1C is not DONE.** Remaining gates: permitted live audio, a compatible France24 source, owner-approved reachable hosting, latency/real-news quality work and separately approved physical Xiaomi tests. Stop at this review checkpoint; do not turn a successful owned-media test into a live-news claim.
 
+Cloud follow-up: the first P1C Actions build exhausted its bounded retries on Maven Central HTTP429 dependency downloads; backend tests passed. GitHub builds now consult Google's documented public Central cache before Central, retaining exact versions and normal local repositories. A representative failing Netty JAR matched the already-tested local dependency byte-for-byte; see [cache evidence](p1c/build-download-cache.json). No account, paid service or APK/runtime change. Final cloud outcome/artifact is attached to PR #7.
+
 ---
 
 # Previous checkpoint — P1B Golden Cinema, 4 December 2026

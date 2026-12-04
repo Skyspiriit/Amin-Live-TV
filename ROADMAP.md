@@ -198,7 +198,7 @@ At the owner's request, **`iran-international` must not appear in Amin TV's chan
 
 ## Deferred / out of scope
 
-- Live Arabic/Persian transcription and real-time subtitle translation; server-side ASR and paid processing.
+- Live Arabic/Persian transcription, broader live-channel translation and paid processing. The narrow, free local English-to-Persian P1C prototype above is the scoped exception; live-news rollout still requires its acceptance gates.
 - VPN implementation, OpenRung, Amin VPN and changes to **Amin Player**.
 - Iran-specific VPN or geo-restriction testing until the owner requests it.
 - Heavy on-device scraping, on-device `yt-dlp`, automatic unrestricted catalogue publishing or any workaround for content rights / DRM.
