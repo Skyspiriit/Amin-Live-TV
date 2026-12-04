@@ -12,17 +12,25 @@ case "$resolution" in
   720p) adb -s "$serial" shell wm size 1280x720; adb -s "$serial" shell wm density 213 ;;
   *) echo "Expected 1080p or 720p"; exit 1 ;;
 esac
-bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-adb -s "$serial" install -r --user 0 app/build/outputs/apk/debug/app-debug.apk
-adb -s "$serial" install -r --user 0 app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [[ "${P1A_PREBUILT_APKS:-0}" == 1 ]]; then
+  node scripts/verify-tv-packages.cjs .ci-packages
+  app_apk=.ci-packages/app.apk
+  test_apk=.ci-packages/tests.apk
+else
+  bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+  app_apk=app/build/outputs/apk/debug/app-debug.apk
+  test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+fi
+adb -s "$serial" install -r --user 0 "$app_apk"
+adb -s "$serial" install -r --user 0 "$test_apk"
 output="app/build/outputs/cinematic-checks/$resolution"
 mkdir -p "$output"
 # Keep the QA app installed until evidence is collected. Screenshots live in its internal test
 # directory, exported through its own debuggable UID; Android 11 restricts shell access to external files.
 adb -s "$serial" shell am instrument -w -r \
-  -e class com.enigma.aminlivetv.CinematicNavigationTest -e capturePrefix "$resolution" \
-  com.enigma.aminlivetv.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
-grep -q 'OK (6 tests)' "$output/instrumentation.log"
+  -e class com.enigma.aminlivetv.CinematicNavigationTest,com.enigma.aminlivetv.P1aNavigationTest,com.enigma.aminlivetv.P1aPlayerTest -e capturePrefix "$resolution" \
+  com.enigma.aminlivetv.p1a.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
+grep -q 'OK (15 tests)' "$output/instrumentation.log"
 mkdir -p "$output/screenshots"
-adb -s "$serial" exec-out run-as com.enigma.aminlivetv.qa tar -C files/cinematic-checks -cf - . \
+adb -s "$serial" exec-out run-as com.enigma.aminlivetv.p1a.qa tar -C files -cf - cinematic-checks p1a-checks \
   | tar -xf - -C "$output/screenshots"

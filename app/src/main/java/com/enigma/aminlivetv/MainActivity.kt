@@ -18,13 +18,20 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.Editable
+import android.text.InputFilter
+import android.text.InputType
+import android.text.TextWatcher
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.BaseAdapter
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridView
 import android.widget.ImageView
@@ -37,7 +44,7 @@ import java.util.concurrent.Executors
 
 @OptIn(UnstableApi::class)
 class MainActivity : Activity() {
-    private enum class Screen { HOME, GRID, PLAYER, YOUTUBE }
+    private enum class Screen { HOME, GRID, SEARCH, PLAYER, YOUTUBE }
 
     // Related categories that share one home tile. Their grid shows a tab for each one with content.
     private enum class Hub(val key: String, val title: Int, val members: List<Category>) {
@@ -73,6 +80,19 @@ class MainActivity : Activity() {
     private var livePlayer: LivePlayer? = null
     private var youTubePlayer: YouTubePlayer? = null
     private var documentaryControls: View? = null
+    private var failureActions: LinearLayout? = null
+    private var alternativeAction: View? = null
+    private var sourceDialog: AlertDialog? = null
+    private var searchReturnScreen = Screen.HOME
+    private var searchReturnCategory = Category.DOMESTIC
+    private var searchQuery = ""
+    private var searchFocusId: String? = null
+    private var searchGrid: GridView? = null
+    private var searchEmpty: TextView? = null
+    private var searchCount: TextView? = null
+    private var searchInput: EditText? = null
+    private var searchKeyboardRequested = false
+    private var playbackFromSearch = false
     private var pendingCatalogue: Catalogue? = null
     private var overlay = false
     private var showRetry = false
@@ -189,6 +209,7 @@ class MainActivity : Activity() {
         when (screen) {
             Screen.HOME -> showHome(currentFocus?.tag)
             Screen.GRID -> showGrid(savedPosition())
+            Screen.SEARCH -> { applyPendingCatalogue(); refreshSearchResults() }
             Screen.PLAYER, Screen.YOUTUBE -> Unit
         }
     }
@@ -205,6 +226,7 @@ class MainActivity : Activity() {
                 if (channel.id == preferences.getString("watched-channel", null)) showHome(currentFocus?.tag)
             }
             Screen.GRID -> if (channel.belongsTo(category)) showGrid(savedPosition())
+            Screen.SEARCH -> refreshSearchResults()
             Screen.PLAYER, Screen.YOUTUBE -> Unit
         }
     }
@@ -259,6 +281,11 @@ class MainActivity : Activity() {
             tag = THEME_TAG
             setOnClickListener { showThemePicker() }
         }
+        val searchButton = menuButton(getString(R.string.search_short), SearchIcon(this)).apply {
+            tag = "live-search"
+            setOnClickListener { openSearch() }
+        }
+        header.addView(searchButton, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(6) })
         header.addView(themeButton, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(16) })
         val clock = column().apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
         clockTime = text("", 20, bold = true).apply { gravity = Gravity.END }
@@ -370,6 +397,7 @@ class MainActivity : Activity() {
             RESUME_SERIES_TAG -> resumeSeries
             UPDATE_TAG -> update
             THEME_TAG -> themeButton
+            "live-search" -> searchButton
             is Category -> byCategory[restoreFocus]
             null -> byCategory[category]
             else -> restoreFocus.let(tiles::get)
@@ -642,6 +670,190 @@ class MainActivity : Activity() {
 
     private fun savedPosition(): String? = preferences.getString("position-${category.key}", null)
 
+    private fun openSearch() {
+        if (screen == Screen.SEARCH || watching) return
+        searchReturnScreen = screen
+        searchReturnCategory = category
+        searchQuery = ""
+        searchFocusId = null
+        showSearch()
+    }
+
+    private fun showSearch() {
+        screen = Screen.SEARCH
+        applyPendingCatalogue()
+        monitor.setEnabled(foreground)
+        scheduleUpdates()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val content = column().apply { tag = "live-search-screen"; setPadding(dp(32), dp(18), dp(32), dp(18)) }
+        content.addView(text(getString(R.string.search_channels), 26, bold = true), LinearLayout.LayoutParams(-1, -2))
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val input = object : EditText(this) {
+            @Deprecated("TV keyboard Back must return focus to results")
+            override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+                if (keyCode == KeyEvent.KEYCODE_BACK && searchKeyboardRequested) {
+                    if (event.action == KeyEvent.ACTION_UP) {
+                        hideSearchKeyboard()
+                        focusSearchResults()
+                    }
+                    return true
+                }
+                return super.onKeyPreIme(keyCode, event)
+            }
+        }.apply {
+            tag = "live-search-input"
+            id = View.generateViewId()
+            textSize = 22f
+            typeface = text("", 22).typeface
+            setTextColor(INK)
+            setHintTextColor(MUTED)
+            hint = getString(R.string.search_hint)
+            background = focusSurface()
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            isSingleLine = true
+            showSoftInputOnFocus = false
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG_RTL
+            inputType = InputType.TYPE_CLASS_TEXT
+            imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            filters = arrayOf(InputFilter.LengthFilter(LiveChannelSearch.MAX_QUERY))
+            nextFocusDownId = GRID_ID
+            setText(searchQuery)
+            setSelection(length())
+            setOnEditorActionListener { _, _, _ -> hideSearchKeyboard(); focusSearchResults(); true }
+            onFocusChangeListener = View.OnFocusChangeListener { _, focused ->
+                if (!focused) hideSearchKeyboard()
+            }
+            setOnKeyListener { _, code, event ->
+                if (code in setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER)) {
+                    if (event.action == KeyEvent.ACTION_UP) {
+                        searchKeyboardRequested = true
+                        getSystemService(InputMethodManager::class.java).showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+                    }
+                    true
+                } else false
+            }
+            setOnClickListener {
+                searchKeyboardRequested = true
+                getSystemService(InputMethodManager::class.java).showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+            }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    searchQuery = s?.toString().orEmpty()
+                    searchFocusId = null
+                    refreshSearchResults()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        searchInput = input
+        row.addView(input, LinearLayout.LayoutParams(0, dp(52), 1f))
+        row.addView(actionButton(getString(R.string.search_clear), 18).apply {
+            tag = "live-search-clear"
+            setOnClickListener { input.setText(""); input.requestFocus() }
+            setPadding(dp(16), 0, dp(16), 0)
+        }, LinearLayout.LayoutParams(-2, dp(48)).apply { marginStart = dp(12) })
+        row.addView(actionButton(getString(R.string.search_back), 18).apply {
+            tag = "live-search-back"
+            setOnClickListener { leaveSearch() }
+            setPadding(dp(16), 0, dp(16), 0)
+        }, LinearLayout.LayoutParams(-2, dp(48)).apply { marginStart = dp(12) })
+        content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        searchCount = text("", 16, MUTED)
+        content.addView(searchCount, LinearLayout.LayoutParams(-1, dp(30)))
+        searchEmpty = text(getString(R.string.search_empty), 24, MUTED)
+        content.addView(searchEmpty, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20) })
+        val grid = GridView(this).apply {
+            tag = "live-search-results"
+            id = GRID_ID
+            nextFocusUpId = input.id
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            numColumns = GridView.AUTO_FIT
+            columnWidth = dp(132)
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            horizontalSpacing = dp(12)
+            verticalSpacing = dp(12)
+            setPadding(dp(3), dp(3), dp(3), dp(5))
+            selector = CinematicUi.surface(this@MainActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
+            setDrawSelectorOnTop(true)
+            adapter = ChannelAdapter(this@MainActivity)
+            setOnItemClickListener { _, _, position, _ -> playSearchResult(currentList[position]) }
+            onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: android.widget.AdapterView<*>, item: View?, position: Int, id: Long) {
+                    searchFocusId = currentList.getOrNull(position)?.id
+                }
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>) = Unit
+            }
+        }
+        searchGrid = grid
+        content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        install(content)
+        refreshSearchResults()
+        if (searchFocusId != null && currentList.isNotEmpty()) grid.requestFocus() else input.requestFocus()
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    }
+
+    private fun refreshSearchResults() {
+        if (screen != Screen.SEARCH) return
+        val selected = searchFocusId
+        val now = System.currentTimeMillis()
+        currentList = LiveChannelSearch.find(catalogue.channels, searchQuery) {
+            it.youtube != null || it.officialLiveUrl != null || history.isVisible(it, now)
+        }
+        (searchGrid?.adapter as? BaseAdapter)?.notifyDataSetChanged()
+        searchEmpty?.visibility = if (currentList.isEmpty()) View.VISIBLE else View.GONE
+        searchCount?.text = getString(R.string.search_count, persianNumber(currentList.size))
+        val index = currentList.indexOfFirst { it.id == selected }
+        if (index >= 0) searchGrid?.setSelection(index)
+        if (currentList.isEmpty() && searchGrid?.hasFocus() == true) searchInput?.requestFocus()
+    }
+
+    private fun hideSearchKeyboard() {
+        searchKeyboardRequested = false
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(searchInput?.windowToken, 0)
+    }
+
+    private fun focusSearchResults() {
+        if (currentList.isNotEmpty()) searchGrid?.requestFocus()
+        else window.decorView.findViewWithTag<View>("live-search-clear")?.requestFocus()
+    }
+
+    private fun leaveSearch() {
+        hideSearchKeyboard()
+        playbackFromSearch = false
+        searchGrid = null
+        searchInput = null
+        selectCategory(searchReturnCategory)
+        if (searchReturnScreen == Screen.GRID) showGrid(savedPosition()) else showHome("live-search")
+    }
+
+    private fun playSearchResult(channel: Channel) {
+        hideSearchKeyboard()
+        searchFocusId = channel.id
+        if (channel.officialLiveUrl != null && channel.youtube == null && channel.streams.isEmpty()) {
+            openOfficialLive(channel)
+            return
+        }
+        val selectedCategory = channel.categories.firstOrNull { it.main } ?: return
+        selectCategory(selectedCategory)
+        currentList = visibleChannels()
+        val index = currentList.indexOfFirst { it.id == channel.id }
+        if (index < 0) { showSearch(); return }
+        playbackFromSearch = true
+        if (channel.youtube != null) playYouTube(index) else beginPlayback(index)
+    }
+
+    private fun returnFromPlayback(focusId: String) {
+        if (playbackFromSearch) {
+            playbackFromSearch = false
+            searchFocusId = focusId
+            showSearch()
+        } else showGrid(focusId)
+    }
+
+    private fun persianNumber(value: Int): String = value.toString().map { "۰۱۲۳۴۵۶۷۸۹"[it - '0'] }.joinToString("")
+
     private fun openCategory(selected: Category) {
         selectCategory(selected)
         showGrid(savedPosition())
@@ -657,7 +869,17 @@ class MainActivity : Activity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val content = column().apply { tag = "cinematic-grid"; setPadding(dp(32), dp(20), dp(32), dp(18)) }
         val hub = Hub.of(category)
-        content.addView(text(getString(hub?.title ?: category.title), 26, bold = true), LinearLayout.LayoutParams(-1, -2).apply {
+        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        heading.addView(text(getString(hub?.title ?: category.title), 26, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        val searchButton = actionButton(getString(R.string.search_channels), 18).apply {
+            id = View.generateViewId()
+            tag = "live-search"
+            setPadding(dp(18), 0, dp(18), 0)
+            nextFocusDownId = GRID_ID
+            setOnClickListener { openSearch() }
+        }
+        heading.addView(searchButton, LinearLayout.LayoutParams(-2, dp(44)))
+        content.addView(heading, LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(10)
         })
         // Tabs for the other categories of the same home tile. Up from the grid reaches them.
@@ -688,7 +910,7 @@ class MainActivity : Activity() {
         val grid = GridView(this).apply {
             id = GRID_ID
             // Up from the top row goes to the tab that is showing, not the nearest one.
-            nextFocusUpId = currentTab
+            nextFocusUpId = if (currentTab != View.NO_ID) currentTab else searchButton.id
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             numColumns = GridView.AUTO_FIT
             columnWidth = dp(if (category == Category.SERIES) 148 else 132)
@@ -742,7 +964,7 @@ class MainActivity : Activity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
-            val poster = category == Category.SERIES
+            val poster = screen == Screen.GRID && category == Category.SERIES
             val tile = recycled as? LinearLayout ?: column().apply {
                 layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(if (poster) 216 else 128))
                 gravity = Gravity.CENTER
@@ -779,7 +1001,7 @@ class MainActivity : Activity() {
         scheduleUpdates()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         overlay = false
-        val content = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        val content = FrameLayout(this).apply { tag = "native-player"; setBackgroundColor(Color.BLACK) }
         playerView = PlayerView(this).apply {
             useController = false
             isFocusable = false
@@ -797,7 +1019,24 @@ class MainActivity : Activity() {
             setPadding(dp(24), dp(13), dp(24), dp(13))
             visibility = View.GONE
         }
-        content.addView(message, frame(-2, -2, Gravity.CENTER))
+        val status = column().apply { gravity = Gravity.CENTER }
+        status.addView(message, LinearLayout.LayoutParams(-2, -2))
+        failureActions = LinearLayout(this).apply {
+            tag = "player-failure-actions"
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+            addView(actionButton(getString(R.string.retry), 20).apply {
+                tag = "retry-source"
+                setOnClickListener { livePlayer?.retry() }
+            }, LinearLayout.LayoutParams(dp(160), dp(48)).apply { marginEnd = dp(12) })
+            alternativeAction = actionButton(getString(R.string.alternative_source), 20).apply {
+                tag = "alternative-source"
+                setOnClickListener { showSourcePicker() }
+            }
+            addView(alternativeAction, LinearLayout.LayoutParams(dp(160), dp(48)))
+        }
+        status.addView(failureActions, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12) })
+        content.addView(status, frame(-2, -2, Gravity.CENTER))
         rail = column().apply {
             visibility = View.GONE
             background = surface(PANEL)
@@ -889,7 +1128,7 @@ class MainActivity : Activity() {
         if (intent.resolveActivity(packageManager) == null) return false
         // Coming back from YouTube lands on the grid, not on a player that would hand off again.
         closePlayer()
-        showGrid(currentList[currentIndex].id)
+        returnFromPlayback(currentList[currentIndex].id)
         startActivity(intent)
         return true
     }
@@ -915,10 +1154,44 @@ class MainActivity : Activity() {
         livePlayer?.select(selected)
     }
 
+    private fun showSourcePicker() {
+        val player = livePlayer ?: return
+        val channel = currentList.getOrNull(currentIndex) ?: return
+        val choices = player.alternativeSources()
+        if (choices.isEmpty() || sourceDialog?.isShowing == true) return
+        val list = column().apply { tag = "source-picker"; setPadding(dp(20), dp(8), dp(20), dp(12)) }
+        val dialog = AlertDialog.Builder(this).setTitle(getString(R.string.alternative_source_title, channel.name))
+            .setView(android.widget.ScrollView(this).apply { addView(list) })
+            .setNegativeButton(R.string.search_back, null).create()
+        for (choice in choices) {
+            val label = getString(if (choice.attempted) R.string.source_attempted else R.string.source_number, persianNumber(choice.number))
+            list.addView(actionButton(label, 22).apply {
+                tag = "source-choice-${choice.priority}"
+                setOnClickListener {
+                    if (livePlayer === player && currentList.getOrNull(currentIndex)?.id == channel.id) player.selectSource(choice.priority)
+                    dialog.dismiss()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
+        }
+        sourceDialog = dialog
+        dialog.setOnDismissListener {
+            sourceDialog = null
+            if (failureActions?.isShown == true) failureActions?.getChildAt(0)?.requestFocus()
+            else (playerView.parent as? View)?.requestFocus()
+        }
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(surface(PANEL))
+        list.getChildAt(0)?.requestFocus()
+    }
+
     private fun showPlayerStatus(label: Int?, retry: Boolean) {
         showRetry = retry
         message.visibility = if (label == null) View.GONE else View.VISIBLE
         if (label != null) message.setText(label)
+        failureActions?.visibility = if (retry) View.VISIBLE else View.GONE
+        alternativeAction?.visibility = if (livePlayer?.alternativeSources()?.isNotEmpty() == true) View.VISIBLE else View.GONE
+        if (retry) failureActions?.getChildAt(0)?.requestFocus()
+        else if (screen == Screen.PLAYER) (playerView.parent as? View)?.requestFocus()
         if (overlay) renderRail()
     }
 
@@ -978,6 +1251,18 @@ class MainActivity : Activity() {
             return true
         }
         val isOk = event.keyCode in setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+        if (event.keyCode == KeyEvent.KEYCODE_SEARCH && !watching) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) openSearch()
+            return true
+        }
+        if (screen == Screen.PLAYER && event.keyCode == KeyEvent.KEYCODE_MENU && livePlayer?.alternativeSources()?.isNotEmpty() == true) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) showSourcePicker()
+            return true
+        }
+        if (screen == Screen.PLAYER && failureActions?.isShown == true &&
+            (isOk || event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            return super.dispatchKeyEvent(event)
+        }
         if (screen == Screen.YOUTUBE) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 channelName.visibility = View.VISIBLE
@@ -1034,9 +1319,10 @@ class MainActivity : Activity() {
             Screen.PLAYER, Screen.YOUTUBE -> {
                 youTubePlayer?.skipDocumentary(continuePlaying = false)
                 closePlayer()
-                showGrid(currentList[currentIndex].id)
+                returnFromPlayback(currentList[currentIndex].id)
             }
             Screen.GRID -> showHome()
+            Screen.SEARCH -> leaveSearch()
             Screen.HOME -> super.onBackPressed()
         }
     }
@@ -1080,6 +1366,10 @@ class MainActivity : Activity() {
         youTubePlayer?.close()
         youTubePlayer = null
         documentaryControls = null
+        sourceDialog?.dismiss()
+        sourceDialog = null
+        failureActions = null
+        alternativeAction = null
     }
 
     @Suppress("DEPRECATION")
@@ -1118,6 +1408,15 @@ class MainActivity : Activity() {
         CinematicUi.surface(this, fill, stroke, strokeWidth = if (stroke == ACCENT) 2 else 1)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private class SearchIcon(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ACCENT; style = Paint.Style.STROKE; strokeWidth = 2 * resources.displayMetrics.density }
+        override fun onDraw(canvas: Canvas) {
+            val unit = minOf(width, height).toFloat()
+            canvas.drawCircle(unit * .42f, unit * .42f, unit * .27f, paint)
+            canvas.drawLine(unit * .62f, unit * .62f, unit * .88f, unit * .88f, paint)
+        }
+    }
 
     private class CategoryIcon(context: Context, private val category: Category, tint: Int = ACCENT) : View(context) {
         private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {

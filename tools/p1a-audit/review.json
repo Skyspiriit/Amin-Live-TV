@@ -1,0 +1,100 @@
+[
+  {
+    "url": "https://ncdn.telewebion.ir/tv1/live/playlist.m3u8",
+    "existingId": "tv1",
+    "broadcaster": "Telewebion / IRIB",
+    "officialPage": "https://telewebion.com/live/tv1",
+    "rights": "official public player",
+    "notes": "Existing official source; compare actual playback without headers."
+  },
+  {
+    "url": "https://ncdn.telewebion.ir/tv3/live/playlist.m3u8",
+    "existingId": "tv3",
+    "broadcaster": "Telewebion / IRIB",
+    "officialPage": "https://telewebion.com/live/tv3",
+    "rights": "official public player",
+    "notes": "Existing source, not a new channel."
+  },
+  {
+    "url": "https://ncdn.telewebion.ir/sport1/live/playlist.m3u8",
+    "existingId": "sport1",
+    "broadcaster": "Telewebion",
+    "officialPage": "https://telewebion.com/live/sport1",
+    "rights": "official public player",
+    "notes": "Sports rights can vary per event; no permanent region guarantee."
+  },
+  {
+    "url": "https://familyhls.persiana.live/hls/stream.m3u8",
+    "existingId": "persiana-family",
+    "broadcaster": "Persiana Media Group",
+    "officialPage": "https://www.persianagroup.tv/live.html?ch=family",
+    "rights": "exact public-player provenance pending",
+    "notes": "Portugal A/V passed; official site could not be fetched securely. Retain the current approved source; investigate this alternate before proposing it."
+  },
+  {
+    "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+    "proposedId": "trt-world",
+    "broadcaster": "TRT World",
+    "officialPage": "https://www.trtworld.com/live",
+    "rights": "official public player",
+    "notes": "Exact stream URL independently found in TRT World own public website; Portugal A/V passed.",
+    "proposedName": "تی‌آرتی ورلد",
+    "category": "news"
+  },
+  {
+    "url": "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8",
+    "existingId": "aljazeera-english",
+    "broadcaster": "Al Jazeera",
+    "officialPage": "https://www.aljazeera.com/video/live/",
+    "rights": "exact public-player CDN provenance pending",
+    "notes": "Portugal A/V passed and official live page exists; this exact app-CDN endpoint was not corroborated in the retrieved page. Retain the official YouTube route and investigate."
+  },
+  {
+    "matchName": "DW English",
+    "existingId": "dw-english",
+    "broadcaster": "Deutsche Welle",
+    "officialPage": "https://www.dw.com/en/live-tv/channel-english",
+    "rights": "distribution provenance unresolved",
+    "notes": "Amagi/distributor stream is not proven to be the same official DW public-player feed; investigate."
+  },
+  {
+    "url": "https://freem3u.xyz/api/live/play.m3u8?vid=96",
+    "existingId": "france24-english",
+    "broadcaster": "France 24",
+    "officialPage": "https://www.france24.com/en/live",
+    "rights": "unverified proxy",
+    "notes": "Third-party proxy; no broadcaster authorisation evidence. Do not test/import this proxy."
+  },
+  {
+    "url": "https://nhk.lls.pbs.org/index.m3u8",
+    "proposedId": "nhk-world-japan",
+    "broadcaster": "NHK World Japan",
+    "officialPage": "https://www3.nhk.or.jp/nhkworld/en/live/",
+    "rights": "distribution provenance unresolved",
+    "notes": "PBS distribution endpoint; current distribution permissions and Portugal availability need confirmation."
+  },
+  {
+    "url": "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8",
+    "proposedId": "red-bull-tv",
+    "broadcaster": "Red Bull",
+    "officialPage": "https://www.redbull.com/int-en/live",
+    "rights": "distribution provenance unresolved",
+    "notes": "Rakuten/Wurl distribution feed; do not assume third-party redistribution rights."
+  },
+  {
+    "url": "https://live.presstv.ir/hls/ifilmfa.m3u8",
+    "existingId": "ifilm",
+    "broadcaster": "iFilm / Press TV",
+    "officialPage": "https://www.ifilmtv.ir/",
+    "rights": "official public player",
+    "notes": "Broadcaster-owned endpoint; confirm Persian programme identity before catalogue review."
+  },
+  {
+    "matchName": "Manoto",
+    "existingId": "manoto",
+    "broadcaster": "Manoto",
+    "officialPage": "https://www.manototv.com/",
+    "rights": "transient third-party feed",
+    "notes": "Token-bearing mirror rejected; no token reuse or extraction."
+  }
+]

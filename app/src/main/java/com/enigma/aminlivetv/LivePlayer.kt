@@ -53,6 +53,9 @@ internal class LivePlayer(
     private var closed = false
     private var firstFrame = false
     private var started = false
+    private var manualAttempt = false
+    private val attemptedPriorities = LinkedHashSet<Int>()
+    private var diagnosticError: String? = null
     private var lastProgress = 0L
     private var lastPosition = 0L
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -75,6 +78,7 @@ internal class LivePlayer(
             lastPosition = position
             val timeout = if (started) STALL_MS else STARTUP_MS
             if (now - lastProgress >= timeout) {
+                diagnosticError = if (started) "STALL_TIMEOUT" else "STARTUP_TIMEOUT"
                 advance(confirmed = false)
             } else {
                 handler.postDelayed(this, 1000)
@@ -93,6 +97,8 @@ internal class LivePlayer(
     fun select(selected: Channel) {
         finishSession()
         channel = selected
+        manualAttempt = false
+        attemptedPriorities.clear()
         orderedSources = history.forChannel(selected, System.currentTimeMillis()).order(selected.streams)
         session = ViewingSession { playedMs, newSession ->
             history.viewed(selected, playedMs, newSession, System.currentTimeMillis())
@@ -105,6 +111,30 @@ internal class LivePlayer(
     fun retry() {
         channel?.let(::select)
     }
+
+    fun alternativeSources(): List<SourceChoice> = SourceChoice.alternatives(
+        channel?.streams.orEmpty(), orderedSources.getOrNull(nextSource)?.priority, attemptedPriorities
+    )
+
+    /** One explicit attempt. Failure returns to the choices instead of silently cycling sources. */
+    fun selectSource(priority: Int): Boolean {
+        if (closed || alternativeSources().none { it.priority == priority }) return false
+        val index = orderedSources.indexOfFirst { it.priority == priority }
+        if (index < 0) return false
+        nextSource = index
+        manualAttempt = true
+        allFailuresConfirmed = false
+        attempt()
+        return true
+    }
+
+    // Sampled by instrumentation on the main thread; never shown to viewers or logged with URLs.
+    internal fun playbackEvidence() = PlaybackEvidence(
+        orderedSources.getOrNull(nextSource)?.priority,
+        player.videoDecoderCounters?.renderedOutputBufferCount ?: 0,
+        player.audioDecoderCounters?.renderedOutputBufferCount ?: 0,
+        player.currentPosition, player.isPlaying, firstFrame && started, diagnosticError
+    )
 
     private fun attempt() {
         resetAttempt()
@@ -125,6 +155,9 @@ internal class LivePlayer(
             onStatus(R.string.all_sources_failed, true)
             return
         }
+
+        attemptedPriorities.add(stream.priority)
+        diagnosticError = null
 
         onStatus(if (nextSource == 0) R.string.connecting else R.string.switching_source, false)
         attempting = true
@@ -181,6 +214,7 @@ internal class LivePlayer(
 
     override fun onPlayerError(error: PlaybackException) {
         if (!attempting) return
+        diagnosticError = error.errorCodeName
         val source = orderedSources.getOrNull(nextSource) ?: return
         Log.w("AminPlayback", "Source ${source.priority} failed for ${channel?.id} (${error.errorCodeName})")
         val response = error.cause as? HttpDataSource.InvalidResponseCodeException
@@ -206,6 +240,12 @@ internal class LivePlayer(
             return
         }
         channel?.let { history.sourceFailed(it, System.currentTimeMillis()) }
+        if (manualAttempt) {
+            // A failed manual choice is not proof that every configured source is unavailable.
+            resetAttempt()
+            onStatus(R.string.source_failed, true)
+            return
+        }
         allFailuresConfirmed = allFailuresConfirmed && confirmed
         resetAttempt()
         nextSource += 1
@@ -215,6 +255,7 @@ internal class LivePlayer(
 
     private fun waitForNetwork() {
         resetAttempt()
+        diagnosticError = "OFFLINE"
         waitingForNetwork = true
         onStatus(R.string.offline, true)
     }

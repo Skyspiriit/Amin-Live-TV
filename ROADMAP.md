@@ -1,18 +1,10 @@
 # Amin Live TV — Development Roadmap
 
-Last reviewed: 2026-11-30  
+Last reviewed: 2026-12-04
 Repository: `Skyspiriit/Amin-Live-TV`  
 Current documented baseline: **3.9.2**, catalogue **revision 12**.
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
-
-## Current owner-requested checkpoint — cinematic Phase 1
-
-**30 November 2026: implemented as a 3.10.0/code 19 candidate for visual review, not production.** Refine the home, grids, series artwork library, playback overlays and Settings using Player's three exact palettes; preserve all content/data/player behavior and the gold-pour intro. Use a dedicated branch, isolated preview and the original certificate for a signed candidate. No catalogue additions, VPN or Phase 2 episode architecture.
-
-Local checks passed: 25 JVM tests per variant, both lint variants with zero errors, six UI tests at each TV resolution, actual YouTube/documentary playback and a compatible signed emulator upgrade retaining data. Physical Xiaomi acceptance is pending. [Verification](docs/verification-3.10.0.md) · [Visual review](docs/cinematic-gallery-3.10.md).
-
-**Next:** owner visual review, then separately approved physical QA and production publication. Do not publish or install on the family device automatically. Keep the separate unmerged episode-interface PR #2 intact.
 
 ## Product direction
 
@@ -65,6 +57,92 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 **Done when:** accepted entries are individually reviewed, play through the approved player in Portugal, have no broken navigation, and the catalogue validator plus relevant app tests pass.
 
+## P1A — Mahvareh Online live-TV discovery and usability (implemented in development; rollout pending)
+
+**4 December checkpoint:** global live search, explicit bounded alternative selection and the off-device audit are implemented on `feature/p1a-live-discovery-search`. 36 tests per variant, seven audit tests, zero lint errors, 15 API 34 TV checks per resolution and six real Portugal A/V passes are recorded. The 5.64 MiB isolated preview is ARMv7-compatible by packaging. TRT World and a Sport 1 alternative are proposals only; other rejected/unverified sources and physical-device blockers are listed in [P1A verification](docs/p1a/verification.md). No production catalogue revision, stable release or family-device update.
+
+The requirements below remain the acceptance/rollout contract.
+
+**Reference reviewed 2026-12-04:** `mahvareh-online/mahvareh-online.github.io` (notably `docs/app/data.js`, `docs/tv/app.js`, `docs/tv/index.html`) and upstream `mahvareh-online/mahvareh-online`. This is a **source of candidate feeds and UX ideas**, not an authorised mirror or a drop-in replacement for our architecture. Their browser TV app is static, remote-driven, and reads country/language M3U feeds. The initial reference review did not verify playback. This P1A checkpoint independently tested only the small dated batch linked above; its results do not validate the rest of the upstream catalogue.
+
+**Goal:** Improve *reliable* live-channel discovery and navigation in the existing Amin TV while keeping its native Media3 player, health monitor, Persian-language UI and family-friendly focus. Do not equate catalogue quantity, an HTTP 200 probe, or a displayed channel card with successful TV playback.
+
+### A. Source discovery and review
+
+1. Build an **off-device, bounded audit tool/report**, with no new Android dependency, to compare existing channel IDs/names and known sources against the reference project's public playlist inputs:
+   - `iptv-org` Persian/language/country M3U feeds, especially relevant Persian and international news/entertainment channels;
+   - Persiana playlist used by the reference project;
+   - DarkNama/FaTv collections, where the independently published source and usage terms can be validated.
+2. Use primary source URLs/official broadcaster pages for attribution; do not make a running app dependent on Mahvareh Online's GitHub Pages JavaScript or copy its generated catalogue blindly.
+3. Build a reviewable candidate report (JSON/Markdown/CSV as convenient) with: channel name, stable existing ID or proposed ID, original source, canonical broadcaster, stream URL (redacted if credentials/tokens), stream type, status, Portugal test date/time, playback evidence, duplicates, rights/availability caveats, and proposed action: **existing-channel fallback / new candidate / reject / investigate**.
+4. Deduplicate by stable channel identity as well as URL. Preserve all original channel IDs and existing stream priority. A discovered alternative may become a lower-priority source only **after** it is permitted and **actually decodes video with audio** under the intended Media3 playback path in Portugal. Check reasonable duration, not just HTTP status.
+5. Reject paid, stolen, token-harvested, geoblock-bypassing or clearly unauthorised streams; no DRM defeat or unlicensed retransmission. Links labelled verified by third parties remain **unverified by Amin TV** until independently tested.
+6. Do not mass-import worldwide playlists or expose hundreds of broken/dead tiles. Prefer a small batch of reliably working Persian/live-news channels and meaningful alternatives for existing failures.
+7. For catalogue edits, preserve existing channel/programme identity and old-client compatibility, source attribution and exact ordering. Increment `channels.json` revision only when publishing an approved validated change.
+
+**Acceptance:** reproducible source-audit utility, dated review report, and a *separate proposed catalogue diff*, with independently tested sources, duplicate counts and clear rejected/unverified entries. Never auto-publish the findings.
+
+### B. Global live-channel search
+
+1. Add simple, **D-pad accessible** search across existing live-channel records from all categories, including Persian and Latin spellings, using bounded in-memory search; do not require a web service or new scraped catalogue at runtime.
+2. Respect Persian RTL and readable typography from several metres away. Search focus, Android TV keyboard, OK, Back and category return must be predictable. No interference with existing category tabs, channel switching, player focus or Continue Watching.
+3. Results should include only items eligible under the **existing visibility/health rules**; do not make known unavailable channels playable merely because they match search. If no results, show an understandable Persian empty state; clear/back restores previous focus and category.
+4. Use current icons/cards, existing theme and accessible focus highlight; avoid redesigning home screen or an additional heavyweight UI framework.
+
+**Acceptance:** emulator remote-key tests for entering, typing, filtering, clearing and exiting search, RTL/English searches, empty states, visibility policy, and regression tests on existing navigation.
+
+### C. Manual backup-source selection on failure
+
+1. Preserve and prefer the existing **automatic source failover** and `ChannelMonitor` /`StreamProbe` logic. Add a lightweight **«منبع دیگر» / «امتحان منبع دیگر»** action in a relevant failure/player surface **only for channels with multiple permitted configured sources**.
+2. Display user-friendly choices with no private tokens or raw technical URLs; move to an alternative source only when the viewer explicitly selects it, or reuse the existing automatic failure behaviour.
+3. Maintain actual playback validation and ensure an HTTP 200, manifest response or a source label is never portrayed as successful decoding. Handle timeout, exhausted sources and disconnected internet gracefully; do not create an infinite cycling loop.
+4. Preserve successful-source preference, next/previous channel, player Back, and history/health logic. Log only non-sensitive diagnostic categories; do not expose credentials in UI/logs.
+
+**Acceptance:** tests for channels with 0/1/multiple alternatives, alternative failures/success, disconnect/reconnect, remote actions and no regression of current automatic failover.
+
+### D. Architecture and operational constraints
+
+- Keep **Media3 for native HLS/DASH**. Mahvareh Online self-hosts `hls.js` to avoid filtered CDN dependencies in a browser; **we do not need to import `hls.js`** into the native Android TV player. Review this lesson only if a real external JavaScript CDN dependency exists in our existing web surfaces.
+- Their static TV web app supports remote navigation and favourites; borrow *design principles* only. Maintain Amin TV's native APK, local user state and existing health monitoring.
+- Verify permissions/licences before copying any third-party code or data. Treat source URLs and M3U text as untrusted input.
+- Prefer changes in two reviewable parts: **(1) offline discovery/report + candidate catalogue diff** and **(2) search/manual-source-selection Android changes**. Keep development on a branch; **no unapproved production catalogue publication, stable APK release, or installation on family's box**.
+- Record independent Portugal tests (including date, actual media decode, and device type), ABI/size changes, Gradle tests and remaining physical Xiaomi checks. Do not claim real-device coverage from emulator results alone.
+
+**Priority within this work:** source audit + candidate report first; then implement search; then manual fallback. If full physical-device verification of 3.9.2 is not authorised/available, proceed safely with emulator-based development and record P0 as open rather than blocking all work.
+
+**Done when:** reviewable report and tested candidate sources exist, search and manual fallback pass meaningful emulator tests, and an ARMv7-compatible development APK is built without changes to the installed family application. Mark production rollout complete only after explicit approval and relevant physical-box checks.
+
+## P1B — Golden Cinema / Cinematic Art Deco visual refresh (NEXT; not implemented)
+
+**Approved direction: 2026-12-04.** The current buttons and navigation feel too plain. Create a distinctive, expressive, richly styled **cinematic Art Deco** identity inspired by Amin Player, with the warmth and glamour of an old theatre. The owner explicitly **does not want minimalist/flat buttons**. This is a focused visual/interaction improvement, **not** a player, catalogue or architectural rewrite.
+
+### Visual language
+
+1. **Buttons and category tiles:** use layered charcoal/bronze surfaces, carefully restrained bevelled depth, elegant thin gold framing, subtle upper-edge light, warm gradients and finely drawn geometric Art Deco accents. Rich, artistic and tactile, but not visually noisy. Avoid generic Android rectangles, generic material buttons or overly flat monochrome cards.
+2. **Focused state:** the currently D-pad-selected control must be immediately obvious from several metres away: bright gold outline + gentle warm glow + slight enlargement (target ~1.03–1.05x, subject to avoiding clipping). Do **not** use gold glow indiscriminately on every tile. Ensure contrast without relying on motion or colour alone.
+3. **Motion:** light, reversible, GPU-friendly focus transitions, target roughly 150–200 ms (or instant when reduced motion is enabled). No continuous particles, expensive blur, real-time shaders, full-screen compositing, animated wallpaper, looping videos or texture-heavy effects.
+4. **Typography:** beautiful Persian RTL typesetting, preferably a bundled/licensed lightweight subset of Vazirmatn if practical; larger readable labels for elderly viewers, strong white or warm ivory primary text and gold secondary accents. Support long titles and Persian/English mixed text without awkward truncation.
+5. **Iconography and personality:** coherent and expressive artwork for `پخش زنده` (classic television), `فیلم و مستند` (cinema/reel), `سریال‌ها` (classic archives), `جست‌وجو` (discovery), and `تنظیمات`. Prefer small vector drawables over large bitmaps. Retain the current logo, gold-forge intro and its sound unless specifically approved otherwise.
+6. **Screens to cover:** homepage top menu and category buttons, category/channel tiles, tabs/chips, focus and selected states, settings actions, search UI if implemented, playback controls and failure/retry/source-choice buttons. Do not change information architecture or category order. Preserve existing selectable theme options; the Golden Cinema look should be coherent in the default theme without forcibly overwriting other saved theme preferences.
+
+### Xiaomi ARMv7 performance and accessibility gate
+
+- Primary target: **existing low-memory 32-bit Xiaomi Android TV box**, Android TV 8+ support and `armeabi-v7a`. No new large graphics framework, web wrapper or native dependencies simply for ornament.
+- Prefer Android native drawable shapes, small vectors, precomposed static assets, and inexpensive scale/alpha/elevation transitions. Avoid per-frame object allocations and image decoding during focus changes. Avoid overdraw and clipping of focus rings.
+- Capture **before/after** evidence on the same emulator/hardware configuration: cold-start time, navigation responsiveness/focus transitions, frame pacing/dropped frames (where measurable), memory consumption and APK size. Define and document realistic measurement methodology; no unmeasured "60 FPS" claims.
+- Require no materially worse startup, memory or navigation responsiveness, no focus loss, no increased player buffering and minimal APK growth. If a rich visual element degrades low-end performance, simplify or disable that element while retaining the artistic appearance.
+- Keep text readable from approximately 2–3 metres. Support Android reduced-motion setting; a clearly visible non-animated focus state is mandatory.
+- Work on an isolated feature branch; do not install on the mother's device or modify a production release/canonical `channels.json` without owner permission. Test in Android TV emulator first; label physical Xiaomi tests **NOT TESTED** until actually run with approval.
+
+### Non-regression and acceptance
+
+- Do not change: `com.enigma.aminlivetv` package ID, signing identity, update mechanism, programme/channel IDs, catalogue parsing/ordering, Media3/YouTube playback, remote key semantics, Persian subtitle behaviour, Continue Watching, favourites, series episode progress, source health checks/failover or privacy controls.
+- Verify visual focus and navigation across home, grids, category tabs, settings, playback, Back, OK, Up/Down/Left/Right; include mixed-script and long Persian text scenarios. Check accessibility and saved-theme persistence. Use screenshots or short emulator captures for review.
+- Run relevant unit tests, lint, debug builds and an ARMv7-compatible development APK; compare APK size and performance to a baseline. Produce dated visual evidence, measured results, explicit untested items and a rollback path.
+- **DONE only after** an expressive cinematic UI passes meaningful emulator tests and owner-approved low-end device verification. A successful build alone is insufficient. Do not publish a stable release without explicit approval.
+
+**Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
+
 ## P2 — Optional off-device yt-dlp discovery assistant (PLANNED; not implemented)
 
 **Purpose:** help maintainers discover and review new **official** content faster. It is a research / catalogue-maintenance tool, **not a new playback engine**.
@@ -83,7 +161,7 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 ## P3 — TV usability and content polish (PLANNED, after source stability)
 
 - Improve remote focus, long Persian titles, legibility at a distance, loading feedback and empty/error states **only where a real issue is confirmed**.
-- Review the owner-requested cinematic Phase 1 candidate; preserve its lightweight three-theme design after acceptance.
+- Maintain the Amin Player-inspired gold visual identity without major redesign or unnecessary animation.
 - Continue reducing dead tiles and duplicate content while keeping catalogue history stable.
 
 **Done when:** a focused change passes remote-navigation and regression tests on the Android TV emulator and, when relevant, the physical Xiaomi box.
@@ -106,4 +184,7 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 ### Next decision
 
-**Review the cinematic Phase 1 candidate first.** Physical acceptance and production publication need owner approval. Content discovery and the dedicated Phase 2 episode architecture remain later checkpoints.
+**Immediate requested task: P1B** — implement and benchmark the Golden Cinema / Cinematic Art Deco visual refresh on a dedicated branch with an ARMv7 development APK, without touching the installed family application. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+
+
+**P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

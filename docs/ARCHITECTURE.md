@@ -1,6 +1,6 @@
 # Amin TV architecture
 
-Phase 1 candidate: **3.10.0 / code 19**, based on `main` commit `d8aaa60` (production application code `8d37208`, release 3.9.2/code 18). Production has not been replaced.
+P1A development preview: **3.11.0/code 20**, based on cinematic `450bb4e` (PR #4) and the main `e3143d3` roadmap. Public production remains 3.9.2; this task leaves the family's installed 3.10.0 candidate unchanged.
 
 One Kotlin Android application with native Activity/View screens. JDK 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, SDK 35, minimum Android 26. Runtime dependencies remain Media3 1.8.0 player/HLS/DASH/UI. The new AndroidX dependencies are instrumentation-only.
 
@@ -12,12 +12,13 @@ One Kotlin Android application with native Activity/View screens. JDK 17, Gradle
 | `IranianSeriesActivity` | Poster library, existing chronological episode list, playback controls and progress lifecycle |
 | `IranianSeries` / `SeriesProgress` | Unchanged stable episode/video IDs, exact-position bookmarks and continuation |
 | `CatalogueStore` / `CatalogueParser` | Unchanged bundled/cache-first catalogue and bounded remote refresh |
-| `LivePlayer`, `ChannelHistory`, `ChannelMonitor`, `StreamProbe` | Unchanged Media3 playback, first-frame confirmation, source failover and channel health |
+| `LivePlayer`, `SourceChoice`, `ChannelHistory`, `ChannelMonitor`, `StreamProbe` | Existing automatic Media3 failover and health; explicit one-attempt source choices with unchanged stores |
+| `LiveChannelSearch` | Bounded local Persian/English normalisation/filtering, existing health rules and stable IDs |
 | `YouTubePlayer`, `DocumentaryQueue`, `SubtitlePolicy` | Unchanged official embedded player, external handoff, documentary rounds and caption rules |
 | `IntroView` | Unchanged native gold-pour renderer and original hammer sound |
 | `ReleaseCheck` / `AppUpdate` | Existing production updater; ordinary QA builds suppress production APK offers |
 
-Production identity remains **`com.enigma.aminlivetv`**, certificate SHA-256 **`ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`**. Debug previews use **`com.enigma.aminlivetv.qa`**, label **Amin TV Preview**, and a debug certificate. They cannot replace production.
+Production identity remains **`com.enigma.aminlivetv`**, certificate SHA-256 **`ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d`**. P1A debug previews use **`com.enigma.aminlivetv.p1a.qa`**, label **Amin TV P1A Preview**, and a debug certificate. They cannot replace production.
 
 ## Data and compatibility
 
@@ -32,3 +33,7 @@ The catalogue still refreshes from public `main/channels.json`. Production GitHu
 Theme tokens come directly from Amin Player v1.37 (`b41eb253`), `AppThemes.kt` and `tv.css`. Vazirmatn uses the same pinned upstream version as Player 1.39, in Android-compatible TrueType form; the license and source checksums are bundled. Amin Player is read-only, with no runtime dependency or source change.
 
 Phase 1 changes presentation, not the episode model/selector architecture. Separate unmerged PR #2 contains the later episode-card/gap work; it is not merged into this candidate. Coordinate overlapping `IranianSeriesActivity`/build changes explicitly before integrating it. No VPN or content discovery work belongs in this phase.
+
+## P1A boundaries
+
+Search is another native MainActivity screen using the existing adapter and shared history/monitor. The parser now retains the existing optional English name and internally distinguishes programme aliases; JSON/schema and saved data formats do not change. Source selection passes stable configured priorities, never raw URLs in the UI. Automatic mode stays unchanged; manual mode returns after a failed explicit attempt and updates preference only on real playback. Source-audit tools and media fixtures are off-device/test-only. See [P1A verification](p1a/verification.md).

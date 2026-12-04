@@ -1,5 +1,22 @@
 # Amin TV development status
 
+## P1A checkpoint — 4 December 2026
+
+Implemented on `feature/p1a-live-discovery-search`, stacked on PR #4's cinematic `450bb4e` base with main's `e3143d3` roadmap. Preview 3.11.0/code 20 uses its own `com.enigma.aminlivetv.p1a.qa` package; production and other test apps stay intact.
+
+- Off-device bounded audit and reviewed proposal: 2735 source rows, 12 reviewed, seven actual Media3 tests with six Portugal A/V passes. Proposed TRT World and a lower-priority Sport 1 source only; neither applied. Rejections/provenance limits are explicit.
+- Global Persian/English live-channel search, native keyboard/clear/empty/Back/focus behavior and explicit numbered source selection are implemented. Automatic failover, successful preferences and data formats remain.
+- 36 tests per build variant, seven audit tests, zero lint errors and 15 API 34 TV checks at each of 1080p/720p passed. Development APK 5.64 MiB, minimum Android 26, no native ABI restriction/new runtime dependency.
+- Physical QA copy was authorised, but the Xiaomi went offline before installation. No P1A physical execution is claimed. No merge, production catalogue/revision change, stable release or family installation change.
+
+[Verification and limits](p1a/verification.md) · [Sources](p1a/discovery.md) · [Exact proposed operations](p1a/catalogue-proposal.patch.json) · [Screenshots](p1a/screenshots.md). Next: owner review and reachable-box QA; production rollout requires separate explicit approval.
+
+Main `d739409` introduced a concurrent P1B Art Deco roadmap while P1A was in progress. That documentation-only update was reviewed and merged into this development branch; the P1B direction/next-decision text is preserved. Future P1B work should style the new search and source-choice controls through shared `CinematicUi` and deliberately reconcile overlapping `MainActivity` changes. No P1B redesign was implemented here.
+
+P1A CI portability note: the first new cloud build passed but an emulator's separate Gradle resolution hit Maven 429 before tests. P1A now builds/verifies one exact-commit app/test pair and shares it with both emulator jobs; dependency-throttle retries are bounded, while real build/test failures fail immediately. Follow PR #5 checks for the final independent API 30 result. This changes tooling only, not the tested app APK.
+
+## Historical cinematic checkpoint — 30 November 2026
+
 Updated **30 November 2026**. Active checkpoint: owner-requested **Phase 1 cinematic UI redesign**, branch `feature/cinematic-ui-3.10`, based on latest `main` `d8aaa60`. Candidate **3.10.0/code 19**. Published production remains **3.9.2/code 18**.
 
 Review: [pull request #4](https://github.com/Skyspiriit/Amin-Live-TV/pull/4), open for visual approval; not merged.
