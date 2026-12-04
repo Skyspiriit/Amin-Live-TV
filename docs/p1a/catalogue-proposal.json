@@ -1,0 +1,65 @@
+{
+  "baseRevision": 12,
+  "publicationApproved": false,
+  "applied": false,
+  "changes": [
+    {
+      "action": "existing-channel fallback",
+      "existingId": "sport1",
+      "proposedId": null,
+      "name": "تلوبیون اسپرت 1",
+      "url": "https://ncdn.telewebion.ir/sport1/live/playlist.m3u8",
+      "format": "hls",
+      "appendAfterExistingSources": true,
+      "attribution": "https://telewebion.com/live/sport1",
+      "evidence": {
+        "id": "sport1-2",
+        "urlSha256": "df358b1cdd97261f59e00ea983249802421d590431ad4e6d873af5a0b022bcb2",
+        "player": "Amin TV LivePlayer / Media3 1.8.0",
+        "region": "Portugal",
+        "egressCountry": "PT",
+        "regionCheck": "ipapi country; Cloudflare trace loc fallback; no IP stored",
+        "physicalDevice": false,
+        "device": "Android TV emulator",
+        "androidApi": 34,
+        "abi": "x86",
+        "startedAt": "2026-12-04T13:53:09.637104Z",
+        "videoFrames": 585,
+        "audioBuffers": 935,
+        "playedMs": 20240,
+        "positionAdvanceMs": -504,
+        "error": null,
+        "completedAt": "2026-12-04T13:53:33.537558Z"
+      }
+    },
+    {
+      "action": "new candidate",
+      "existingId": null,
+      "proposedId": "trt-world",
+      "name": "TRT World",
+      "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+      "format": "hls",
+      "appendAfterExistingSources": true,
+      "attribution": "https://www.trtworld.com/live",
+      "evidence": {
+        "id": "trt-world-4",
+        "urlSha256": "b52b1e2dfa4f9f69214a96cbb7f175757f47f817c1e1c7e7919a35dc3512740a",
+        "player": "Amin TV LivePlayer / Media3 1.8.0",
+        "region": "Portugal",
+        "egressCountry": "PT",
+        "regionCheck": "ipapi country; Cloudflare trace loc fallback; no IP stored",
+        "physicalDevice": false,
+        "device": "Android TV emulator",
+        "androidApi": 34,
+        "abi": "x86",
+        "startedAt": "2026-12-04T13:53:56.167326Z",
+        "videoFrames": 489,
+        "audioBuffers": 933,
+        "playedMs": 20194,
+        "positionAdvanceMs": -4527,
+        "error": null,
+        "completedAt": "2026-12-04T13:54:19.342168Z"
+      }
+    }
+  ]
+}
