@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-04
 Repository: `Skyspiriit/Amin-Live-TV`  
-Current documented baseline: **3.9.2**, catalogue **revision 12**.
+Current documented app baseline: **3.9.2**; remote catalogue **revision 13** (owner-requested channel exclusion; app binary unchanged).
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 
@@ -149,6 +149,27 @@ See [dated checks and matched performance](docs/golden-cinema-verification.md), 
 - **DONE only after** an expressive cinematic UI passes meaningful emulator tests and owner-approved low-end device verification. A successful build alone is insufficient. Do not publish a stable release without explicit approval.
 
 **Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
+
+## P1C — Persian live captions pilot for two English news channels (NEXT; not implemented)
+
+**Requested 2026-12-04.** Limit this experimental feature strictly to **DW English (`dw-english`)** and **France 24 English (`france24-english`)**. Both channel IDs are already in the current catalogue but have no verified native stream yet; their official live pages or official YouTube broadcasts are candidates, **not demonstrated embedded playable sources**. Do not silently add an unverified stream as `verified`.
+
+**Objective:** optional near-live Persian captions over a running English-language TV news programme, with the original sound unchanged. This is **speech recognition + translation + subtitle overlay**, *not* synthetic Persian voiceover and not a replacement for existing recorded-video YouTube captions.
+
+1. **First verify live sources from Portugal** through Amin TV's intended player. Prefer an authorised broadcaster-provided native HLS/DASH source that Media3 can render with audio; otherwise investigate official YouTube embedding, but note that the current YouTube IFrame API does **not** expose decoded audio samples or translated caption text to Amin TV. If no permissible audio/caption source is available, mark that channel blocked rather than claiming success.
+2. **Off-device processing:** feed authorised live audio (or a provider-authorised live caption source) to an ASR service, then translate incremental English transcripts to readable Persian. Test ModelScope/FunASR/other viable services against actual endpoint capabilities, rate limits, streaming behaviour, credentials, cost and availability; **ModelScope's free notebook is not guaranteed to be an always-on realtime GPU server**.
+3. **Transport:** use a narrowly scoped secure caption service producing ordered, time-stamped subtitle events; implement bounded buffering, retry/timeout, cancellation on channel change/Back and no collection of private user activity. Keep credentials and billing keys out of the APK. Avoid retransmitting third-party programme audio without permission.
+4. **TV rendering:** native Persian RTL overlay with clear large text; toggle labelled `زیرنویس زنده فارسی` shown **only** on the two enabled channels; off by default. Allow the viewer to turn it off immediately. Retain the original audio, no audio ducking. Hide stale captions after connection loss and indicate a short, readable `زیرنویس در دسترس نیست` state rather than freezing incorrect text.
+5. **Timing:** aim for roughly 3–8 seconds end-to-end delay as a **design target only**; measure actual transcript lag, translation latency, dropped/duplicated captions, reconnection time and readability in a controlled trial. Differentiate live-capture delay from stream player latency.
+6. **Resource limits:** the old 32-bit Xiaomi TV box only receives and draws caption text. No local ASR, translation model, Python, notebook, new heavy SDK, or media transcoding on the device. Preserve ARMv7, low memory, remote keys, existing Media3/YouTube playback, local viewing state and catalogue health rules.
+7. **Testing:** start with a short, approved live-source pilot for DW English; add France 24 only if the workflow is repeatable. Run emulator remote/focus/offline tests, memory/APK comparison and a documented real end-to-end caption session. Physical Xiaomi tests require explicit owner approval.
+8. **Release gate:** do not ship a user-facing toggle that merely shows placeholder text or silently depends on a stopped notebook. No stable APK or unapproved installation on the family box. Do not mark DONE without actual playable source, authorised audio input, translated captions and measured timing.
+
+**Open blockers:** (a) verified playable stream source and permitted audio/caption access, (b) confirmed ASR+translation backend/API quota and operating model, (c) measured end-to-end latency and costs. Start with a low-cost prototype, not an always-on production promise.
+
+## Channel catalogue preference — 2026-12-04 (DONE in revision 13)
+
+At the owner's request, **`iran-international` must not appear in Amin TV's channel list**. Catalogue revision **13** retains its stable ID for compatibility but sets `streams: []` and `status: "unavailable"`; the editorial note explicitly distinguishes removal by preference from an assertion about the broadcaster's operational status. Do not automatically re-import this channel from IPTV-org, Mahvareh Online, Persiana, DarkNama, or any future discovery tool without explicit owner approval. Preserve this exclusion in all future catalogue revisions and source-audit reports.
 
 ## P2 — Optional off-device yt-dlp discovery assistant (PLANNED; not implemented)
 
