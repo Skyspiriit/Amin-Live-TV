@@ -29,6 +29,8 @@ The 15 tests comprise six existing cinematic/navigation/history tests, six P1A s
 
 The independent API 30 cloud workflow builds an isolated preview and runs all 15 checks at both resolutions. Consult the review PR checks/artifacts for the final run; local API 34 observations are not relabelled as cloud results.
 
+The first cloud build passed, but a separate emulator job hit Maven HTTP 429 before executing tests. CI now builds the app/instrumentation pair once, verifies both package identities and hashes, and distributes that exact-commit pair to the two emulator jobs. Only transient 429 build failures receive a bounded retry; code/test failures stop immediately. No application binary change was required.
+
 ## Source findings
 
 The audit processed **2735 source rows**, 2229 distinct URL fingerprints and 506 duplicate rows. 637 rows were flagged by transport/credential/VIP policy. These are source-row counts, not a claim of thousands of unique or playable channels. Twelve shortlisted sources were reviewed.

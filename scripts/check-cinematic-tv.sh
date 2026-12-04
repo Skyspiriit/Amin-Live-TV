@@ -12,9 +12,17 @@ case "$resolution" in
   720p) adb -s "$serial" shell wm size 1280x720; adb -s "$serial" shell wm density 213 ;;
   *) echo "Expected 1080p or 720p"; exit 1 ;;
 esac
-bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
-adb -s "$serial" install -r --user 0 app/build/outputs/apk/debug/app-debug.apk
-adb -s "$serial" install -r --user 0 app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+if [[ "${P1A_PREBUILT_APKS:-0}" == 1 ]]; then
+  node scripts/verify-tv-packages.cjs .ci-packages
+  app_apk=.ci-packages/app.apk
+  test_apk=.ci-packages/tests.apk
+else
+  bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+  app_apk=app/build/outputs/apk/debug/app-debug.apk
+  test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+fi
+adb -s "$serial" install -r --user 0 "$app_apk"
+adb -s "$serial" install -r --user 0 "$test_apk"
 output="app/build/outputs/cinematic-checks/$resolution"
 mkdir -p "$output"
 # Keep the QA app installed until evidence is collected. Screenshots live in its internal test

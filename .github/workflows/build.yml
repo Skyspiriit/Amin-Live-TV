@@ -33,7 +33,19 @@ jobs:
           node scripts/validate-sports-catalogue.cjs
           node --test tools/p1a-audit/audit.test.cjs
       - name: Build isolated preview, test both variants and run lint
-        run: bash ./gradlew --no-daemon assembleDebug assembleRelease testDebugUnitTest testReleaseUnitTest lintDebug lintRelease
+        run: |
+          set -euo pipefail
+          mkdir -p build/ci
+          for attempt in 1 2 3; do
+            if bash ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease testDebugUnitTest testReleaseUnitTest lintDebug lintRelease 2>&1 | tee build/ci/gradle.log; then
+              break
+            fi
+            # Retry a transient repository throttle only; code/test failures must fail immediately.
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'status code 429|Too Many Requests' build/ci/gradle.log; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
       - name: Verify the preview identity and prepare an installable artifact
         run: node scripts/verify-preview.cjs
       - uses: actions/upload-artifact@v4
@@ -42,6 +54,12 @@ jobs:
           path: app/build/outputs/preview/
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P1A-TV-test-packages-${{ github.sha }}
+          path: app/build/outputs/test-packages/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -54,6 +72,7 @@ jobs:
 
   tv-ui:
     name: TV navigation (${{ matrix.resolution }})
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -66,7 +85,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: P1A-TV-test-packages-${{ github.sha }}
+          path: .ci-packages
       - name: Enable KVM on this disposable runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -74,6 +96,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Verify remote navigation and capture visual evidence
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          P1A_PREBUILT_APKS: "1"
         with:
           api-level: 30
           target: android-tv

@@ -25,3 +25,18 @@ const verification = {
 };
 fs.writeFileSync(path.join(output, 'verification.json'), JSON.stringify(verification, null, 2) + '\n');
 console.log(JSON.stringify(verification));
+
+// Build once, then use the exact same app/test pair in both disposable emulator jobs.
+const testApk = path.join(root, 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk');
+const testMetadata = execFileSync(aapt, ['dump', 'badging', testApk], { encoding: 'utf8' });
+assert.match(testMetadata, /package: name='com\.enigma\.aminlivetv\.p1a\.qa\.test'/);
+const testBytes = fs.readFileSync(testApk);
+const packages = path.join(root, 'app/build/outputs/test-packages');
+fs.mkdirSync(packages, { recursive: true });
+fs.writeFileSync(path.join(packages, 'app.apk'), bytes);
+fs.writeFileSync(path.join(packages, 'tests.apk'), testBytes);
+fs.writeFileSync(path.join(packages, 'verification.json'), JSON.stringify({
+  commit: verification.commit,
+  app: { package: verification.package, file: 'app.apk', sha256: verification.sha256 },
+  tests: { package: verification.package + '.test', file: 'tests.apk', sha256: crypto.createHash('sha256').update(testBytes).digest('hex') }
+}, null, 2) + '\n');

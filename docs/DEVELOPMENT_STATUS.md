@@ -13,6 +13,8 @@ Implemented on `feature/p1a-live-discovery-search`, stacked on PR #4's cinematic
 
 Main `d739409` introduced a concurrent P1B Art Deco roadmap while P1A was in progress. That documentation-only update was reviewed and merged into this development branch; the P1B direction/next-decision text is preserved. Future P1B work should style the new search and source-choice controls through shared `CinematicUi` and deliberately reconcile overlapping `MainActivity` changes. No P1B redesign was implemented here.
 
+P1A CI portability note: the first new cloud build passed but an emulator's separate Gradle resolution hit Maven 429 before tests. P1A now builds/verifies one exact-commit app/test pair and shares it with both emulator jobs; dependency-throttle retries are bounded, while real build/test failures fail immediately. Follow PR #5 checks for the final independent API 30 result. This changes tooling only, not the tested app APK.
+
 ## Historical cinematic checkpoint — 30 November 2026
 
 Updated **30 November 2026**. Active checkpoint: owner-requested **Phase 1 cinematic UI redesign**, branch `feature/cinematic-ui-3.10`, based on latest `main` `d8aaa60`. Candidate **3.10.0/code 19**. Published production remains **3.9.2/code 18**.
