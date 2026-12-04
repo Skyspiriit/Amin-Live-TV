@@ -1,0 +1,58 @@
+# P1C Persian live-caption development checkpoint
+
+4 December 2026. Branch `feature/live-persian-news-subtitles`, stacked on Golden `28f122f` / PR #6, including P1A / PR #5 and main `5b5da3f`. Preview **3.13.0/code 22**, separate `com.enigma.aminlivetv.captions.qa`. **No production release/catalogue change, merge, or family-device access/install. P1C live-news acceptance is not complete.**
+
+## Implemented and actually exercised
+
+Real off-device PyAV audio → pinned Faster-Whisper small.en → pinned NLLB-600M Persian → timestamped bounded JSON over paired/pinned TLS → native RTL Vazirmatn overlay. This is not a canned-caption demonstration. All AI/audio processing is outside the APK. Default off; Menu → «زیرنویس زنده فارسی», or the remote Caption key. Existing Up/Down, short OK, Back, automatic failover, audio configuration, themes and intro remain.
+
+The 103.467-second opt-in Android trial used **our own synthetic English speech and generated test pattern**, streamed as live HLS with programme timestamps. Both allowlisted channel IDs were exercised; the persistent on-screen banner says **«محتوای آزمایشی — خبر زنده نیست»**. This is not DW/France24 news or evidence of permission to translate their broadcasts. [Raw owned-media result](owned-media-result.json), [actual screenshot](owned-media-captions.png).
+
+The reusable repository controller was then independently run against the same actual models/service and passed again in **103.848s** ([reproduction log](reproduction.log)). The numeric table below refers to the first recorded trial, rather than mixing samples from different runs.
+
+Passed in that actual-model trial: paired TLS delivery, rejection of a wrong certificate pin, real Persian text over decoded video/audio, captions initially off, direct remote toggle and Menu action, pause/hide/resume, channel-change reset, Back cancellation, and a real caption-only connection outage/recovery while Media3 playback continued. The harness removed/restored only its disposable emulator caption-port forwarding; media stayed connected. Exact speech recognition and machine translation are evidenced by the real model adapter and the creator-owned test outputs; no prewritten Persian events are injected by instrumentation.
+
+Backend/TV unit checks additionally cover cue count/text/byte bounds, stale/future/order/duplicate handling, source mismatch, epoch restart, unknown clocks, expiry, expired/reused/rate-limited pairing, unsupported/protected/untimed HLS, TLS authentication and live-window catch-up without reprocessing older neighbours. These unit checks are distinct from the real-model trial. Network source/audio/translation failure clears output rather than holding an old headline.
+
+## Broadcaster source results — Portugal, emulator only
+
+| Channel | Verified evidence | Caption/live-input status |
+| --- | --- | --- |
+| DW English | [Official live page](https://www.dw.com/en/live-tv/channel-english) directly publishes `https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8`. Actual Media3 HLS video/audio decoding passed a bounded ~20-second Portugal session. Timestamped unencrypted six-second H.264/AAC variants and an English WebVTT track were observed. | A/V works. Permission for this standalone ASR/translation use has **not been established** from retrieved broadcaster materials. No live-news ASR/translation is claimed or enabled. The feed is a reviewable candidate, not an automatic production catalogue edit. |
+| France24 English | [Current official page](https://www.france24.com/en/live) embeds official YouTube video `HvZt-nh9sGg`. Legacy `https://static.france24.com/live/F24_EN_LO_HLS/live_web.m3u8` resolves to HTTP media; actual Media3 test returned `ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED`, zero decoded A/V. An HTTPS attempt at the legacy Akamai variant returned HTTP 400. | Native legacy path rejected; no cleartext relaxation, YouTube media extraction or restriction bypass. No separate permitted raw-audio/caption source established. Current YouTube embedding was identified from the official page, **not playback-verified in this trial**. [FMM legal notice](https://www.francemm.com/en/legal-notice), including Article 6.1, does not establish a grant for this translation service. |
+
+See [live A/V evidence](live-playback.json) and [source provenance](sources.json). Final DW run: **959 rendered video frames, 926 decoded audio buffers, 20.176s playing, 19.653s programme advance**. Country was checked as `PT` through country-only lookup/Cloudflare `loc` fallback; no IP is retained. The app's actual `LivePlayer` / Media3 1.8.0 decoder counters and playback state are used, not HTTP success alone. HLS `currentPosition` can move backwards when the sliding window advances; programme-clock advance is the meaningful live progression measure. No broadcaster recording or long transcript is published.
+
+## Measured latency and memory
+
+RTX **3080 Laptop / 8GB**, Windows, isolated Python 3.11/Torch 2.6.0-cu124 environment. A separate 24.92-second owned-audio inference test produced real English/Persian output ([raw owned inference](owned-inference.json)); six-second windows took **266–656ms**, including the initial ASR warmup. Torch reported ~1.25GB peak allocated GPU memory; that **excludes** CTranslate2/driver/context memory and is not total GPU use. No FunASR/Qwen speed benchmark is claimed. [Backend choice, licences and setup](../../backend/live-captions/README.md).
+
+The final playing-video trial collected six distinct rendered cues over a 30-second observation:
+
+| Measurement | Result | Interpretation |
+| --- | --- | --- |
+| Cue speech timestamp → produced caption | **4.470–9.182s**, median **4.764s** | Includes waiting for a complete six-second HLS segment and actual inference. |
+| Cue speech timestamp → TV display | **22.473–22.539s**, median **22.506s** | Estimated using backend response time + device monotonic elapsed time. Includes the existing live-video buffer; uncertainty includes network one-way delay. The **3–8s overall target is not met**. |
+| First display relative to playing programme's cue start | **3–74ms** | Scheduling against ASR timestamps, not independently human-validated word/audio alignment. |
+| Caption poll round trip at those displays | **21–44ms** | Loopback/ADB-forwarded emulator test, not remote hosting. |
+| App PSS, captions off → on | median **74,885 → 80,912KiB**, **+6,027KiB (~5.9MiB)** | Three samples per state on the same playing stream; 10-second warmup before off samples, 30-second caption observation before on samples. Short x86 emulator trial, not long-term/physical ARM memory. |
+
+The emulator was API 34 Android TV **x86**, two vCPUs, 1536MiB RAM, software GPU. Audio buffers decoded and playback advanced in programme time, but the emulator runs without physical speaker output: this is **not an audible Xiaomi listening test**. The caption code never changes Media3 audio attributes/volume/source or retimes the video. Translation quality is a prototype: six-second boundaries can split sentences, and synthetic English does not represent live-news accents/music/noise. No real-news quality, long soak, thermal or old-box performance claim.
+
+## Builds, regressions and package preservation
+
+- Clean debug app/test and unsigned release builds passed with JDK 17/Gradle 8.13/SDK 35. **43 JVM tests per variant**, **13 Python backend tests**, **7 source-audit tests**, both catalogue validators and both lint variants passed. Lint: **zero errors**, 27 debug / 26 release warnings. One new warning is Android lint's generic `CustomX509TrustManager`: this client explicitly validates certificate lifetime and exact owner-verified SHA-256 pin; the actual wrong-pin TLS test fails as required. Trust is scoped to the caption client. A Windows JDK compiler crash during an earlier lint attempt was recovered by a successful repeat and final clean build.
+- **21 TV regression checks passed at each of 1080p and 720p** (119.935s / 120.828s), recorded in the accompanying logs. Existing home/themes/intro, grids, Iranian-series navigation/progress, search/keyboard/Back, source picker, real fixture failover/recovery and the two new pairing/caption UI checks are included. A test's top-row assumption was corrected after the caption trial correctly preserved a lower-row news selection; app persistence/navigation were not changed to force a pass.
+- Local clean APK: **5,750,730 bytes (5.484MiB)**, versus Golden **5,720,646**, **+30,084 bytes (~0.53%)**. SHA-256 `b54de3c2ef2489a69008959c0e574c950248f6e0a4ac7c7e63be2532df6c52e1`. [Packaging evidence](packaging.json). Debug certificate SHA-256 `9b8b1f2743af69b8e0d4ed81e226987e25516a635e101ddff02aa90f53ed349c`. This isolated preview cannot upgrade/replace production.
+- Minimum API **26**, no packaged native libraries or ABI filter: **ARMv7-compatible by packaging**, not ARM execution-tested. No Python, models, test speech/video or heavy new Android dependencies in the APK. Production package ID/signing configuration/release workflow remain unchanged; no production signing key was loaded.
+- `channels.json` remains byte-identical revision **13**, SHA-256 `68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6`. Iran International remains excluded. Catalogue/YouTube/subtitle policy/history/health/progress/documentary queue/theme/intro/updater/manifest sources match Golden. The only player addition is a cached, read-only caption clock. Existing data stores are untouched; new pairing is encrypted separately.
+
+GitHub Actions also builds one exact-commit isolated app/test pair and runs protocol/TLS tests plus both TV resolutions on disposable API 30 emulators. Its artifact/check links are attached to the review PR when complete; **local results do not assert cloud success**. CI does not download the multi-GB AI models or claim a live-news translation trial. An owner computer is unnecessary for ordinary cloud builds; this local caption backend still requires an always-on reachable computer.
+
+## Reproduce and remaining gates
+
+Run the Gradle wrapper with JDK 17/SDK 35: `assembleDebug assembleDebugAndroidTest assembleRelease testDebugUnitTest testReleaseUnitTest lintDebug lintRelease`; both catalogue validators; `node --test tools/p1a-audit/audit.test.cjs`; and the backend's `pytest`. `scripts/check-cinematic-tv.sh 1080p` / `720p` explicitly refuse physical serials. The real-model test `P1cCaptionPipelineTest` is opt-in and requires the owned HLS fixture, paired TLS service and temporary private pairing input. `scripts/check-live-captions.cjs` supplies that input and controls caption-port outage/recovery; without the explicit local service/media it is not represented as a successful AI test. See backend setup for environment variables and secure input. Test package/fixtures never ship in the production APK.
+
+**€0 API/subscription fees** in this trial. Electricity/network remain; the computer must stay on and reachable. No permanent free notebook/API quota, paid hosting, firewall/router changes or public deployment is promised. NLLB is non-commercial/research-oriented, not a production-ready commercial licence. Backend setup and secure state/pairing are documented separately.
+
+Next gates: permitted DW translation input and reviewed native source activation, a working permissible France24 audio path, reachable private hosting, lower measured delay and real-news quality evaluation, and **new explicit permission for physical Xiaomi testing** (ARMv7, audible audio, 2–3m readability, overscan, remote behavior, memory/soak/reconnect). None of these gates is hidden by a placeholder toggle. No stable publication or family installation in this checkpoint.

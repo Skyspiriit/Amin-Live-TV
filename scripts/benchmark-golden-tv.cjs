@@ -10,7 +10,7 @@ assert.ok(sdk, 'Set ANDROID_HOME');
 const adb = path.join(sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
 const serial = process.env.ANDROID_SERIAL;
 assert.match(serial || '', /^emulator-\d+$/, 'Set ANDROID_SERIAL to a disposable emulator');
-const pkg = 'com.enigma.aminlivetv.golden.qa';
+const pkg = 'com.enigma.aminlivetv.captions.qa';
 const phase = process.argv[2];
 assert.ok(['before', 'after'].includes(phase), 'Usage: node scripts/benchmark-golden-tv.cjs before|after');
 function run(args) { return cp.execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8', timeout: 240000, maxBuffer: 8e6 }); }

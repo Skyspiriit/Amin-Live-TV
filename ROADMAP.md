@@ -150,7 +150,9 @@ See [dated checks and matched performance](docs/golden-cinema-verification.md), 
 
 **Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
 
-## P1C — Persian live captions pilot for two English news channels (NEXT; not implemented)
+## P1C — Persian live captions pilot for two English news channels (components implemented; live acceptance blocked)
+
+**4 December development checkpoint:** `feature/live-persian-news-subtitles` is stacked on Golden `28f122f`, preserving P1A/P1B and the exact revision-13 catalogue. Real pinned local Whisper/NLLB inference, bounded timestamped HLS audio ingestion, paired/pinned TLS transport, Android Keystore storage and a native RTL overlay/remote toggle are implemented. An authorised owned-speech HLS trial exercises both allowlisted IDs; this is explicitly **not live DW/France24 translation**. DW's official HLS independently decodes video/audio in Portugal on the emulator. France24's legacy feed fails the existing cleartext policy; its current official page embeds YouTube. Permitted broadcaster ASR/translation input has not been established, so no production source or working-looking live placeholder is published. See [P1C verification](docs/p1c/verification.md) and [backend setup/costs](backend/live-captions/README.md) for measured timing, checks, APK and remaining gates. No family-device access or stable release.
 
 **Requested 2026-12-04.** Limit this experimental feature strictly to **DW English (`dw-english`)** and **France 24 English (`france24-english`)**. Both channel IDs are already in the current catalogue but have no verified native stream yet; their official live pages or official YouTube broadcasts are candidates, **not demonstrated embedded playable sources**. Do not silently add an unverified stream as `verified`.
 
@@ -165,7 +167,7 @@ See [dated checks and matched performance](docs/golden-cinema-verification.md), 
 7. **Testing:** start with a short, approved live-source pilot for DW English; add France 24 only if the workflow is repeatable. Run emulator remote/focus/offline tests, memory/APK comparison and a documented real end-to-end caption session. Physical Xiaomi tests require explicit owner approval.
 8. **Release gate:** do not ship a user-facing toggle that merely shows placeholder text or silently depends on a stopped notebook. No stable APK or unapproved installation on the family box. Do not mark DONE without actual playable source, authorised audio input, translated captions and measured timing.
 
-**Open blockers:** (a) verified playable stream source and permitted audio/caption access, (b) confirmed ASR+translation backend/API quota and operating model, (c) measured end-to-end latency and costs. Start with a low-cost prototype, not an always-on production promise.
+**Remaining live-acceptance blockers:** establish permitted DW audio/translation use and a matching reviewed native source; find a currently working permissible France24 native/audio path without YouTube extraction or weakened cleartext policy; arrange owner-approved reachable hosting and physical ARMv7 QA. Local inference needs no paid API/quota, but the computer must remain on. Owned-media content-to-display measured about 22.5 seconds, not the 3–8 second target. P1C is not DONE and no family installation is authorised.
 
 ## Channel catalogue preference — 2026-12-04 (DONE in revision 13)
 
@@ -212,7 +214,7 @@ At the owner's request, **`iran-international` must not appear in Amin TV's chan
 
 ### Next decision
 
-**Immediate checkpoint: P1B owner review** — review the implemented Golden Cinema development branch, emulator evidence and ARMv7-compatible preview. Do not access the family device; low-end hardware acceptance requires separate future approval. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+**Immediate checkpoint: P1C development review** — review the actual owned-media caption trial, limitations and isolated preview. P1A/P1B remain inherited, unmerged development work; retain their review and physical-acceptance gates. Do not access the family device. Resolve permitted live input and hosting before live-news rollout; P0 low-end acceptance remains open. No production catalogue publication or stable release without approval.
 
 
 **P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

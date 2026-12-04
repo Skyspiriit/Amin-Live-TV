@@ -31,7 +31,7 @@ class P1aLiveAuditTest {
         val args=InstrumentationRegistry.getArguments()
         val encoded=args.getString("auditSources")
         assumeTrue("Explicit audit source batch required",encoded!=null)
-        assertEquals("com.enigma.aminlivetv.golden.qa",context.packageName)
+        assertEquals("com.enigma.aminlivetv.captions.qa",context.packageName)
         assertTrue(BuildConfig.DEBUG)
         val physical=Build.HARDWARE !in setOf("ranchu","goldfish")
         assertFalse("Golden task permits emulator testing only", physical)
@@ -52,7 +52,8 @@ class P1aLiveAuditTest {
             val url=source.getString("url")
             val uri=URI(url)
             require(uri.scheme=="https"&&uri.userInfo==null&&uri.rawQuery==null)
-            require(listOf("telewebion.ir","persiana.live","trt.com.tr","getaj.net","presstv.ir").any{uri.host==it||uri.host.endsWith(".$it")})
+            require(listOf("telewebion.ir","persiana.live","trt.com.tr","getaj.net","presstv.ir").any{uri.host==it||uri.host.endsWith(".$it")} ||
+                uri.host in setOf("dwamdstream102.akamaized.net", "static.france24.com", "f24hls-i.akamaihd.net"))
             val id=source.getString("id");require(id.matches(Regex("[a-z0-9_-]{1,60}")))
             val result=JSONObject().put("id",id).put("urlSha256",MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString(""){"%02x".format(it)})
                 .put("player","Amin TV LivePlayer / Media3 1.8.0").put("region",if(country=="PT")"Portugal" else JSONObject.NULL)
@@ -61,6 +62,7 @@ class P1aLiveAuditTest {
                 .put("androidApi",Build.VERSION.SDK_INT).put("abi",Build.SUPPORTED_ABIS.first()).put("startedAt",Instant.now().toString())
             val channel=Channel("audit-$id",source.getString("name"),setOf(Category.NEWS),null,listOf(Stream(url,"hls",1)),Origin.SATELLITE,"unverified",0)
             val failure=AtomicInteger(0);var evidence=PlaybackEvidence(null,0,0,0,false,false);var playingMs=0L;var initialPosition:Long?=null
+            var initialProgramme: Long? = null; var programme: Long? = null
             ActivityScenario.launch(P1aProbeActivity::class.java).use { scenario ->
                 var player:LivePlayer?=null
                 scenario.onActivity {player=LivePlayer(it,it.playerView,ChannelHistory(context,ScanTimings(false)),{label,_->failure.set(label?:0)},{});player!!.select(channel)}
@@ -68,15 +70,16 @@ class P1aLiveAuditTest {
                 try{
                     while(SystemClock.elapsedRealtime()<end){
                         SystemClock.sleep(250)
-                        scenario.onActivity{evidence=player!!.playbackEvidence()}
+                        scenario.onActivity{evidence=player!!.playbackEvidence(); programme=player!!.captionClock().mediaMs}
                         val now=SystemClock.elapsedRealtime()
-                        if(evidence.confirmed&&evidence.playing){playingMs+=(now-previous).coerceAtMost(600);if(initialPosition==null)initialPosition=evidence.positionMs}
+                        if(evidence.confirmed&&evidence.playing){playingMs+=(now-previous).coerceAtMost(600);if(initialPosition==null){initialPosition=evidence.positionMs;initialProgramme=programme}}
                         previous=now
                         if(playingMs>=20000&&evidence.videoFrames>=30&&evidence.audioBuffers>=10)break
                         if(failure.get() in setOf(R.string.all_sources_failed,R.string.no_source,R.string.source_failed))break
                     }
                     result.put("videoFrames",evidence.videoFrames).put("audioBuffers",evidence.audioBuffers).put("playedMs",playingMs)
                         .put("positionAdvanceMs",initialPosition?.let{evidence.positionMs-it}?:0)
+                        .put("programmeAdvanceMs", initialProgramme?.let { first -> programme?.minus(first) } ?: JSONObject.NULL)
                         .put("error",if(playingMs>=20000&&evidence.videoFrames>=30&&evidence.audioBuffers>=10)JSONObject.NULL else evidence.errorCode ?: "A/V decode threshold not met")
                 }finally{scenario.onActivity{player?.close()}}
             }

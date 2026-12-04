@@ -28,9 +28,9 @@ mkdir -p "$output"
 # Keep the QA app installed until evidence is collected. Screenshots live in its internal test
 # directory, exported through its own debuggable UID; Android 11 restricts shell access to external files.
 adb -s "$serial" shell am instrument -w -r \
-  -e class com.enigma.aminlivetv.CinematicNavigationTest,com.enigma.aminlivetv.P1aNavigationTest,com.enigma.aminlivetv.P1aPlayerTest,com.enigma.aminlivetv.GoldenVisualTest -e capturePrefix "$resolution" \
-  com.enigma.aminlivetv.golden.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
-grep -q 'OK (19 tests)' "$output/instrumentation.log"
+  -e class com.enigma.aminlivetv.CinematicNavigationTest,com.enigma.aminlivetv.P1aNavigationTest,com.enigma.aminlivetv.P1aPlayerTest,com.enigma.aminlivetv.GoldenVisualTest,com.enigma.aminlivetv.P1cCaptionUiTest -e capturePrefix "$resolution" \
+  com.enigma.aminlivetv.captions.qa.test/androidx.test.runner.AndroidJUnitRunner | tee "$output/instrumentation.log"
+grep -q 'OK (21 tests)' "$output/instrumentation.log"
 mkdir -p "$output/screenshots"
-adb -s "$serial" exec-out run-as com.enigma.aminlivetv.golden.qa tar -C files -cf - cinematic-checks p1a-checks golden-checks \
+adb -s "$serial" exec-out run-as com.enigma.aminlivetv.captions.qa tar -C files -cf - cinematic-checks p1a-checks golden-checks \
   | tar -xf - -C "$output/screenshots"

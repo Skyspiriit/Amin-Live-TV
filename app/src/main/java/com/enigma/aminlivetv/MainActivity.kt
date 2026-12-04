@@ -78,6 +78,7 @@ class MainActivity : Activity() {
     private var currentList = emptyList<Channel>()
     private var currentIndex = 0
     private var livePlayer: LivePlayer? = null
+    private var liveCaptions: LiveCaptionUi? = null
     private var youTubePlayer: YouTubePlayer? = null
     private var documentaryControls: View? = null
     private var failureActions: LinearLayout? = null
@@ -595,6 +596,10 @@ class MainActivity : Activity() {
         soundButton.setOnClickListener { sound = !sound; AppTheme.setIntro(this, animation, sound); refresh() }
         panel.addView(animationButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(18) })
         panel.addView(soundButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
+        panel.addView(actionButton(getString(R.string.live_captions_pair), 18).apply {
+            tag = "live-captions-pair"
+            setOnClickListener { dialog.dismiss(); showCaptionPairing(this@MainActivity) }
+        }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         panel.addView(actionButton(getString(R.string.close_settings), 18).apply { setOnClickListener { dialog.dismiss() } },
             LinearLayout.LayoutParams(dp(120), dp(42)).apply { topMargin = dp(16) })
         dim.addView(panel, frame(dp(minOf(800, resources.configuration.screenWidthDp - 64)), -2))
@@ -1147,6 +1152,7 @@ class MainActivity : Activity() {
     }
 
     private fun tune(index: Int) {
+        liveCaptions?.reset()
         currentIndex = index
         val selected = currentList[index]
         rememberPosition(selected)
@@ -1157,6 +1163,9 @@ class MainActivity : Activity() {
         if (livePlayer == null) {
             livePlayer = LivePlayer(this, playerView, history, ::showPlayerStatus, ::onPlaybackStarted)
         }
+        if (liveCaptions == null) liveCaptions = LiveCaptionUi(this, playerView.parent as FrameLayout) {
+            livePlayer?.captionClock() ?: CaptionClock(null, null, null, false)
+        }
         livePlayer?.select(selected)
     }
 
@@ -1164,19 +1173,33 @@ class MainActivity : Activity() {
         val player = livePlayer ?: return
         val channel = currentList.getOrNull(currentIndex) ?: return
         val choices = player.alternativeSources()
-        if (choices.isEmpty() || sourceDialog?.isShowing == true) return
+        val captionsAvailable = liveCaptions?.supports(channel) == true
+        if ((!captionsAvailable && choices.isEmpty()) || sourceDialog?.isShowing == true) return
         val list = column().apply { tag = "source-picker"; setPadding(dp(20), dp(8), dp(20), dp(12)) }
-        val dialog = AlertDialog.Builder(this).setCustomTitle(text(getString(R.string.alternative_source_title, channel.name), 22, bold = true).apply {
+        val title = if (captionsAvailable) getString(R.string.live_player_options) else getString(R.string.alternative_source_title, channel.name)
+        val dialog = AlertDialog.Builder(this).setCustomTitle(text(title, 22, bold = true).apply {
             maxLines = 2; setPadding(dp(24), dp(20), dp(24), dp(8)); gravity = Gravity.START
         })
             .setView(android.widget.ScrollView(this).apply { addView(list) })
             .setNegativeButton(R.string.search_back, null).create()
+        if (captionsAvailable) {
+            list.addView(actionButton(liveCaptions!!.label(), 22).apply {
+                tag = "live-captions-toggle"
+                setOnClickListener {
+                    if (livePlayer === player && currentList.getOrNull(currentIndex)?.id == channel.id) liveCaptions?.toggle(channel)
+                    dialog.dismiss()
+                }
+            }, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(8) })
+        }
         for (choice in choices) {
             val label = getString(if (choice.attempted) R.string.source_attempted else R.string.source_number, persianNumber(choice.number))
             list.addView(actionButton(label, 22).apply {
                 tag = "source-choice-${choice.priority}"
                 setOnClickListener {
-                    if (livePlayer === player && currentList.getOrNull(currentIndex)?.id == channel.id) player.selectSource(choice.priority)
+                    if (livePlayer === player && currentList.getOrNull(currentIndex)?.id == channel.id) {
+                        liveCaptions?.reset()
+                        player.selectSource(choice.priority)
+                    }
                     dialog.dismiss()
                 }
             }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(8) })
@@ -1269,7 +1292,13 @@ class MainActivity : Activity() {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) openSearch()
             return true
         }
-        if (screen == Screen.PLAYER && event.keyCode == KeyEvent.KEYCODE_MENU && livePlayer?.alternativeSources()?.isNotEmpty() == true) {
+        if (screen == Screen.PLAYER && event.keyCode == KeyEvent.KEYCODE_CAPTIONS &&
+            liveCaptions?.supports(currentList.getOrNull(currentIndex)) == true) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) liveCaptions?.toggle(currentList.getOrNull(currentIndex))
+            return true
+        }
+        if (screen == Screen.PLAYER && event.keyCode == KeyEvent.KEYCODE_MENU &&
+            (livePlayer?.alternativeSources()?.isNotEmpty() == true || liveCaptions?.supports(currentList.getOrNull(currentIndex)) == true)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) showSourcePicker()
             return true
         }
@@ -1375,6 +1404,8 @@ class MainActivity : Activity() {
 
     private fun closePlayer() {
         ui.removeCallbacks(hideChannelName)
+        liveCaptions?.close()
+        liveCaptions = null
         livePlayer?.close()
         livePlayer = null
         youTubePlayer?.close()

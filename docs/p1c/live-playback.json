@@ -1,0 +1,42 @@
+[
+  {
+    "id": "p1c-dw-official",
+    "urlSha256": "80d86332cf0a3efc72713bfa4c08265f656f792749c4aff3f6dbfcfda690154c",
+    "player": "Amin TV LivePlayer \/ Media3 1.8.0",
+    "region": "Portugal",
+    "egressCountry": "PT",
+    "regionCheck": "ipapi country; Cloudflare trace loc fallback; no IP stored",
+    "physicalDevice": false,
+    "device": "Android TV emulator",
+    "androidApi": 34,
+    "abi": "x86",
+    "startedAt": "2026-12-04T21:12:52.086026Z",
+    "videoFrames": 959,
+    "audioBuffers": 926,
+    "playedMs": 20176,
+    "positionAdvanceMs": 1653,
+    "programmeAdvanceMs": 19653,
+    "error": null,
+    "completedAt": "2026-12-04T21:13:17.600160Z"
+  },
+  {
+    "id": "p1c-f24-legacy",
+    "urlSha256": "c0a66640ab02027551c5391a84dfe5b200d7f6944b07674ce0fc8792c2854593",
+    "player": "Amin TV LivePlayer \/ Media3 1.8.0",
+    "region": "Portugal",
+    "egressCountry": "PT",
+    "regionCheck": "ipapi country; Cloudflare trace loc fallback; no IP stored",
+    "physicalDevice": false,
+    "device": "Android TV emulator",
+    "androidApi": 34,
+    "abi": "x86",
+    "startedAt": "2026-12-04T21:13:17.626925Z",
+    "videoFrames": 0,
+    "audioBuffers": 0,
+    "playedMs": 0,
+    "positionAdvanceMs": 0,
+    "programmeAdvanceMs": null,
+    "error": "ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED",
+    "completedAt": "2026-12-04T21:13:20.235859Z"
+  }
+]

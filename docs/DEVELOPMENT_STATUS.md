@@ -1,4 +1,20 @@
-# Current checkpoint — P1B Golden Cinema, 4 December 2026
+# Current checkpoint — P1C live-caption components, 4 December 2026
+
+Branch **feature/live-persian-news-subtitles**, preview **3.13.0/code 22**, separate **com.enigma.aminlivetv.captions.qa**, stacked on Golden `28f122f` / PR #6. P1A/P1B are inherited without merging their PRs. Main `5b5da3f`, revision 13 and the Iran International exclusion remain intact. No production key, stable tag/release, catalogue publication or family-device connection/installation.
+
+Implemented real off-device English ASR/Persian translation using pinned local Faster-Whisper/NLLB, timestamped HLS ingestion, bounded paired TLS caption transport, Keystore-protected runtime pairing, programme-clock synchronization and the native large Persian overlay. Captions are off by default, only available for the two native news IDs, accessible from Menu/Caption key and cancelled on source/channel/Back/app stop. Existing player/audio/failover/YouTube subtitle policy and viewing stores are preserved. No new Android runtime dependencies.
+
+**Actual owned-media end-to-end pass:** real models → pinned TLS → playing Media3 video → Persian text, both allowlisted IDs; pause/resume, remote toggle, channel clearing, Back cancellation, wrong-pin rejection, caption-only outage and recovery. Synthetic English speech/test pattern is visibly labelled as test media, **not broadcaster news**. Six render samples measured 4.47–9.18s content-to-production and about 22.5s content-to-display, including the unchanged live player's buffering. The 3–8s total target is not met. Three PSS samples per state had medians 74,885→80,912KiB (short x86-emulator trial, not physical ARM memory). Source mismatch/duplicate/order/expiry behavior is separately unit-tested.
+
+**DW:** official HLS actually decoded live video/audio from Portugal on the API 34 TV emulator. **France24:** legacy official-domain feed failed on HTTP downstream media; the current site uses YouTube. No separate permitted broadcaster ASR/translation input has been established; live caption acceptance remains blocked and no source is added to production. Recorded YouTube caption behavior is untouched. ModelScope/FunASR/Qwen were evaluated from primary documentation, not falsely reported as benchmarked or permanent free GPU hosting.
+
+43 JVM tests per variant, 13 backend tests, 21 TV checks at each of 1080p/720p, both lint variants and the bounded source/catalogue checks passed and are recorded in [P1C verification](p1c/verification.md), together with the APK comparison. Backend installation, model limitations/licences, secure pairing and €0 API-fee/always-on-computer operation are in [backend setup](../backend/live-captions/README.md).
+
+**P1C is not DONE.** Remaining gates: permitted live audio, a compatible France24 source, owner-approved reachable hosting, latency/real-news quality work and separately approved physical Xiaomi tests. Stop at this review checkpoint; do not turn a successful owned-media test into a live-news claim.
+
+---
+
+# Previous checkpoint — P1B Golden Cinema, 4 December 2026
 
 Branch **feature/golden-cinema-ui**, candidate **3.12.0/code 21**, separate **com.enigma.aminlivetv.golden.qa**. Based on P1A PR #5 at `4eca2c9`, including main `d739409`. PR #5 and cinematic PR #4 are not merged by this work. Published production remains v3.9.2.
 
