@@ -112,6 +112,37 @@ The requirements below remain the acceptance/rollout contract.
 
 **Done when:** reviewable report and tested candidate sources exist, search and manual fallback pass meaningful emulator tests, and an ARMv7-compatible development APK is built without changes to the installed family application. Mark production rollout complete only after explicit approval and relevant physical-box checks.
 
+## P1B — Golden Cinema / Cinematic Art Deco visual refresh (NEXT; not implemented)
+
+**Approved direction: 2026-12-04.** The current buttons and navigation feel too plain. Create a distinctive, expressive, richly styled **cinematic Art Deco** identity inspired by Amin Player, with the warmth and glamour of an old theatre. The owner explicitly **does not want minimalist/flat buttons**. This is a focused visual/interaction improvement, **not** a player, catalogue or architectural rewrite.
+
+### Visual language
+
+1. **Buttons and category tiles:** use layered charcoal/bronze surfaces, carefully restrained bevelled depth, elegant thin gold framing, subtle upper-edge light, warm gradients and finely drawn geometric Art Deco accents. Rich, artistic and tactile, but not visually noisy. Avoid generic Android rectangles, generic material buttons or overly flat monochrome cards.
+2. **Focused state:** the currently D-pad-selected control must be immediately obvious from several metres away: bright gold outline + gentle warm glow + slight enlargement (target ~1.03–1.05x, subject to avoiding clipping). Do **not** use gold glow indiscriminately on every tile. Ensure contrast without relying on motion or colour alone.
+3. **Motion:** light, reversible, GPU-friendly focus transitions, target roughly 150–200 ms (or instant when reduced motion is enabled). No continuous particles, expensive blur, real-time shaders, full-screen compositing, animated wallpaper, looping videos or texture-heavy effects.
+4. **Typography:** beautiful Persian RTL typesetting, preferably a bundled/licensed lightweight subset of Vazirmatn if practical; larger readable labels for elderly viewers, strong white or warm ivory primary text and gold secondary accents. Support long titles and Persian/English mixed text without awkward truncation.
+5. **Iconography and personality:** coherent and expressive artwork for `پخش زنده` (classic television), `فیلم و مستند` (cinema/reel), `سریال‌ها` (classic archives), `جست‌وجو` (discovery), and `تنظیمات`. Prefer small vector drawables over large bitmaps. Retain the current logo, gold-forge intro and its sound unless specifically approved otherwise.
+6. **Screens to cover:** homepage top menu and category buttons, category/channel tiles, tabs/chips, focus and selected states, settings actions, search UI if implemented, playback controls and failure/retry/source-choice buttons. Do not change information architecture or category order. Preserve existing selectable theme options; the Golden Cinema look should be coherent in the default theme without forcibly overwriting other saved theme preferences.
+
+### Xiaomi ARMv7 performance and accessibility gate
+
+- Primary target: **existing low-memory 32-bit Xiaomi Android TV box**, Android TV 8+ support and `armeabi-v7a`. No new large graphics framework, web wrapper or native dependencies simply for ornament.
+- Prefer Android native drawable shapes, small vectors, precomposed static assets, and inexpensive scale/alpha/elevation transitions. Avoid per-frame object allocations and image decoding during focus changes. Avoid overdraw and clipping of focus rings.
+- Capture **before/after** evidence on the same emulator/hardware configuration: cold-start time, navigation responsiveness/focus transitions, frame pacing/dropped frames (where measurable), memory consumption and APK size. Define and document realistic measurement methodology; no unmeasured "60 FPS" claims.
+- Require no materially worse startup, memory or navigation responsiveness, no focus loss, no increased player buffering and minimal APK growth. If a rich visual element degrades low-end performance, simplify or disable that element while retaining the artistic appearance.
+- Keep text readable from approximately 2–3 metres. Support Android reduced-motion setting; a clearly visible non-animated focus state is mandatory.
+- Work on an isolated feature branch; do not install on the mother's device or modify a production release/canonical `channels.json` without owner permission. Test in Android TV emulator first; label physical Xiaomi tests **NOT TESTED** until actually run with approval.
+
+### Non-regression and acceptance
+
+- Do not change: `com.enigma.aminlivetv` package ID, signing identity, update mechanism, programme/channel IDs, catalogue parsing/ordering, Media3/YouTube playback, remote key semantics, Persian subtitle behaviour, Continue Watching, favourites, series episode progress, source health checks/failover or privacy controls.
+- Verify visual focus and navigation across home, grids, category tabs, settings, playback, Back, OK, Up/Down/Left/Right; include mixed-script and long Persian text scenarios. Check accessibility and saved-theme persistence. Use screenshots or short emulator captures for review.
+- Run relevant unit tests, lint, debug builds and an ARMv7-compatible development APK; compare APK size and performance to a baseline. Produce dated visual evidence, measured results, explicit untested items and a rollback path.
+- **DONE only after** an expressive cinematic UI passes meaningful emulator tests and owner-approved low-end device verification. A successful build alone is insufficient. Do not publish a stable release without explicit approval.
+
+**Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
+
 ## P2 — Optional off-device yt-dlp discovery assistant (PLANNED; not implemented)
 
 **Purpose:** help maintainers discover and review new **official** content faster. It is a research / catalogue-maintenance tool, **not a new playback engine**.
@@ -153,4 +184,7 @@ The requirements below remain the acceptance/rollout contract.
 
 ### Next decision
 
-Review the P1A development APK, [source proposal](docs/p1a/catalogue-proposal.patch.json) and [test evidence](docs/p1a/verification.md). Physical P1A QA was authorised but the Xiaomi connection went offline before installation; P0 remains open. Do not merge/publish the catalogue or a stable release without explicit owner approval. After this checkpoint, return to approved content enrichment / later roadmap priorities.
+**Immediate requested task: P1B** — implement and benchmark the Golden Cinema / Cinematic Art Deco visual refresh on a dedicated branch with an ARMv7 development APK, without touching the installed family application. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+
+
+**P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

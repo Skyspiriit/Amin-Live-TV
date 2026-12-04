@@ -71,5 +71,7 @@
     "app/src/main/java/com/enigma/aminlivetv/IntroView.kt",
     "app/src/main/java/com/enigma/aminlivetv/AppUpdate.kt",
     "app/src/main/java/com/enigma/aminlivetv/ReleaseCheck.kt"
-  ]
+  ],
+  "latestMainReviewed": "d739409d6a3f43453ae9882777a3fe78b70058bb",
+  "concurrentP1bPreserved": true
 }

@@ -1,6 +1,6 @@
 # P1A implementation and verification
 
-4 December 2026. **Development checkpoint, not a stable release.** Branch `feature/p1a-live-discovery-search`, stacked on cinematic PR #4 / `450bb4e`; main's `e3143d3` roadmap was read and incorporated. No branch was automatically merged.
+4 December 2026. **Development checkpoint, not a stable release.** Branch `feature/p1a-live-discovery-search`, stacked on cinematic PR #4 / `450bb4e`; main's `e3143d3` roadmap was read and incorporated. No review PR or production branch was merged. The documentation-only main update `d739409` arrived during implementation; it was reviewed and merged into this development branch with its separate P1B Art Deco plan preserved. P1B styling remains outside this task.
 
 ## Implemented
 
