@@ -267,7 +267,7 @@ class MainActivity : Activity() {
         val tiles = LinkedHashMap<Any, View>()
         for ((heading, icon) in listOf(R.string.home_live to Category.DOMESTIC,
                 R.string.home_films_docs to Category.MOVIES, R.string.home_series to Category.SERIES)) {
-            header.addView(menuButton(getString(heading), CategoryIcon(this, icon, ACCENT)).apply {
+            header.addView(menuButton(getString(heading), decoIcon(when (icon) { Category.DOMESTIC -> R.drawable.deco_live; Category.MOVIES -> R.drawable.deco_films; else -> R.drawable.deco_series })).apply {
                 tag = "menu-$heading"
                 tiles[tag] = this
                 setOnClickListener {
@@ -277,11 +277,11 @@ class MainActivity : Activity() {
                 }
             }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(6) })
         }
-        val themeButton = menuButton(getString(R.string.settings), PaletteIcon(this)).apply {
+        val themeButton = menuButton(getString(R.string.settings), decoIcon(R.drawable.deco_settings)).apply {
             tag = THEME_TAG
             setOnClickListener { showThemePicker() }
         }
-        val searchButton = menuButton(getString(R.string.search_short), SearchIcon(this)).apply {
+        val searchButton = menuButton(getString(R.string.search_short), decoIcon(R.drawable.deco_search)).apply {
             tag = "live-search"
             setOnClickListener { openSearch() }
         }
@@ -337,7 +337,9 @@ class MainActivity : Activity() {
         val byCategory = HashMap<Category, View>()
         fun section(heading: Int, entries: List<HomeTile>) {
             if (entries.isEmpty()) return
-            val title = text(getString(heading), 20, bold = true).apply { gravity = Gravity.START }
+            val title = text(getString(heading), 20, bold = true).apply {
+                gravity = Gravity.START; background = DecoRule(this@MainActivity)
+            }
             content.addView(title, LinearLayout.LayoutParams(-1, dp(28)).apply { topMargin = dp(10) })
             val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
             for (index in 0 until 4) {
@@ -411,7 +413,6 @@ class MainActivity : Activity() {
         isClickable = true
         contentDescription = "$title، $subtitle، ${getString(R.string.continue_watching)}"
         background = CinematicUi.control(this@MainActivity)
-        clipToOutline = true
         val row = LinearLayout(this@MainActivity).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(8), dp(14), dp(8))
@@ -450,13 +451,18 @@ class MainActivity : Activity() {
 
     private fun homeTile(entry: HomeTile) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14), dp(8), dp(14), dp(8))
+        setPadding(dp(14), dp(4), dp(14), dp(4))
         background = cardSurface()
         isFocusable = true
         isClickable = true
         tag = entry.tag
         contentDescription = getString(entry.label)
-        addView(CategoryIcon(this@MainActivity, entry.icon, ACCENT), LinearLayout.LayoutParams(dp(26), dp(26)))
+        addView(when (entry.icon) {
+            Category.SERIES -> decoIcon(R.drawable.deco_series)
+            Category.MOVIES, Category.CINEMA -> decoIcon(R.drawable.deco_films)
+            Category.DOMESTIC -> decoIcon(R.drawable.deco_live)
+            else -> CategoryIcon(this@MainActivity, entry.icon, ACCENT)
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
         addView(text(getString(entry.label), 19, bold = true).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             maxLines = 2
@@ -485,10 +491,7 @@ class MainActivity : Activity() {
         isFocusable = true
         isClickable = true
         contentDescription = label
-        background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), CinematicUi.surface(this@MainActivity, SELECTED, AppTheme.current.focus, strokeWidth = 2))
-            addState(intArrayOf(), surface(Color.TRANSPARENT))
-        }
+        background = CinematicUi.control(this@MainActivity)
         addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)))
         addView(text(label, 16, bold = true).apply { maxLines = 1 }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         liftOnFocus()
@@ -528,7 +531,7 @@ class MainActivity : Activity() {
         val panel = column().apply {
             tag = "cinematic-settings"
             setPadding(dp(24), dp(20), dp(24), dp(20))
-            background = surface(AppTheme.current.surface, AppTheme.current.line)
+            background = CinematicUi.panel(this@MainActivity)
             clipChildren = false
             clipToPadding = false
         }
@@ -549,10 +552,7 @@ class MainActivity : Activity() {
                 isFocusable = true
                 isClickable = true
                 contentDescription = palette.name + if (selected) "، ${getString(R.string.theme_selected)}" else ""
-                background = StateListDrawable().apply {
-                    addState(intArrayOf(android.R.attr.state_focused), CinematicUi.surface(this@MainActivity, palette.selected, palette.focus, strokeWidth = 2))
-                    addState(intArrayOf(), surface(palette.background, if (selected) palette.accent else palette.line))
-                }
+                background = CinematicUi.control(this@MainActivity, highlighted = selected, palette = palette)
                 addView(object : View(this@MainActivity) {
                     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
                     override fun onDraw(canvas: Canvas) {
@@ -746,6 +746,7 @@ class MainActivity : Activity() {
                 override fun afterTextChanged(s: Editable?) = Unit
             })
         }
+        CinematicUi.focus(input)
         searchInput = input
         row.addView(input, LinearLayout.LayoutParams(0, dp(52), 1f))
         row.addView(actionButton(getString(R.string.search_clear), 18).apply {
@@ -773,13 +774,15 @@ class MainActivity : Activity() {
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             horizontalSpacing = dp(12)
             verticalSpacing = dp(12)
-            setPadding(dp(3), dp(3), dp(3), dp(5))
-            selector = CinematicUi.surface(this@MainActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
+            setPadding(dp(6), dp(6), dp(6), dp(8))
+            CinematicUi.selectionFocus(this)
+            selector = CinematicUi.selector()
             setDrawSelectorOnTop(true)
             adapter = ChannelAdapter(this@MainActivity)
             setOnItemClickListener { _, _, position, _ -> playSearchResult(currentList[position]) }
             onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: android.widget.AdapterView<*>, item: View?, position: Int, id: Long) {
+                    CinematicUi.selection(parent, item)
                     searchFocusId = currentList.getOrNull(position)?.id
                 }
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>) = Unit
@@ -917,10 +920,11 @@ class MainActivity : Activity() {
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             horizontalSpacing = dp(12)
             verticalSpacing = dp(12)
-            setPadding(dp(3), dp(3), dp(3), dp(5))
+            setPadding(dp(6), dp(6), dp(6), dp(8))
+            CinematicUi.selectionFocus(this)
             isVerticalScrollBarEnabled = false
             setDrawSelectorOnTop(true)
-            selector = CinematicUi.surface(this@MainActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
+            selector = CinematicUi.selector()
             adapter = ChannelAdapter(this@MainActivity)
             setOnItemClickListener { _, _, position, _ ->
                 val channel = currentList[position]
@@ -932,6 +936,7 @@ class MainActivity : Activity() {
             }
             onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: android.widget.AdapterView<*>, item: View?, position: Int, id: Long) {
+                    CinematicUi.selection(parent, item)
                     currentList.getOrNull(position)?.let(::rememberPosition)
                 }
 
@@ -966,9 +971,10 @@ class MainActivity : Activity() {
         override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
             val poster = screen == Screen.GRID && category == Category.SERIES
             val tile = recycled as? LinearLayout ?: column().apply {
-                layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(if (poster) 216 else 128))
+                // Reserve two real Vazirmatn lines even when an official-source label is visible.
+                layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(if (poster) 248 else 160))
                 gravity = Gravity.CENTER
-                background = surface(SURFACE, AppTheme.current.line)
+                background = CinematicUi.control(this@MainActivity)
                 setPadding(dp(10), dp(10), dp(10), dp(8))
                 addView(ImageView(context).apply {
                     scaleType = if (poster) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
@@ -1015,7 +1021,7 @@ class MainActivity : Activity() {
             marginStart = dp(32)
         })
         message = text("", 22).apply {
-            background = surface(PANEL)
+            background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(24), dp(13), dp(24), dp(13))
             visibility = View.GONE
         }
@@ -1039,7 +1045,7 @@ class MainActivity : Activity() {
         content.addView(status, frame(-2, -2, Gravity.CENTER))
         rail = column().apply {
             visibility = View.GONE
-            background = surface(PANEL)
+            background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(12), dp(6), dp(12), dp(8))
         }
         content.addView(rail, frame(-1, -2, Gravity.BOTTOM).apply {
@@ -1069,7 +1075,7 @@ class MainActivity : Activity() {
         val controls = LinearLayout(this).apply {
             visibility = View.GONE
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = surface(PANEL)
+            background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(6), dp(6), dp(6), dp(6))
         }
         val pause = button(getString(R.string.series_play_pause), 18).apply {
@@ -1100,7 +1106,7 @@ class MainActivity : Activity() {
             marginStart = dp(32)
         })
         message = text("", 22).apply {
-            background = surface(PANEL)
+            background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(24), dp(13), dp(24), dp(13))
             visibility = View.GONE
         }
@@ -1160,7 +1166,9 @@ class MainActivity : Activity() {
         val choices = player.alternativeSources()
         if (choices.isEmpty() || sourceDialog?.isShowing == true) return
         val list = column().apply { tag = "source-picker"; setPadding(dp(20), dp(8), dp(20), dp(12)) }
-        val dialog = AlertDialog.Builder(this).setTitle(getString(R.string.alternative_source_title, channel.name))
+        val dialog = AlertDialog.Builder(this).setCustomTitle(text(getString(R.string.alternative_source_title, channel.name), 22, bold = true).apply {
+            maxLines = 2; setPadding(dp(24), dp(20), dp(24), dp(8)); gravity = Gravity.START
+        })
             .setView(android.widget.ScrollView(this).apply { addView(list) })
             .setNegativeButton(R.string.search_back, null).create()
         for (choice in choices) {
@@ -1180,7 +1188,13 @@ class MainActivity : Activity() {
             else (playerView.parent as? View)?.requestFocus()
         }
         dialog.show()
-        dialog.window?.setBackgroundDrawable(surface(PANEL))
+        dialog.window?.setBackgroundDrawable(CinematicUi.panel(this))
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+            typeface = text("", 18).typeface; textSize = 18f; setTextColor(INK)
+            background = CinematicUi.control(this@MainActivity); CinematicUi.focus(this)
+            setPadding(dp(14), 0, dp(14), 0)
+            minHeight = dp(48)
+        }
         list.getChildAt(0)?.requestFocus()
     }
 
@@ -1222,7 +1236,7 @@ class MainActivity : Activity() {
         for (index in visible.subList(first, first + windowSize)) {
             val selected = index == currentIndex
             val label = text(currentList[index].name, 16, if (selected) INK else MUTED, selected).apply {
-                background = if (selected) surface(SELECTED, ACCENT) else surface(SURFACE)
+                background = CinematicUi.control(this@MainActivity, highlighted = selected)
                 setPadding(dp(7), dp(2), dp(7), dp(2))
                 maxLines = 2
             }
@@ -1400,6 +1414,7 @@ class MainActivity : Activity() {
         isFocusable = true
         isClickable = true
         background = focusSurface()
+        liftOnFocus()
     }
 
     private fun focusSurface() = CinematicUi.control(this)
@@ -1408,6 +1423,11 @@ class MainActivity : Activity() {
         CinematicUi.surface(this, fill, stroke, strokeWidth = if (stroke == ACCENT) 2 else 1)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    private fun decoIcon(resource: Int) = ImageView(this).apply {
+        setImageResource(resource); imageTintList = android.content.res.ColorStateList.valueOf(ACCENT)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
 
     private class SearchIcon(context: Context) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ACCENT; style = Paint.Style.STROKE; strokeWidth = 2 * resources.displayMetrics.density }

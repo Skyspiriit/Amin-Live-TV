@@ -31,10 +31,10 @@ class P1aLiveAuditTest {
         val args=InstrumentationRegistry.getArguments()
         val encoded=args.getString("auditSources")
         assumeTrue("Explicit audit source batch required",encoded!=null)
-        assertEquals("com.enigma.aminlivetv.p1a.qa",context.packageName)
+        assertEquals("com.enigma.aminlivetv.golden.qa",context.packageName)
         assertTrue(BuildConfig.DEBUG)
         val physical=Build.HARDWARE !in setOf("ranchu","goldfish")
-        if(physical){assertEquals("true",args.getString("allowPhysicalQa"));assertEquals("Xiaomi",Build.MANUFACTURER);assertEquals("MiTV-AFKR0",Build.MODEL)}
+        assertFalse("Golden task permits emulator testing only", physical)
         val sources=JSONArray(String(Base64.decode(encoded,Base64.DEFAULT),Charsets.UTF_8))
         require(sources.length() in 1..10)
         val country=runCatching {

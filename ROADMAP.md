@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-04
 Repository: `Skyspiriit/Amin-Live-TV`  
-Current documented baseline: **3.9.2**, catalogue **revision 12**.
+Current documented app baseline: **3.9.2**; remote catalogue **revision 13** (owner-requested channel exclusion; app binary unchanged).
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 
@@ -112,7 +112,14 @@ The requirements below remain the acceptance/rollout contract.
 
 **Done when:** reviewable report and tested candidate sources exist, search and manual fallback pass meaningful emulator tests, and an ARMv7-compatible development APK is built without changes to the installed family application. Mark production rollout complete only after explicit approval and relevant physical-box checks.
 
-## P1B — Golden Cinema / Cinematic Art Deco visual refresh (NEXT; not implemented)
+## P1B — Golden Cinema / Cinematic Art Deco visual refresh (IMPLEMENTED IN DEVELOPMENT; acceptance pending)
+
+**4 December development checkpoint:** native Golden Cinema is implemented on `feature/golden-cinema-ui`, version 3.12.0/code 21, stacked on P1A `4eca2c9` / PR #5. Shared gradients/stepped frames, expressive vectors, 1.035x/180ms reduced-motion-aware focus and Persian text spacing cover home, grids, Settings, existing search/source controls and playback UI. Approved main catalogue revision 13 is carried byte-for-byte, preserving the concurrent owner exclusion. Player engines, stores, intro, theme tokens, production identity/signing and updater are preserved.
+
+**Recorded local checks:** 36 JVM tests in each variant, seven audit tests, both lint variants with zero errors, and 19 API 34 TV checks at each of 1080p/720p passed. Clean QA APK 5720586 bytes, minimum API 26, no packaged native libraries; matched growth 10341 bytes. Startup median 2357→2594ms, idle PSS 59826→62913KiB, focus P90 36.18→35.92ms, frame P95 50.57→57.98ms. These are software-emulator observations, not physical Xiaomi results.
+
+See [dated checks and matched performance](docs/golden-cinema-verification.md), [before/after gallery](docs/golden-cinema-gallery.md) and [implementation](docs/golden-cinema-design.md). An isolated ARMv7-compatible development APK is prepared for review. **Full P1B is not DONE:** owner visual approval and real low-end ARMv7 acceptance remain open. No Xiaomi connection/installation is permitted by the current task; earlier QA permission does not apply. No stable release or catalogue publication.
+
 
 **Approved direction: 2026-12-04.** The current buttons and navigation feel too plain. Create a distinctive, expressive, richly styled **cinematic Art Deco** identity inspired by Amin Player, with the warmth and glamour of an old theatre. The owner explicitly **does not want minimalist/flat buttons**. This is a focused visual/interaction improvement, **not** a player, catalogue or architectural rewrite.
 
@@ -142,6 +149,27 @@ The requirements below remain the acceptance/rollout contract.
 - **DONE only after** an expressive cinematic UI passes meaningful emulator tests and owner-approved low-end device verification. A successful build alone is insufficient. Do not publish a stable release without explicit approval.
 
 **Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
+
+## P1C — Persian live captions pilot for two English news channels (NEXT; not implemented)
+
+**Requested 2026-12-04.** Limit this experimental feature strictly to **DW English (`dw-english`)** and **France 24 English (`france24-english`)**. Both channel IDs are already in the current catalogue but have no verified native stream yet; their official live pages or official YouTube broadcasts are candidates, **not demonstrated embedded playable sources**. Do not silently add an unverified stream as `verified`.
+
+**Objective:** optional near-live Persian captions over a running English-language TV news programme, with the original sound unchanged. This is **speech recognition + translation + subtitle overlay**, *not* synthetic Persian voiceover and not a replacement for existing recorded-video YouTube captions.
+
+1. **First verify live sources from Portugal** through Amin TV's intended player. Prefer an authorised broadcaster-provided native HLS/DASH source that Media3 can render with audio; otherwise investigate official YouTube embedding, but note that the current YouTube IFrame API does **not** expose decoded audio samples or translated caption text to Amin TV. If no permissible audio/caption source is available, mark that channel blocked rather than claiming success.
+2. **Off-device processing:** feed authorised live audio (or a provider-authorised live caption source) to an ASR service, then translate incremental English transcripts to readable Persian. Test ModelScope/FunASR/other viable services against actual endpoint capabilities, rate limits, streaming behaviour, credentials, cost and availability; **ModelScope's free notebook is not guaranteed to be an always-on realtime GPU server**.
+3. **Transport:** use a narrowly scoped secure caption service producing ordered, time-stamped subtitle events; implement bounded buffering, retry/timeout, cancellation on channel change/Back and no collection of private user activity. Keep credentials and billing keys out of the APK. Avoid retransmitting third-party programme audio without permission.
+4. **TV rendering:** native Persian RTL overlay with clear large text; toggle labelled `زیرنویس زنده فارسی` shown **only** on the two enabled channels; off by default. Allow the viewer to turn it off immediately. Retain the original audio, no audio ducking. Hide stale captions after connection loss and indicate a short, readable `زیرنویس در دسترس نیست` state rather than freezing incorrect text.
+5. **Timing:** aim for roughly 3–8 seconds end-to-end delay as a **design target only**; measure actual transcript lag, translation latency, dropped/duplicated captions, reconnection time and readability in a controlled trial. Differentiate live-capture delay from stream player latency.
+6. **Resource limits:** the old 32-bit Xiaomi TV box only receives and draws caption text. No local ASR, translation model, Python, notebook, new heavy SDK, or media transcoding on the device. Preserve ARMv7, low memory, remote keys, existing Media3/YouTube playback, local viewing state and catalogue health rules.
+7. **Testing:** start with a short, approved live-source pilot for DW English; add France 24 only if the workflow is repeatable. Run emulator remote/focus/offline tests, memory/APK comparison and a documented real end-to-end caption session. Physical Xiaomi tests require explicit owner approval.
+8. **Release gate:** do not ship a user-facing toggle that merely shows placeholder text or silently depends on a stopped notebook. No stable APK or unapproved installation on the family box. Do not mark DONE without actual playable source, authorised audio input, translated captions and measured timing.
+
+**Open blockers:** (a) verified playable stream source and permitted audio/caption access, (b) confirmed ASR+translation backend/API quota and operating model, (c) measured end-to-end latency and costs. Start with a low-cost prototype, not an always-on production promise.
+
+## Channel catalogue preference — 2026-12-04 (DONE in revision 13)
+
+At the owner's request, **`iran-international` must not appear in Amin TV's channel list**. Catalogue revision **13** retains its stable ID for compatibility but sets `streams: []` and `status: "unavailable"`; the editorial note explicitly distinguishes removal by preference from an assertion about the broadcaster's operational status. Do not automatically re-import this channel from IPTV-org, Mahvareh Online, Persiana, DarkNama, or any future discovery tool without explicit owner approval. Preserve this exclusion in all future catalogue revisions and source-audit reports.
 
 ## P2 — Optional off-device yt-dlp discovery assistant (PLANNED; not implemented)
 
@@ -184,7 +212,7 @@ The requirements below remain the acceptance/rollout contract.
 
 ### Next decision
 
-**Immediate requested task: P1B** — implement and benchmark the Golden Cinema / Cinematic Art Deco visual refresh on a dedicated branch with an ARMv7 development APK, without touching the installed family application. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+**Immediate checkpoint: P1B owner review** — review the implemented Golden Cinema development branch, emulator evidence and ARMv7-compatible preview. Do not access the family device; low-end hardware acceptance requires separate future approval. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
 
 
 **P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

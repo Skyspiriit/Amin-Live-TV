@@ -1,3 +1,19 @@
+# Current checkpoint — P1B Golden Cinema, 4 December 2026
+
+Branch **feature/golden-cinema-ui**, candidate **3.12.0/code 21**, separate **com.enigma.aminlivetv.golden.qa**. Based on P1A PR #5 at `4eca2c9`, including main `d739409`. PR #5 and cinematic PR #4 are not merged by this work. Published production remains v3.9.2.
+
+Implemented native Art Deco gradients, chamfered/stepped borders, bevels, static lighting, five vector icons and 1.035x/180ms reversible focus. Applied through shared presentation to home, grids, Iranian posters/episodes, Settings, P1A search/source selection and playback actions. Corrected cramped two-line/metadata spacing without reducing primary type size. All saved palette tokens and preference/data formats remain.
+
+Concurrent main `5b5da3f` was reconciled before publication. Its already-published catalogue revision 13 is carried byte-for-byte, preserving the owner's Iran International exclusion and stable ID. No new catalogue edits or live-caption implementation. P1A's unapplied source proposal only updates its required base SHA/revision; its source operations remain unchanged. Baseline and candidate measurements/screenshots are refreshed with the same revision-13 data.
+
+The current user explicitly forbids connecting to, operating or installing on the mother's Xiaomi, including QA copies. This overrides earlier P1A QA permission. **No family-device access, production release, tag, merge or catalogue change.** Full P1B is not DONE until separately approved low-end hardware acceptance.
+
+**Recorded local checks:** 36 JVM tests in each variant, seven audit tests, both lint variants with zero errors, and 19 API 34 TV checks at each of 1080p/720p passed. Clean QA APK 5720646 bytes, minimum API 26, no packaged native libraries; matched growth 10341 bytes. Startup median 2563→2648ms, idle PSS 59926→63065KiB, focus P90 35.31→33.14ms, frame P95 55.79→56.88ms. These are software-emulator observations, not physical Xiaomi results.
+
+The dated [verification report](golden-cinema-verification.md) is authoritative for completed tests/performance and the [gallery](golden-cinema-gallery.md) contains actual emulator before/after screenshots. [Design/implementation](golden-cinema-design.md) explains the bounded native rendering. Next step after this stable review checkpoint: owner visual review, then separately authorised low-end physical QA; no automatic next major phase.
+
+---
+
 # Amin TV development status
 
 ## P1A checkpoint — 4 December 2026

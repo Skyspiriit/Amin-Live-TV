@@ -21,9 +21,9 @@ class P1aPlayerTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
     @Before fun isolate() {
-        assertEquals("com.enigma.aminlivetv.p1a.qa",context.packageName)
+        assertEquals("com.enigma.aminlivetv.golden.qa",context.packageName)
         assertTrue(BuildConfig.DEBUG)
-        check(Build.HARDWARE in setOf("ranchu","goldfish") || InstrumentationRegistry.getArguments().getString("allowPhysicalQa")=="true")
+        check(Build.HARDWARE in setOf("ranchu","goldfish")) { "Golden task permits emulator testing only" }
         context.getSharedPreferences("appearance",0).edit().putBoolean("intro-animation",false).putBoolean("intro-sound",false).commit()
         instrumentation.setInTouchMode(false)
     }

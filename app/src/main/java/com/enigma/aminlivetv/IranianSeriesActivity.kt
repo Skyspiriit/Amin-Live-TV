@@ -115,6 +115,7 @@ class IranianSeriesActivity : Activity() {
                 maxLines = 2
                 setPadding(dp(12), 0, dp(12), 0)
                 setOnClickListener { play(title, selected) }
+                CinematicUi.focus(this)
             }, LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(12) })
         }
         if (titles.isEmpty()) {
@@ -129,10 +130,11 @@ class IranianSeriesActivity : Activity() {
             stretchMode = android.widget.GridView.STRETCH_COLUMN_WIDTH
             horizontalSpacing = dp(12)
             verticalSpacing = dp(12)
-            setPadding(dp(3), dp(3), dp(3), dp(3))
+            setPadding(dp(6), dp(6), dp(6), dp(8))
+            CinematicUi.selectionFocus(this)
             isVerticalScrollBarEnabled = false
             setDrawSelectorOnTop(true)
-            selector = CinematicUi.surface(this@IranianSeriesActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
+            selector = CinematicUi.selector()
             adapter = object : android.widget.BaseAdapter() {
                 override fun getCount() = titles.size
                 override fun getItem(position: Int) = titles[position]
@@ -143,6 +145,7 @@ class IranianSeriesActivity : Activity() {
                     return card
                 }
             }
+            onItemSelectedListener = decoSelectionListener()
             setOnItemClickListener { _, _, position, _ -> showEpisodes(titles[position]) }
         }
         content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -164,10 +167,10 @@ class IranianSeriesActivity : Activity() {
             orientation = VERTICAL
             layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(224))
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = outline(TILE, AppTheme.current.line)
-            addView(artwork, LayoutParams(-1, dp(140)))
+            background = CinematicUi.control(this@IranianSeriesActivity)
+            addView(artwork, LayoutParams(-1, dp(120)))
             addView(name, LayoutParams(-1, 0, 1f).apply { topMargin = dp(3) })
-            addView(status, LayoutParams(-1, dp(18)))
+            addView(status, LayoutParams(-1, dp(22)))
         }
         fun bind(title: IranianSeries) {
             tag = "series-${title.id}"
@@ -179,6 +182,11 @@ class IranianSeriesActivity : Activity() {
         }
     }
 
+
+    private fun decoSelectionListener() = object : android.widget.AdapterView.OnItemSelectedListener {
+        override fun onItemSelected(parent: android.widget.AdapterView<*>, item: View?, position: Int, id: Long) = CinematicUi.selection(parent, item)
+        override fun onNothingSelected(parent: android.widget.AdapterView<*>) = Unit
+    }
 
     private fun continuation(title: IranianSeries): Pair<Episode, EpisodePosition>? = progress.resumable(title)
 
@@ -212,9 +220,12 @@ class IranianSeriesActivity : Activity() {
         } else {
             val list = ListView(this).apply {
                 choiceMode = ListView.CHOICE_MODE_NONE
-                dividerHeight = dp(6)
+                dividerHeight = dp(8)
+                setPadding(dp(18), dp(6), dp(18), dp(8))
+                CinematicUi.selectionFocus(this)
+                onItemSelectedListener = decoSelectionListener()
                 setDrawSelectorOnTop(true)
-                selector = CinematicUi.surface(this@IranianSeriesActivity, Color.TRANSPARENT, AppTheme.current.focus, strokeWidth = 2)
+                selector = CinematicUi.selector()
                 adapter = object : ArrayAdapter<Choice>(this@IranianSeriesActivity, 0, choices) {
                     override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
                         val row = recycled as? ChoiceRow ?: ChoiceRow()
@@ -227,7 +238,8 @@ class IranianSeriesActivity : Activity() {
             content.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
             display(content)
             list.requestFocus()
-            list.setSelection(selected)
+            // Explicit inset keeps the first/restored row's scaled focus below the heading.
+            list.setSelectionFromTop(selected, dp(6))
             return
         }
         display(content)
@@ -244,7 +256,7 @@ class IranianSeriesActivity : Activity() {
         init {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(50)
-            background = outline(TILE)
+            background = CinematicUi.control(this@IranianSeriesActivity)
             setPadding(dp(12), dp(5), dp(12), dp(5))
             addView(thumbnail, LayoutParams(dp(144), dp(81)).apply { marginEnd = dp(14) })
             addView(LinearLayout(context).apply {
@@ -455,6 +467,7 @@ class IranianSeriesActivity : Activity() {
     private fun LinearLayout.action(text: Int, run: () -> Unit) = label(getString(text), 17).apply { maxLines = 2 }.also {
         it.background = CinematicUi.control(this@IranianSeriesActivity)
         it.isFocusable = true
+        CinematicUi.focus(it)
         it.setOnClickListener { run() }
         addView(it, LinearLayout.LayoutParams(0, dp(49), 1f).apply { setMargins(dp(5), 0, dp(5), 0) })
     }
