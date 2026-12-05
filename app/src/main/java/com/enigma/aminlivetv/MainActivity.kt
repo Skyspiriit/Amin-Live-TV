@@ -478,7 +478,9 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(2), dp(14), dp(10))
         }, frame(-1, -2, Gravity.BOTTOM))
         setOnClickListener { entry.open() }
-        liftOnFocus()
+        // Large illustrated cards keep an immediate gold focus/scale instead of animating
+        // a full card texture for 180ms on the older TV box.
+        CinematicUi.focus(this, animate = false)
     }
 
     // A category is shown only when it has something to play, so no tile opens an empty screen.

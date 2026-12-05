@@ -70,6 +70,10 @@ class CinematicNavigationTest {
                 assertEquals(1, live.map { it.height }.distinct().size)
                 assertTrue(live.maxOf { it.width } - live.minOf { it.width } <= 1)
                 assertTrue(cards.all { all(it).any { child -> child.background is CinemaCardArt } })
+                val homeCard = find(activity.window.decorView, Category.DOMESTIC)!!
+                homeCard.requestFocus()
+                assertEquals("Illustrated card focus is immediate", 1.035f, homeCard.scaleX, .001f)
+                assertEquals(View.LAYER_TYPE_NONE, homeCard.layerType)
                 assertNotNull(find(activity.window.decorView, "resume-series"))
                 assertTrue(find(activity.window.decorView, Category.DOMESTIC)!!.requestFocus())
             }
