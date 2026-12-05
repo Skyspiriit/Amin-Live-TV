@@ -6,13 +6,17 @@ plugins {
 android {
     namespace = "com.enigma.aminlivetv"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
+    // Opt-in signed instrumentation for an original-app upgrade on a disposable emulator.
+    testBuildType = if (providers.gradleProperty("productionUpgradeTest").orNull == "true") "release" else "debug"
 
     defaultConfig {
         applicationId = "com.enigma.aminlivetv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "3.9.2"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 22
+        versionName = "3.13.0"
         buildConfigField(
             "String", "CATALOG_URL",
             "\"https://raw.githubusercontent.com/Skyspiriit/Amin-Live-TV/main/channels.json\""
@@ -32,10 +36,13 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".captions.qa"
+            versionNameSuffix = "-captions-preview"
+            resValue("string", "app_name", "Amin TV Captions Preview")
+            manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
             providers.gradleProperty("testCatalogUrl").orNull?.let { url ->
                 require(url.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+/[a-zA-Z0-9/._-]+")))
-                applicationIdSuffix = ".qa"
-                resValue("string", "app_name", "Amin TV Preview")
+                versionNameSuffix = ""
                 buildConfigField("String", "CATALOG_URL", "\"$url\"")
                 buildConfigField("boolean", "TEST_CATALOG", "true")
                 manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
@@ -55,6 +62,12 @@ android {
     sourceSets.named("main") {
         assets.srcDir(rootProject.layout.buildDirectory.dir("generated/catalogue"))
     }
+    if (providers.gradleProperty("productionUpgradeTest").orNull == "true") {
+        sourceSets.named("androidTest") {
+            java.setSrcDirs(listOf("src/productionUpgradeTest/java"))
+            assets.setSrcDirs(emptyList<String>())
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -62,6 +75,12 @@ android {
     }
 
     kotlin.jvmToolchain(17)
+}
+
+if (providers.gradleProperty("productionUpgradeTest").orNull == "true") {
+    kotlin.sourceSets.named("androidTest") {
+        kotlin.setSrcDirs(listOf("src/productionUpgradeTest/java"))
+    }
 }
 
 val bundleCatalogue by tasks.registering(Copy::class) {
@@ -72,6 +91,7 @@ tasks.named("preBuild").configure { dependsOn(bundleCatalogue) }
 
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     inputs.file(rootProject.file("channels.json"))
+    inputs.file(rootProject.file("docs/p1a/catalogue-proposal.patch.json"))
 }
 
 dependencies {
@@ -80,6 +100,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
     implementation("androidx.media3:media3-ui:$media3")
+    androidTestImplementation("androidx.test:core:1.7.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("junit:junit:4.13.2")
     // Real org.json for catalogue parsing tests; Android's copy is only a stub on the JVM.
     testImplementation("org.json:json:20240303")

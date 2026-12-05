@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-30",
+  "device": "Disposable Android TV API 34 emulator",
+  "physicalDevice": false,
+  "from": "3.9.2 / 18",
+  "to": "3.10.0 / 19",
+  "exactSignedResumeTimestampMeasured": false,
+  "nativeBefore": true,
+  "seriesBefore": true,
+  "compatibleSignedUpgrade": true,
+  "savedThemeMigration": "saffron → cinema",
+  "introSwitchesRetained": true,
+  "nativeAfter": true,
+  "seriesAfter": true,
+  "ok": true,
+  "signedApkSha256": "2ba0c818a7250a4f703c918b4f28ca9bec7210a23f41a10aa879e531eef7f253"
+}

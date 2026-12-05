@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-30",
+  "device": "Android TV API 34 emulator",
+  "physicalDevice": false,
+  "tile": "doc-arte-reportage",
+  "first": {
+    "position": 4,
+    "videoId": "qrvkHyYIUyE",
+    "roundSize": 25,
+    "subtitlesRequested": true
+  },
+  "pauseKeptQueuePosition": true,
+  "remoteNext": {
+    "position": 5,
+    "videoId": "XxyEE_BB5yE"
+  },
+  "backAdvancedQueue": true,
+  "processRestartPreservedRound": true,
+  "reopened": {
+    "position": 6,
+    "videoId": "DsP5oP62fU8",
+    "seconds": 0.5847048912811279
+  },
+  "naturalCompletionAdvancedAutomatically": {
+    "position": 8,
+    "videoId": "Kd8kxPa7SFM",
+    "seconds": 1.3363182002716065
+  },
+  "ok": true,
+  "previewApkSha256": "c1d401326ef28b28ad3d988dc47f4fea18824623aaf0e28059bc0c060b2b74d5"
+}

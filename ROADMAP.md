@@ -1,8 +1,8 @@
 # Amin Live TV — Development Roadmap
 
-Last reviewed: 2026-12-04  
+Last reviewed: 2026-12-05
 Repository: `Skyspiriit/Amin-Live-TV`  
-Current documented app baseline: **3.9.2**; remote catalogue **revision 13** (owner-requested channel exclusion; app binary unchanged).
+Original-app release checkpoint: **3.13.0/code 22**; remote catalogue **revision 13**, unchanged. The owner authorised publication on 5 December so the installed original app can discover the signed update. See [release notes](docs/releases/v3.13.0.md) and GitHub Releases for publication status. Physical family-device access/install remains forbidden.
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 
@@ -57,9 +57,13 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 **Done when:** accepted entries are individually reviewed, play through the approved player in Portugal, have no broken navigation, and the catalogue validator plus relevant app tests pass.
 
-## P1A — Mahvareh Online live-TV discovery and usability (NEXT; not implemented)
+## P1A — Mahvareh Online live-TV discovery and usability (implemented in development; rollout pending)
 
-**Reference reviewed 2026-12-04:** `mahvareh-online/mahvareh-online.github.io` (notably `docs/app/data.js`, `docs/tv/app.js`, `docs/tv/index.html`) and upstream `mahvareh-online/mahvareh-online`. This is a **source of candidate feeds and UX ideas**, not an authorised mirror or a drop-in replacement for our architecture. Their browser TV app is static, remote-driven, and reads country/language M3U feeds. Actual playback of its channels has **not** been independently verified by us.
+**4 December checkpoint:** global live search, explicit bounded alternative selection and the off-device audit are implemented on `feature/p1a-live-discovery-search`. 36 tests per variant, seven audit tests, zero lint errors, 15 API 34 TV checks per resolution and six real Portugal A/V passes are recorded. The 5.64 MiB isolated preview is ARMv7-compatible by packaging. TRT World and a Sport 1 alternative are proposals only; other rejected/unverified sources and physical-device blockers are listed in [P1A verification](docs/p1a/verification.md). No production catalogue revision, stable release or family-device update.
+
+The requirements below remain the acceptance/rollout contract.
+
+**Reference reviewed 2026-12-04:** `mahvareh-online/mahvareh-online.github.io` (notably `docs/app/data.js`, `docs/tv/app.js`, `docs/tv/index.html`) and upstream `mahvareh-online/mahvareh-online`. This is a **source of candidate feeds and UX ideas**, not an authorised mirror or a drop-in replacement for our architecture. Their browser TV app is static, remote-driven, and reads country/language M3U feeds. The initial reference review did not verify playback. This P1A checkpoint independently tested only the small dated batch linked above; its results do not validate the rest of the upstream catalogue.
 
 **Goal:** Improve *reliable* live-channel discovery and navigation in the existing Amin TV while keeping its native Media3 player, health monitor, Persian-language UI and family-friendly focus. Do not equate catalogue quantity, an HTTP 200 probe, or a displayed channel card with successful TV playback.
 
@@ -108,7 +112,14 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 **Done when:** reviewable report and tested candidate sources exist, search and manual fallback pass meaningful emulator tests, and an ARMv7-compatible development APK is built without changes to the installed family application. Mark production rollout complete only after explicit approval and relevant physical-box checks.
 
-## P1B — Golden Cinema / Cinematic Art Deco visual refresh (NEXT; not implemented)
+## P1B — Golden Cinema / Cinematic Art Deco visual refresh (IMPLEMENTED IN DEVELOPMENT; acceptance pending)
+
+**4 December development checkpoint:** native Golden Cinema is implemented on `feature/golden-cinema-ui`, version 3.12.0/code 21, stacked on P1A `4eca2c9` / PR #5. Shared gradients/stepped frames, expressive vectors, 1.035x/180ms reduced-motion-aware focus and Persian text spacing cover home, grids, Settings, existing search/source controls and playback UI. Approved main catalogue revision 13 is carried byte-for-byte, preserving the concurrent owner exclusion. Player engines, stores, intro, theme tokens, production identity/signing and updater are preserved.
+
+**Recorded local checks:** 36 JVM tests in each variant, seven audit tests, both lint variants with zero errors, and 19 API 34 TV checks at each of 1080p/720p passed. Clean QA APK 5720586 bytes, minimum API 26, no packaged native libraries; matched growth 10341 bytes. Startup median 2357→2594ms, idle PSS 59826→62913KiB, focus P90 36.18→35.92ms, frame P95 50.57→57.98ms. These are software-emulator observations, not physical Xiaomi results.
+
+See [dated checks and matched performance](docs/golden-cinema-verification.md), [before/after gallery](docs/golden-cinema-gallery.md) and [implementation](docs/golden-cinema-design.md). An isolated ARMv7-compatible development APK is prepared for review. **Full P1B is not DONE:** owner visual approval and real low-end ARMv7 acceptance remain open. No Xiaomi connection/installation is permitted by the current task; earlier QA permission does not apply. No stable release or catalogue publication.
+
 
 **Approved direction: 2026-12-04.** The current buttons and navigation feel too plain. Create a distinctive, expressive, richly styled **cinematic Art Deco** identity inspired by Amin Player, with the warmth and glamour of an old theatre. The owner explicitly **does not want minimalist/flat buttons**. This is a focused visual/interaction improvement, **not** a player, catalogue or architectural rewrite.
 
@@ -139,7 +150,9 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 
 **Sequencing:** The visual branch may proceed independently of P1A source discovery. If P1A search/manual-fallback UI lands first, style those controls in the same visual system; otherwise avoid speculative edits to non-existent controls. Avoid combining a large functional/catalogue rewrite with this visual change.
 
-## P1C — Persian live captions pilot for two English news channels (NEXT; not implemented)
+## P1C — Persian live captions pilot for two English news channels (components implemented; live acceptance blocked)
+
+**4 December development checkpoint:** `feature/live-persian-news-subtitles` is stacked on Golden `28f122f`, preserving P1A/P1B and the exact revision-13 catalogue. Real pinned local Whisper/NLLB inference, bounded timestamped HLS audio ingestion, paired/pinned TLS transport, Android Keystore storage and a native RTL overlay/remote toggle are implemented. An authorised owned-speech HLS trial exercises both allowlisted IDs; this is explicitly **not live DW/France24 translation**. DW's official HLS independently decodes video/audio in Portugal on the emulator. France24's legacy feed fails the existing cleartext policy; its current official page embeds YouTube. Permitted broadcaster ASR/translation input has not been established, so no production source or working-looking live placeholder is published. See [P1C verification](docs/p1c/verification.md) and [backend setup/costs](backend/live-captions/README.md) for measured timing, checks, APK and remaining gates. No family-device access or stable release.
 
 **Requested 2026-12-04.** Limit this experimental feature strictly to **DW English (`dw-english`)** and **France 24 English (`france24-english`)**. Both channel IDs are already in the current catalogue but have no verified native stream yet; their official live pages or official YouTube broadcasts are candidates, **not demonstrated embedded playable sources**. Do not silently add an unverified stream as `verified`.
 
@@ -154,7 +167,7 @@ A reliable, simple, Persian-language Android TV app for family use, particularly
 7. **Testing:** start with a short, approved live-source pilot for DW English; add France 24 only if the workflow is repeatable. Run emulator remote/focus/offline tests, memory/APK comparison and a documented real end-to-end caption session. Physical Xiaomi tests require explicit owner approval.
 8. **Release gate:** do not ship a user-facing toggle that merely shows placeholder text or silently depends on a stopped notebook. No stable APK or unapproved installation on the family box. Do not mark DONE without actual playable source, authorised audio input, translated captions and measured timing.
 
-**Open blockers:** (a) verified playable stream source and permitted audio/caption access, (b) confirmed ASR+translation backend/API quota and operating model, (c) measured end-to-end latency and costs. Start with a low-cost prototype, not an always-on production promise.
+**Remaining live-acceptance blockers:** establish permitted DW audio/translation use and a matching reviewed native source; find a currently working permissible France24 native/audio path without YouTube extraction or weakened cleartext policy; arrange owner-approved reachable hosting and physical ARMv7 QA. Local inference needs no paid API/quota, but the computer must remain on. Owned-media content-to-display measured about 22.5 seconds, not the 3–8 second target. P1C is not DONE and no family installation is authorised.
 
 ## Channel catalogue preference — 2026-12-04 (DONE in revision 13)
 
@@ -185,7 +198,7 @@ At the owner's request, **`iran-international` must not appear in Amin TV's chan
 
 ## Deferred / out of scope
 
-- Live Arabic/Persian transcription and real-time subtitle translation; server-side ASR and paid processing.
+- Live Arabic/Persian transcription, broader live-channel translation and paid processing. The narrow, free local English-to-Persian P1C prototype above is the scoped exception; live-news rollout still requires its acceptance gates.
 - VPN implementation, OpenRung, Amin VPN and changes to **Amin Player**.
 - Iran-specific VPN or geo-restriction testing until the owner requests it.
 - Heavy on-device scraping, on-device `yt-dlp`, automatic unrestricted catalogue publishing or any workaround for content rights / DRM.
@@ -201,4 +214,7 @@ At the owner's request, **`iran-international` must not appear in Amin TV's chan
 
 ### Next decision
 
-**Immediate requested task: P1B** — implement and benchmark the Golden Cinema / Cinematic Art Deco visual refresh on a dedicated branch with an ARMv7 development APK, without touching the installed family application. **P1A** source audit, global channel search and manual fallback remain separate active development priorities; coordinate UI styling without a risky combined rewrite. Keep P0 physical Xiaomi verification open until owner-authorised. No production catalogue publication or stable release without approval.
+**Immediate checkpoint: P1C development review** — review the actual owned-media caption trial, limitations and isolated preview. P1A/P1B remain inherited, unmerged development work; retain their review and physical-acceptance gates. Do not access the family device. Resolve permitted live input and hosting before live-news rollout; P0 low-end acceptance remains open. No production catalogue publication or stable release without approval.
+
+
+**P1A checkpoint in this branch:** implementation/tests are complete for owner review. The separate catalogue proposal is not applied. Physical QA was authorised but the box went offline before installation. Coordinate P1B styling with the new search/source controls through the existing `CinematicUi`; do not combine this with a player/catalogue rewrite. [P1A evidence](docs/p1a/verification.md).

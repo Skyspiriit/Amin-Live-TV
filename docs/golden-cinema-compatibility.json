@@ -1,0 +1,181 @@
+{
+  "baselineCommit": "4eca2c9",
+  "approvedCatalogueCommit": "7b7e6c4",
+  "catalogueRevision": 13,
+  "minimumAndroidApi": 26,
+  "debugPackage": "com.enigma.aminlivetv.golden.qa",
+  "releasePackage": "com.enigma.aminlivetv",
+  "releaseSigningConfigurationUnchanged": true,
+  "runtimeDependenciesUnchanged": true,
+  "nativeLibraries": [],
+  "physicalXiaomiTested": false,
+  "productionCatalogueChangedByThisTask": false,
+  "protectedFiles": [
+    {
+      "file": "channels.json",
+      "sourceRef": "5b5da3f",
+      "sha256": "68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6",
+      "textLineEndingsNormalised": false
+    },
+    {
+      "file": "app/src/main/AndroidManifest.xml",
+      "sourceRef": "4eca2c9",
+      "sha256": "b13c72d7fd50ff8afb00087e679ebfcd4b0fca7b53fd8be8117e49dfcb138306",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/AppTheme.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "75880a0664fb963258fbf6021733ad570e935936958c07d2c05ffb4362be9597",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/LivePlayer.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "22388eba6f7c419bb95301e5e8962591d7f6fa5fe39a3b9ac9215d1bc18f3a48",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/YouTubePlayer.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "5c7499c487ba3dbcaccabf5e4da148450b56962d30a28411bc69e6f34f294576",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/IranianSeries.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "0d5798f98a9f66fa34c0c10f967188a882205545b85ae9836ee68ec7a41b3575",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/DocumentaryQueue.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "d608c8f3b96c26220ab23493f3d9063c90b612d06db3275c682c876bbcee183f",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/Subtitles.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "b67e86cac13bcc7942d2c0abb058796ceafe281b85ab64cd2cd62c446cb78e3b",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/IntroView.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "840c20f1ad95dcc26150ba6f2944954e1dae6d723083f7eb44ab23e7d717849b",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/AppUpdate.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "66f555d8f8ce9fb7c8639044e182947a7243ec3789e053bcd43480f212b8550f",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/ReleaseCheck.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "2544cb129e4dc074284f9ae0b89c8ed3d86e058cfbd5715f6533ab13afa02ff1",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/Catalogue.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "923976c798b9d269a02390b97684b5721e6ab07e8b5e1d43cbfb985c55c5f1e2",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/ChannelHistory.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "7cdf2a9a752154d097141e051e7d85142e5877820a6f5549922dec46102834f9",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/ChannelMonitor.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "80bcc4940add33823ecc479abaf82cadb8012293f1df36d8bc0e39150834f155",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/LiveChannelSearch.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "ab721b4a76d42cbe6bce7d972227be737ca0cea57fd68032c8ee379299c5f1c4",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/SourceChoice.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "a6747371299f046206f2ae36b1553370bda717ac4b794ccefb4100b539e3d55a",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/StreamProbe.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "c3bbfc6fe26585d2cecb3acadcdb64f4572500573b25156e85ab789f0a5fbb8c",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/ViewingSession.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "61ddef1473867a797dbf916f55b90fa837eab2cc897c4fca5757669f9a34459e",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/MediaSample.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "c1acc851049a901fb9fb07e3cd1295a52e1a865bd136150c5225c5d0a3bb66a6",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/java/com/enigma/aminlivetv/Logos.kt",
+      "sourceRef": "4eca2c9",
+      "sha256": "70ed2bd5a1518c714653493763b4640dabd6f19bc5e4a4883fe0b6b4bb292478",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/res/font/vazirmatn_regular.ttf",
+      "sourceRef": "4eca2c9",
+      "sha256": "b69fd4c680b8f3f225feabcc655a2c585d97627b8f5f5c0f9985e894069f3a56",
+      "textLineEndingsNormalised": false
+    },
+    {
+      "file": "app/src/main/res/font/vazirmatn_bold.ttf",
+      "sourceRef": "4eca2c9",
+      "sha256": "f635fdbea28f265de395ba83b4b1570dcf2f58d13c65469e61903b1c2d2ae723",
+      "textLineEndingsNormalised": false
+    },
+    {
+      "file": "app/src/main/assets/licenses/Vazirmatn-NOTICE.txt",
+      "sourceRef": "4eca2c9",
+      "sha256": "3fe52dca8892af01b2a05499acb24f9c343ffb7c01af78cfd0d4dd14e967c4b5",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/assets/licenses/Vazirmatn-OFL.txt",
+      "sourceRef": "4eca2c9",
+      "sha256": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/res/raw/intro_forge.wav",
+      "sourceRef": "4eca2c9",
+      "sha256": "2e705391605822e86ecd587b85858364805dd85a2255747788d40c678e5aac8c",
+      "textLineEndingsNormalised": false
+    },
+    {
+      "file": "app/src/main/res/values/styles.xml",
+      "sourceRef": "4eca2c9",
+      "sha256": "2c53fe43891c155a9a5e69f09367142603ffb3a39f485203f39c752f0aba04eb",
+      "textLineEndingsNormalised": true
+    },
+    {
+      "file": "app/src/main/res/xml/network_security.xml",
+      "sourceRef": "4eca2c9",
+      "sha256": "dea35ebed76536c24c13f74036f02dc874f944147cb3a49c2ad0550f71e3e0c7",
+      "textLineEndingsNormalised": true
+    }
+  ],
+  "localApk": {
+    "bytes": 5720646,
+    "sha256": "22a8d0dfdf838add256f0dba63dfa628038f61e882375c41bbd9a1c8f2070ab5"
+  }
+}

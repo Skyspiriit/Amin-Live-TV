@@ -1,0 +1,25 @@
+[
+  {
+    "url": "https://www.trtworld.com/live",
+    "status": 200,
+    "finalUrl": "https://www.trtworld.com/",
+    "sha256": "e39fbed83065016674a3e829cd68c0cc911e2149139cb706ec0baa273215374c",
+    "cdnReferences": [
+      "https://tv-trtworld.medya.trt.com.tr/master.m3u8\\",
+      "https://tv-trtarabi.medya.trt.com.tr/master.m3u8\\"
+    ],
+    "checkedAt": "2026-12-04T13:46:34.555Z"
+  },
+  {
+    "url": "https://www.persianagroup.tv/live.html?ch=family",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.aljazeera.com/video/live/",
+    "status": 200,
+    "finalUrl": "https://www.aljazeera.com/video/live/",
+    "sha256": "c0c58e40d9b43bd48bc17b1274cb4845eb133366cc5709e0e7a724f778ddfa93",
+    "cdnReferences": [],
+    "checkedAt": "2026-12-04T13:46:35.635Z"
+  }
+]

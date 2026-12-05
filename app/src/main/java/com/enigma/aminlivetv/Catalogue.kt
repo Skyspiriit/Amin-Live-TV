@@ -59,7 +59,9 @@ internal data class Channel(
     val verifiedAt: Long,
     val filmOrder: Int? = null,
     val officialLiveUrl: String? = null,
-    val youtube: YouTube? = null
+    val youtube: YouTube? = null,
+    val englishName: String? = null,
+    val isProgramme: Boolean = false
 ) {
     val sourceSet = streams.map { it.key }.sorted().joinToString("\n")
     val listedInApp = categories.any(::belongsTo)
@@ -171,7 +173,7 @@ internal object CatalogueParser {
             val id = entry.requiredText("id", 80)
             require(ID.matches(id) && ids.add(id))
             val name = entry.requiredText("name", 100)
-            if (!entry.isNull("englishName")) entry.requiredText("englishName", 100)
+            val englishName = if (entry.isNull("englishName")) null else entry.requiredText("englishName", 100)
             val status = entry.requiredText("status", 16)
             require(status in setOf("verified", "unverified", "unavailable", "restricted"))
             val date = entry.get("lastVerified")
@@ -218,7 +220,7 @@ internal object CatalogueParser {
             if (status == "verified") require(streams.isNotEmpty())
             if (status == "restricted" || status == "unavailable") require(streams.isEmpty())
             val youtube = entry.youtube()?.also { require(Category.NEWS in categories && it.playlist == null && it.videos.isEmpty()) }
-            Channel(id, name, categories, logo, streams, origin, status, verifiedAt, filmOrder, officialLiveUrl, youtube)
+            Channel(id, name, categories, logo, streams, origin, status, verifiedAt, filmOrder, officialLiveUrl, youtube, englishName)
         }
         require(Category.entries.filter { it.main }.all { category -> channels.any { it.belongsTo(category) } })
         require(channels.any { it.id == Channel.BBC_PERSIAN && it.belongsTo(Category.NEWS) })
@@ -253,10 +255,10 @@ internal object CatalogueParser {
             require((reference == null) != (youtube == null))
             if (reference != null) {
                 val base = channels.first { it.id == reference }
-                base.copy(id = id, name = name, categories = setOf(group), filmOrder = null, officialLiveUrl = null)
+                base.copy(id = id, name = name, categories = setOf(group), filmOrder = null, officialLiveUrl = null, isProgramme = true)
             } else {
                 val logo = if (entry.isNull("logo")) null else publicUrl(entry.requiredText("logo", 2048))
-                Channel(id, name, setOf(group), logo, emptyList(), Origin.SATELLITE, "unverified", 0L, youtube = youtube)
+                Channel(id, name, setOf(group), logo, emptyList(), Origin.SATELLITE, "unverified", 0L, youtube = youtube, isProgramme = true)
             }
         }
     }

@@ -30,6 +30,12 @@ for (const [collection, oldEntries] of Object.entries(baseline.collections)) {
       assert.equal(entry.displayGroup, 'sports');
       delete comparable.displayGroup;
     }
+    // Carry the exact, already-published owner exclusion from main 7b7e6c4. No generic removal exception.
+    if (entry.id === 'iran-international' && catalogue.revision >= 13) {
+      assert.equal(hash(comparable), 'b1c26d63534a5182353b1ef281b1750d3632f241b6225447360f0d62d21b7708', 'Preserve the exact approved revision-13 exclusion');
+      retained++;
+      continue;
+    }
     assert.equal(hash(comparable), old.sha256, `Preserve ${old.id} source, metadata and stable ID`);
     retained++;
   }
@@ -58,4 +64,4 @@ assert.equal(evidence.result.newVideos, newVideos.length);
 assert.ok(evidence.chess.playback.ok && evidence.chess.backToSportsGrid, 'The existing chess playlist plays after moving');
 assert.equal(evidence.result.portugalDecoded, evidence.native.filter(entry => entry.played).length + evidence.accepted.length + 1);
 for (const [key, digest] of Object.entries(baseline.unchanged)) assert.equal(hash(catalogue[key]), digest, `${key} unchanged`);
-console.log(`Sports catalogue validated: ${retained} existing channel/programme records preserved; both series libraries unchanged; every new video decoded in Portugal.`);
+console.log(`Sports catalogue validated: ${retained} existing channel/programme IDs retained; both series libraries unchanged; historical Portugal playback evidence retained; approved revision-13 exclusion preserved.`);

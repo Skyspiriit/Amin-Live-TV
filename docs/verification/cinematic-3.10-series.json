@@ -1,0 +1,81 @@
+{
+  "device": "Android TV API 34 x86 emulator-5564",
+  "physicalDevice": false,
+  "date": "2026-11-30",
+  "seriesId": "hezartou",
+  "episodeId": "s1e1",
+  "videoId": "D_VP8L4z0X0",
+  "firstResume": {
+    "player": {
+      "videoId": "D_VP8L4z0X0",
+      "state": 1,
+      "seconds": 138.20966021362304,
+      "duration": 2747.581,
+      "subtitles": false,
+      "start": "137"
+    },
+    "decoded": {
+      "time": 138.261989,
+      "ready": 4,
+      "frames": 16,
+      "width": 1280,
+      "height": 720,
+      "ad": false,
+      "captionsVisible": false
+    }
+  },
+  "pause": {
+    "input": "D-pad OK",
+    "first": 141.435173,
+    "after": 141.435173
+  },
+  "backSaved": {
+    "seriesId": "hezartou",
+    "episodeId": "s1e1",
+    "videoId": "D_VP8L4z0X0",
+    "seconds": 141.435173,
+    "completed": false,
+    "updated": 1796062802198
+  },
+  "processRestartResume": {
+    "player": {
+      "videoId": "D_VP8L4z0X0",
+      "state": 1,
+      "seconds": 142.08436399046326,
+      "duration": 2747.581,
+      "subtitles": false,
+      "start": "141"
+    },
+    "decoded": {
+      "time": 142.160617,
+      "ready": 4,
+      "frames": 12,
+      "width": 1280,
+      "height": 720,
+      "ad": false,
+      "captionsVisible": false
+    }
+  },
+  "nextOffered": true,
+  "nextEpisode": {
+    "episodeId": "s1e2",
+    "player": {
+      "videoId": "BEFCZSkcJWc",
+      "state": 1,
+      "seconds": 0.5587489904632568,
+      "duration": 2754.499,
+      "subtitles": false,
+      "start": "0"
+    },
+    "decoded": {
+      "time": 0.603361,
+      "ready": 4,
+      "frames": 19,
+      "width": 1280,
+      "height": 720,
+      "ad": false,
+      "captionsVisible": false
+    }
+  },
+  "ok": true
+}

@@ -100,16 +100,92 @@ class IranianSeriesActivity : Activity() {
         val latest = titles.mapNotNull { title ->
             continuation(title)?.let { (episode, position) -> Triple(title, episode, position) }
         }.maxByOrNull { it.third.updated }
-        val resume = latest?.let { (title, episode) ->
-            Choice(getString(R.string.series_continue_title, title.title, episodeLabel(title, episode))) {
-                play(title, episode)
+        val content = column(dp(28)).apply { tag = "series-library" }
+        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        heading.addView(label(getString(R.string.iranian_series), 26).apply { gravity = Gravity.START }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        heading.addView(label(getString(R.string.series_count, persianNumber(titles.size)), 15).apply { setTextColor(AppTheme.current.muted) })
+        content.addView(heading)
+        if (latest != null) {
+            val (title, selected) = latest
+            content.addView(label(getString(R.string.series_continue_title, title.title, episodeLabel(title, selected)), 18).apply {
+                tag = "series-library-resume"
+                background = CinematicUi.control(this@IranianSeriesActivity, highlighted = true)
+                isFocusable = true
+                isClickable = true
+                maxLines = 2
+                setPadding(dp(12), 0, dp(12), 0)
+                setOnClickListener { play(title, selected) }
+                CinematicUi.focus(this)
+            }, LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(12) })
+        }
+        if (titles.isEmpty()) {
+            content.addView(label(getString(R.string.series_empty), 22), LinearLayout.LayoutParams(-1, -1))
+            display(content)
+            return
+        }
+        val grid = android.widget.GridView(this).apply {
+            tag = "series-poster-grid"
+            numColumns = android.widget.GridView.AUTO_FIT
+            columnWidth = dp(148)
+            stretchMode = android.widget.GridView.STRETCH_COLUMN_WIDTH
+            horizontalSpacing = dp(12)
+            verticalSpacing = dp(12)
+            setPadding(dp(6), dp(6), dp(6), dp(8))
+            CinematicUi.selectionFocus(this)
+            isVerticalScrollBarEnabled = false
+            setDrawSelectorOnTop(true)
+            selector = CinematicUi.selector()
+            adapter = object : android.widget.BaseAdapter() {
+                override fun getCount() = titles.size
+                override fun getItem(position: Int) = titles[position]
+                override fun getItemId(position: Int) = position.toLong()
+                override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
+                    val card = recycled as? SeriesPoster ?: SeriesPoster()
+                    card.bind(titles[position])
+                    return card
+                }
             }
+            onItemSelectedListener = decoSelectionListener()
+            setOnItemClickListener { _, _, position, _ -> showEpisodes(titles[position]) }
         }
-        val choices = listOfNotNull(resume) + titles.map { title ->
-            Choice(title.title, title.thumbnail, statusLabel(title)) { showEpisodes(title) }
+        content.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+        display(content)
+        grid.requestFocus()
+        grid.setSelection(titles.indexOfFirst { it.id == focusId }.coerceAtLeast(0))
+    }
+
+    private inner class SeriesPoster : LinearLayout(this@IranianSeriesActivity) {
+        private val artwork = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = outline(AppTheme.current.background)
+            clipToOutline = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        val focus = titles.indexOfFirst { it.id == focusId }.let { if (it < 0) 0 else it + if (resume == null) 0 else 1 }
-        showList(getString(R.string.iranian_series), choices, focus)
+        private val name = label("", 19).apply { maxLines = 2; gravity = Gravity.CENTER }
+        private val status = label("", 12).apply { maxLines = 1; setTextColor(AppTheme.current.muted) }
+        init {
+            orientation = VERTICAL
+            layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(224))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = CinematicUi.control(this@IranianSeriesActivity)
+            addView(artwork, LayoutParams(-1, dp(120)))
+            addView(name, LayoutParams(-1, 0, 1f).apply { topMargin = dp(3) })
+            addView(status, LayoutParams(-1, dp(22)))
+        }
+        fun bind(title: IranianSeries) {
+            tag = "series-${title.id}"
+            name.text = title.title
+            val availability = statusLabel(title)
+            status.text = availability?.let { getString(it) } ?: getString(R.string.series_episode_count, persianNumber(title.episodes.size))
+            contentDescription = "${title.title}، ${status.text}"
+            thumbnails.load(title.thumbnail, artwork)
+        }
+    }
+
+
+    private fun decoSelectionListener() = object : android.widget.AdapterView.OnItemSelectedListener {
+        override fun onItemSelected(parent: android.widget.AdapterView<*>, item: View?, position: Int, id: Long) = CinematicUi.selection(parent, item)
+        override fun onNothingSelected(parent: android.widget.AdapterView<*>) = Unit
     }
 
     private fun continuation(title: IranianSeries): Pair<Episode, EpisodePosition>? = progress.resumable(title)
@@ -136,17 +212,20 @@ class IranianSeriesActivity : Activity() {
 
     private fun showList(title: String, choices: List<Choice>, selected: Int, status: Int? = null) {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val content = column(dp(32))
-        content.addView(label(title, 32), LinearLayout.LayoutParams(-1, dp(59)))
-        status?.let { content.addView(label(getString(it), 20), LinearLayout.LayoutParams(-1, dp(36))) }
+        val content = column(dp(28)).apply { tag = "series-detail" }
+        content.addView(label(title, 26).apply { gravity = Gravity.START }, LinearLayout.LayoutParams(-1, dp(48)))
+        status?.let { content.addView(label(getString(it), 16).apply { setTextColor(AppTheme.current.muted); gravity = Gravity.START }, LinearLayout.LayoutParams(-1, dp(28))) }
         if (choices.isEmpty()) {
             content.addView(label(getString(R.string.series_empty), 24), LinearLayout.LayoutParams(-1, -1))
         } else {
             val list = ListView(this).apply {
                 choiceMode = ListView.CHOICE_MODE_NONE
-                dividerHeight = dp(6)
+                dividerHeight = dp(8)
+                setPadding(dp(18), dp(6), dp(18), dp(8))
+                CinematicUi.selectionFocus(this)
+                onItemSelectedListener = decoSelectionListener()
                 setDrawSelectorOnTop(true)
-                selector = outline(Color.TRANSPARENT, ACCENT)
+                selector = CinematicUi.selector()
                 adapter = object : ArrayAdapter<Choice>(this@IranianSeriesActivity, 0, choices) {
                     override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
                         val row = recycled as? ChoiceRow ?: ChoiceRow()
@@ -159,7 +238,8 @@ class IranianSeriesActivity : Activity() {
             content.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
             display(content)
             list.requestFocus()
-            list.setSelection(selected)
+            // Explicit inset keeps the first/restored row's scaled focus below the heading.
+            list.setSelectionFromTop(selected, dp(6))
             return
         }
         display(content)
@@ -170,13 +250,13 @@ class IranianSeriesActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        private val title = label("", 25)
-        private val status = label("", 19)
+        private val title = label("", 21).apply { maxLines = 2 }
+        private val status = label("", 15)
 
         init {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(54)
-            background = outline(TILE)
+            minimumHeight = dp(50)
+            background = CinematicUi.control(this@IranianSeriesActivity)
             setPadding(dp(12), dp(5), dp(12), dp(5))
             addView(thumbnail, LayoutParams(dp(144), dp(81)).apply { marginEnd = dp(14) })
             addView(LinearLayout(context).apply {
@@ -210,9 +290,9 @@ class IranianSeriesActivity : Activity() {
         resumeSeconds = progress.position(title, selected)?.takeUnless { it.completed }?.seconds ?: 0.0
         reachedStart = resumeSeconds == 0.0
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val content = column(dp(14))
-        content.addView(label("${title.title} · ${episodeLabel(title, selected)}", 23),
-            LinearLayout.LayoutParams(-1, dp(39)))
+        val content = column(dp(12)).apply { setBackgroundColor(Color.BLACK); tag = "series-playback" }
+        content.addView(CinematicUi.playerTitle(this, "${title.title} · ${episodeLabel(title, selected)}"),
+            LinearLayout.LayoutParams(-1, dp(44)))
         val status = label("", 18).apply { visibility = View.GONE }
         val controls = LinearLayout(this).apply { gravity = Gravity.CENTER }
         val pause = controls.action(R.string.series_play_pause) { player?.togglePause() }
@@ -384,12 +464,10 @@ class IranianSeriesActivity : Activity() {
         if (title.multipleSeasons) getString(R.string.series_season_episode, persianNumber(episode.season), persianNumber(episode.number))
         else getString(R.string.series_episode, persianNumber(episode.number))
 
-    private fun LinearLayout.action(text: Int, run: () -> Unit) = label(getString(text), 21).also {
-        it.background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), outline(TILE, ACCENT))
-            addState(intArrayOf(), outline(TILE))
-        }
+    private fun LinearLayout.action(text: Int, run: () -> Unit) = label(getString(text), 17).apply { maxLines = 2 }.also {
+        it.background = CinematicUi.control(this@IranianSeriesActivity)
         it.isFocusable = true
+        CinematicUi.focus(it)
         it.setOnClickListener { run() }
         addView(it, LinearLayout.LayoutParams(0, dp(49), 1f).apply { setMargins(dp(5), 0, dp(5), 0) })
     }
@@ -401,22 +479,14 @@ class IranianSeriesActivity : Activity() {
         setPadding(padding, padding, padding, padding)
     }
 
-    private fun label(text: String, size: Int) = TextView(this).apply {
-        this.text = text
-        textSize = size.toFloat()
-        gravity = Gravity.CENTER
-        setTypeface(typeface, Typeface.BOLD)
-        setTextColor(Color.WHITE)
-    }
+    private fun label(text: String, size: Int) = CinematicUi.text(this, text, size, strong = true)
 
-    private fun outline(fill: Int, border: Int = fill) = GradientDrawable().apply {
-        setColor(fill)
-        cornerRadius = dp(12).toFloat()
-        setStroke(dp(3), border)
-    }
+    private fun outline(fill: Int, border: Int = fill) = CinematicUi.surface(this, fill,
+        border.takeUnless { it == fill }, strokeWidth = if (border == ACCENT) 2 else 1)
 
     @Suppress("DEPRECATION")
     private fun display(content: View) {
+        if (player == null) content.background = CinematicUi.backdrop()
         setContentView(content)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION

@@ -1,0 +1,46 @@
+{
+  "checkedDate": "2026-12-04",
+  "provenance": [
+    {
+      "name": "dw",
+      "url": "https://www.dw.com/en/live-tv/channel-english",
+      "status": 200,
+      "bytes": 123983,
+      "sha256": "b9c7cf38f8d075bf0c2bd13a7b67c2440c864d49da11fb94762b0c4134761fbc",
+      "links": [
+        "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8"
+      ]
+    },
+    {
+      "name": "f24",
+      "url": "https://www.france24.com/en/live",
+      "status": 200,
+      "bytes": 491586,
+      "sha256": "189a023420dcb1229c21ad52d92ceed6905d19abb943143df802674c5a55f7c3",
+      "links": [
+        "https://www.francemm.com/en/legal-notice"
+      ]
+    },
+    {
+      "name": "dw_hls",
+      "url": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",
+      "status": 200,
+      "bytes": 1176,
+      "sha256": "8a4c54558b87c3d83cd5efead00b081575932924ece147e0cde60ae7e9cf968b",
+      "links": []
+    }
+  ],
+  "dw": {
+    "mediaPlaylist": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream01/streamPlaylist.m3u8",
+    "liveAsrTested": false,
+    "permissionEstablished": false
+  },
+  "france24": {
+    "officialEmbed": "https://www.youtube.com/embed/HvZt-nh9sGg",
+    "legacyNative": "https://static.france24.com/live/F24_EN_LO_HLS/live_web.m3u8",
+    "legacyHttpsVariantStatus": 400,
+    "liveAsrTested": false,
+    "permissionEstablished": false
+  },
+  "catalogueModified": false
+}

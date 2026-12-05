@@ -1,0 +1,27 @@
+{
+  "previewBytes": 5750730,
+  "baselineGoldenBytes": 5720646,
+  "growthBytes": 30084,
+  "sha256": "b54de3c2ef2489a69008959c0e574c950248f6e0a4ac7c7e63be2532df6c52e1",
+  "catalogueSha256": "68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6",
+  "nativeLibraries": [],
+  "forbiddenModelOrTestAssets": [],
+  "protectedFilesIdenticalToGolden28f122f": [
+    "channels.json",
+    "app/src/main/AndroidManifest.xml",
+    ".github/workflows/release.yml",
+    "app/src/main/java/com/enigma/aminlivetv/Catalogue.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ChannelHistory.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ChannelMonitor.kt",
+    "app/src/main/java/com/enigma/aminlivetv/YouTubePlayer.kt",
+    "app/src/main/java/com/enigma/aminlivetv/Subtitles.kt",
+    "app/src/main/java/com/enigma/aminlivetv/SeriesProgress.kt",
+    "app/src/main/java/com/enigma/aminlivetv/DocumentaryQueue.kt",
+    "app/src/main/java/com/enigma/aminlivetv/AppTheme.kt",
+    "app/src/main/java/com/enigma/aminlivetv/IntroView.kt",
+    "app/src/main/java/com/enigma/aminlivetv/AppUpdate.kt",
+    "app/src/main/java/com/enigma/aminlivetv/ReleaseCheck.kt"
+  ],
+  "minSdk": 26,
+  "physicalArmExecution": false
+}

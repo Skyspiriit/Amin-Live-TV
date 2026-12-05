@@ -1,0 +1,73 @@
+{
+  "requiredBaseSha256": "68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6",
+  "publicationApproved": false,
+  "applied": false,
+  "revisionBumpRequiredOnPublication": true,
+  "operations": [
+    {
+      "op": "test",
+      "path": "/revision",
+      "value": 13
+    },
+    {
+      "op": "test",
+      "path": "/channels/26/id",
+      "value": "sport1"
+    },
+    {
+      "op": "add",
+      "path": "/channels/26/streams/-",
+      "value": {
+        "url": "https://ncdn.telewebion.ir/sport1/live/playlist.m3u8",
+        "type": "hls",
+        "priority": 2,
+        "attribution": "https://telewebion.com/live/sport1",
+        "lastVerified": "2026-12-04"
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/channels/26/status",
+      "value": "verified"
+    },
+    {
+      "op": "replace",
+      "path": "/channels/26/lastVerified",
+      "value": "2026-12-04"
+    },
+    {
+      "op": "add",
+      "path": "/channels/26/sourceAttribution/-",
+      "value": "https://telewebion.com/live/sport1"
+    },
+    {
+      "op": "add",
+      "path": "/channels/-",
+      "value": {
+        "id": "trt-world",
+        "name": "تی‌آرتی ورلد",
+        "englishName": "TRT World",
+        "categories": [
+          "news"
+        ],
+        "origin": "satellite",
+        "status": "verified",
+        "lastVerified": "2026-12-04",
+        "logo": null,
+        "sourceAttribution": [
+          "https://www.trtworld.com/live",
+          "https://raw.githubusercontent.com/Samhouston010/persiana-tv-epg/main/final.m3u"
+        ],
+        "streams": [
+          {
+            "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+            "type": "hls",
+            "priority": 1,
+            "attribution": "https://www.trtworld.com/live",
+            "lastVerified": "2026-12-04"
+          }
+        ]
+      }
+    }
+  ]
+}

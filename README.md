@@ -1,22 +1,38 @@
 # Amin Live TV
 
-Amin Live TV 3.9.2 is a standalone Persian-language live television app for Android TV 8.0 and later. It runs under `com.enigma.aminlivetv`, upgrades earlier signed releases in place and can be installed alongside Amin Player.
+**Original-app update: 3.13.0/code 22**, package `com.enigma.aminlivetv`, signed with the original certificate. [Published release/download](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.13.0). The owner authorised publication on 5 December 2026 so the existing app can offer its normal update; the family device is not installed or operated by this work.
 
-**Home screen (3.9.1).** The app now matches Amin Player: a gold TV mark on the launcher icon and banner, a short gold-pour startup intro inspired by Amin Player 1.37 and its strike sound, and a fixed top menu with «پخش زنده», «فیلم و مستند», «سریال‌ها» and «تنظیمات». Below the menu, «ادامهٔ تماشا» resumes the last station and the latest series episode. Three sections follow, always in this order:
+The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 13. No new runtime dependency.
 
-![Amin Live TV 3.9.1 home screen on the Xiaomi test copy](docs/images/home-3.9.1.png)
+[Design](docs/golden-cinema-design.md) · [Verification / performance](docs/golden-cinema-verification.md) · [Before/after screenshots](docs/golden-cinema-gallery.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
 
-- **پخش زنده**: شبکه‌های ایرانی، اخبار جهان، ورزش، فیلم و سرگرمی.
-- **فیلم و مستند**: فیلم سینمایی، مستند و طبیعت، علم و فضا، موضوعات دیگر.
-- **سریال‌ها**: سریال ایرانی، سریال خارجی.
+## Updating the original app
 
-«مستند و طبیعت» and «موضوعات دیگر» open a grid with a tab for each group (مستند، حیات وحش، طبیعت, and مافیا و مسابقه، سینما و فانتزی، دنیای خودرو، شطرنج، آیین و مداحی). Press Up from the grid to reach the tabs. Tiles without anything to play are hidden.
+Open the existing Amin TV app and return to its home screen. It checks GitHub Releases and downloads a newer compatible APK while browsing. Select the update action when ready, then accept Android's installation confirmation if requested. No uninstall or data reset is needed. Checks are deferred during playback; a fresh app launch starts another check. The updater does not discover GitHub Actions preview artifacts.
 
-Press «تنظیمات» to choose a theme, «سینمای طلایی» (the default, as in Amin Player) or one of the six fantasy themes, and to turn the startup intro or its sound off. The choices are saved on the TV. Any key skips the intro. The TV's reduced-motion setting is respected. The current app version appears in settings. See [3.9.1 release notes](docs/releases/v3.9.1.md), [verification results](docs/verification-3.9.1.md), the [3.9 home screen and source review](docs/home-3.9.md), [earlier content checks](docs/entertainment-sources.md) and [artwork and design notes](docs/home-artwork.md).
+The production APK includes the tested Golden Cinema/search/source improvements. Live Persian news translation is still experimental and its setup/toggle controls are hidden in production. No AI runtime/models are installed on the box. [Release notes and verification](docs/releases/v3.13.0.md).
 
-## Install on a Xiaomi Android TV Box
+## Separate development preview
 
-1. Copy `Amin-Live-TV-v3.9.2.apk` to a USB drive and plug it into the box.
+GitHub Actions also produces a debug-signed **Captions Preview**, package `com.enigma.aminlivetv.captions.qa`. It is separate from the original app and cannot serve as its update. The original-key release is built through the authorised local signing setup; the key is not uploaded to source or CI. Minimum Android 26, no packaged native libraries/ABI filter. Physical low-end performance remains **NOT TESTED**.
+
+Low-end physical acceptance remains pending separate device permission. The historical benchmark compares matched before/after builds on one named emulator; it does not claim Xiaomi speed or 60fps.
+
+## Existing P1A controls
+
+Open **جستجو** from the home menu or **جستجوی شبکه‌ها** in a grid. OK opens the native keyboard; Persian/English search, Clear, empty state and Back preserve the original health rules and return focus. Player Back restores the query and selected result.
+
+Native automatic failover remains first. When alternatives exist, **منبع دیگر** or the Menu key offers numbered configured sources. An unsuccessful manual choice returns to Retry/choices without retry loops or a different channel. These controls receive the same Golden styling; their playback behavior is unchanged.
+
+P1A's [off-device source audit](tools/p1a-audit/README.md), [reviewed proposals](docs/p1a/catalogue-proposal.patch.json) and [dated source evidence](docs/p1a/discovery.md) remain separate. No proposal is applied and the catalogue is byte-identical to revision 13. Historical source checks are not a new availability claim.
+
+## Cinematic base
+
+P1A preserves the home, grids, Iranian/international libraries, Settings and playback overlays prepared in 3.10.0. [Original before/after gallery](docs/cinematic-gallery-3.10.md), [design mapping](docs/cinematic-design-3.10.md), and [dated 3.10 verification](docs/verification-3.10.0.md) remain historical evidence. The later episode/gap architecture in PR #2 stays separate.
+
+## Manual installation of the original-app update
+
+1. Copy `Amin-Live-TV-v3.13.0.apk` from GitHub Releases to a USB drive and plug it into the box. Existing users can use the in-app update instead.
 2. Open the drive from the box’s file manager and select the APK. If Android asks, allow the file manager to install unknown apps, then return to the APK and select **Install**. The setting’s name varies by model and firmware.
 3. Open **Amin Live TV** from **Apps**. Choose a tile under **پخش زنده**, **فیلم و مستند** or **سریال‌ها**, and press OK.
 4. While watching, press Up for the previous station and Down for the next one. Press OK to show or hide the channel strip. Left and Right switch stations while the strip is visible. Back returns to the grid. **ادامهٔ تماشا** on the home screen resumes the last station that played successfully when it is still available.
@@ -47,10 +63,12 @@ The app checks the repository’s published GitHub releases in the background at
 Open this folder in Android Studio with JDK 17, Android SDK Platform 35, and Android Build Tools 35.0.0.
 
 ```sh
-./gradlew assembleDebug testDebugUnitTest lintDebug
+./gradlew assembleDebug testDebugUnitTest testReleaseUnitTest lintDebug lintRelease
+node scripts/check-cinematic-catalogue.cjs
+node scripts/verify-preview.cjs
 ```
 
-On Windows, use `gradlew.bat`. The APK is in `app/build/outputs/apk/debug/`. The GitHub Actions workflow produces a development APK.
+On Windows, use `gradlew.bat`. The isolated QA APK is in `app/build/outputs/apk/debug/`; verified delivery files are in `app/build/outputs/preview/`. On a disposable TV emulator, run `ANDROID_SERIAL=emulator-5554 bash scripts/check-cinematic-tv.sh 1080p` (or `720p`). Never point these synthetic-data tests at the family installation.
 
 `Catalogue.kt` validates and stores the catalogue. `YouTubePlayer.kt` plays official YouTube content and hands blocked embeds to the YouTube app. `AppUpdate.kt` downloads, checks and installs new releases. `ChannelMonitor.kt` and `StreamProbe.kt` check channel health. `ChannelHistory.kt` controls visibility, scan priority and local history. `LivePlayer.kt` owns Media3 playback and failover, and `MainActivity.kt` owns the TV interface and resume state.
 
