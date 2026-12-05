@@ -20,10 +20,10 @@ Catalogue revision **13** is byte-for-byte unchanged (SHA-256 `68e406bab6ee9baf4
 
 ## Verification checkpoint
 
-Build/unit/lint: **43 JVM tests in debug and 43 in release**, zero failures, both lint variants **zero errors** (33 debug / 32 release warnings), catalogue/Sports preservation and **seven audit tests** passed. A clean signed build passed; the committed application source `74e9af5` was subsequently rebuilt and checked. Later changes are test/reporting files only. The first TV run exposed an obsolete single-label assertion plus an actual Up/Down overlay regression; both were fixed, with no suppression of failed checks.
+Build/unit/lint: **43 JVM tests in debug and 43 in release**, zero failures, both lint variants **zero errors** (33 debug / 32 release warnings), catalogue/Sports preservation and **seven audit tests** passed. Clean signed builds passed; final application source **`5d77043`** was tested and merged through PR #9 as **`ad461af`** with an identical tree. The first TV run exposed an obsolete single-label assertion plus an actual Up/Down overlay regression; both were fixed, with no suppression of failed checks.
 
 - **Local API 34 TV:** complete 22-test layout/navigation regressions passed at **1280×720** and **1920×1080**. Final native-player edge checks then passed at both resolutions (41.802s/44.234s); these add pause during initial buffering with an accelerated watchdog deadline, real decoded 4:3/audio, full visible perimeter/side bars, first-OK behavior, three-second hiding/deadline reset, a real **26.5-second** stable pause with no backup request, media resume, source-dialog focus and Back. An additional current 1080p pass includes actual licensed Sintel widescreen video/audio and fullscreen capture. The synthetic pattern and Sintel trailer are clearly test media, not catalogue-channel availability claims.
-- **Cloud API 30 TV:** [run 47519942618](https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47519942618) passed build, both JVM/lint variants, 13 caption-backend regressions and **22 navigation/player tests per resolution** on `74e9af5`. Test-only capture/report refinements are recorded separately with their final CI run below.
+- **Cloud API 30 TV:** final [run 47522838826](https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47522838826) passed build, both JVM/lint variants, 13 caption-backend regressions and **22 navigation/player tests per resolution** on **`5d77043`**. The earlier runtime-source run 47519942618 also passed; intermediate superseded runs were cancelled. The final source includes the licensed-film capture/compositor settle and immediate home-focus assertion.
 - **Original signed upgrade:** real **v3.13.0/code 22 → v3.14.0/code 23**, on the disposable API 34 TV emulator, passed. The original-key private harness verified saved viewing/history markers, episode/video IDs and the exact **91.25-second** bookmark, documentary history, intro preferences, theme migration and production caption-setup gating. This is an actual in-place APK upgrade with synthetic data; it is not an actual playing YouTube resume test. Private signed test APKs and keys are never published.
 
 ### YouTube acceptance limitation — do not report as passed
@@ -35,6 +35,21 @@ Network playback was attempted through the real, unmodified official IFrame play
 **Real YouTube save/resume, process-restart playback, restart, natural completion/next and rendered caption behaviour could not be verified in this run.** The opt-in tests remain available and intentionally fail when playback is blocked. The reference diagnostic's `OK (1 test)` means the diagnostic collected an unavailable result, not a successful playback. Fractional bookmark persistence, continuation policies, episode order, focus and off-by-default caption policy passed their separate deterministic/data checks. Existing official-app fallback remains; exact resume in another app is not claimed. A permitted real-device session is needed to close this acceptance gap.
 
 The original-package signed candidate is approximately **4.63 MB**, about **10.4 KB** larger than 3.13.0; development APK approximately **5.76 MB**. No packaged native libraries, minimum API 26, no ABI filter: **ARMv7-compatible by packaging**, not ARM execution/performance proof. Final public binary hash/size are recorded with release verification. [New emulator screenshots](cinema-player-gallery-3.14.md).
+
+### Measured focus optimisation
+
+Matched API34 x86 TV emulator: two cores/1536MiB, SwiftShader, 1920×1080/320dpi, cinema, intro off, identical revision-13 seeded health and no history artwork. One discarded warmup, nine process-cold starts, three PSS samples and 50 actual alternating D-pad keys per phase. The first animated-card candidate increased focus-frame P95 to 51.59ms. Illustrated home cards now apply the same 1.035× scale/gold frame **immediately**, without the 180ms animated texture/layer; other shared controls keep their existing reduced-motion-aware behaviour. The final home/series/Golden regression set passed **10/10** locally after tuning.
+
+| Observation | 3.13 QA baseline | Final 3.14 QA |
+| --- | ---: | ---: |
+| Median process-cold start | 2127ms | 2322ms |
+| Median idle PSS | 53182KiB | 55049KiB |
+| Key-to-focus acknowledgement P90 | 14.09ms | 30.51ms |
+| Window frame-duration P95 | 34.88ms | 35.04ms |
+| Frames sampled across 50 keys | 598 | 50 |
+| Lost metric callbacks | 0 | 0 |
+
+The optimisation removes most animation-frame work; **key acknowledgement increased**, so do not claim every timing improved. Starts changed about 9.2%, PSS about 1.8MiB. Small sequential batches, host variation and changed animation workload limit causal/statistical conclusions. Both software runs exceed a 60Hz frame budget; zero lost callbacks does not mean zero dropped frames or prove 60fps. Benchmark APK byte counts describe intermediate incremental debug packaging, not a clean APK-size comparison; published clean production size is separate. [Raw baseline, initial candidate and tuned measurements](verification/cinema-player-3.14-performance.json). Physical low-end ARMv7 acceptance remains open.
 
 Physical Xiaomi/ARMv7 execution, audible output on a real TV, overscan/viewing-distance readability and prolonged thermal/memory behaviour remain **not tested**. Software x86 TV emulators are not physical Xiaomi tests. A network acceptance on a representative official episode is not a permanent guarantee for every catalogue video; owner embed restrictions and external YouTube resume limitations still apply.
 

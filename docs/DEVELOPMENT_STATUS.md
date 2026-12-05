@@ -6,6 +6,8 @@ Branch `feature/cinema-fullscreen-314`, baseline published `main` `1a21800`, can
 
 **Do not claim real YouTube acceptance:** sampled Hezartou/Shahrzad/Gol-e Sang embeds returned error 150 on the emulator, including original-signed identity. Hezartou also failed on the old 3.13.0 player, and Google's own reference video failed under the original identity. This is a returned embedding/environment limitation, not proof every source is broken or newly regressed. Actual YouTube resume/restart/end/next/caption rendering was therefore not verified; opt-in tests and explicit limitation remain. No restriction bypass or catalogue mutation. Physical Xiaomi, low-end ARMv7 performance, audible TV output and family auto-update confirmation remain pending. The owner authorises normal publication, but **no family-device connection or install**; no catalogue, VPN, Player or caption-backend edits.
 
+Final refinement: the larger home cards initially increased software-emulator drawing cost. Commit **`5d77043`** makes their 1.035× gold focus immediate, avoiding repeated texture animation. Same-emulator final observations: startup median 2127→2322ms, idle PSS 53182→55049KiB, key acknowledgement P90 14.09→30.51ms, frame P95 34.88→35.04ms, sampled focus frames 598→50. Key acknowledgement is slower, not hidden; no 60fps/physical claim. Final 10-test local visual/navigation set and [all final cloud checks](https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47522838826), including **22 TV checks per API30 resolution**, passed. PR #9 merged as **`ad461af`**, identical to the tested tree; documentation-only handoff follows before the final clean original-key build/publication.
+
 ---
 
 # Original-app release checkpoint — 5 December 2026
