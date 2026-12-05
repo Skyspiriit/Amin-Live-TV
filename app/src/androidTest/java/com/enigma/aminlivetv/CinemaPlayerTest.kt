@@ -78,6 +78,15 @@ class CinemaPlayerTest {
                 assertEquals(paused.toDouble(), evidence().positionMs.toDouble(), 350.0)
                 key(KeyEvent.KEYCODE_MEDIA_PLAY)
                 waitFor { evidence().let { it.playing && it.positionMs > paused + 700 } }
+                key(KeyEvent.KEYCODE_DPAD_CENTER)
+                repeat(3) { key(KeyEvent.KEYCODE_DPAD_LEFT) }
+                scenario.onActivity { assertEquals("native-source", it.currentFocus?.tag) }
+                key(KeyEvent.KEYCODE_DPAD_CENTER)
+                scenario.onActivity { assertTrue((MainActivity::class.java.getDeclaredField("sourceDialog")
+                    .apply { isAccessible = true }.get(it) as android.app.AlertDialog).isShowing) }
+                key(KeyEvent.KEYCODE_BACK)
+                key(KeyEvent.KEYCODE_DPAD_CENTER)
+                scenario.onActivity { assertEquals("native-pause", it.currentFocus?.tag) }
                 key(KeyEvent.KEYCODE_BACK)
                 scenario.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("cinematic-grid")) }
             }

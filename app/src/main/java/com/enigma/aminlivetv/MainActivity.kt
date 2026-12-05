@@ -1153,6 +1153,8 @@ class MainActivity : Activity() {
         val choices = player.alternativeSources()
         val captionsAvailable = liveCaptions?.supports(channel) == true
         if ((!captionsAvailable && choices.isEmpty()) || sourceDialog?.isShowing == true) return
+        // The modal owns focus until dismissal; don't leave a visible but unfocused control bar.
+        playerChrome?.hide()
         val list = column().apply { tag = "source-picker"; setPadding(dp(20), dp(8), dp(20), dp(12)) }
         val title = if (captionsAvailable) getString(R.string.live_player_options) else getString(R.string.alternative_source_title, channel.name)
         val dialog = AlertDialog.Builder(this).setCustomTitle(text(title, 22, bold = true).apply {
