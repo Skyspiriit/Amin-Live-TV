@@ -1,0 +1,42 @@
+{
+  "published": "2026-12-05",
+  "version": "3.13.0",
+  "versionCode": 22,
+  "package": "com.enigma.aminlivetv",
+  "source": "2d01d67cb5df47b325370b5baa9779ce1290cd21",
+  "release": "https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.13.0",
+  "asset": "https://github.com/Skyspiriit/Amin-Live-TV/releases/download/v3.13.0/Amin-Live-TV-v3.13.0.apk",
+  "bytes": 4620109,
+  "sha256": "f07dc4f1de05641808a35f5617f3717f7de42aa2527211165fdf9144ffa42eef",
+  "certificateSha256": "ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d",
+  "releaseCi": "https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47466341306",
+  "signedReleaseVerification": "https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47468286411",
+  "checks": {
+    "jvmPerVariant": 43,
+    "backend": 13,
+    "audit": 7,
+    "lintErrors": 0,
+    "localTvPerResolution": 21,
+    "localTvApi": 34,
+    "cloudTvPerResolution": 21,
+    "cloudTvApi": 30
+  },
+  "updater": {
+    "oldVersion": "3.9.2",
+    "realPublicReleaseDetected": true,
+    "downloadVerifiedByOldApp": true,
+    "readyLabel": "نسخهٔ v3.13.0 آماده است · برای نصب OK را بزنید",
+    "installedVersion": "3.13.0",
+    "viewingDataPreserved": true,
+    "episodePositionSeconds": 91.25,
+    "documentaryHistoryPreserved": true,
+    "introSettingsPreserved": true,
+    "themeMigrationPassed": true,
+    "device": "Disposable AminOriginalRelease Android TV API 34 x86 emulator",
+    "uiControllerLimitation": "UI hierarchy polling timed out during installer transition; installed version and saved data verified separately afterwards."
+  },
+  "physicalXiaomiTested": false,
+  "familyDeviceAccessed": false,
+  "privateKeyUploaded": false,
+  "liveCaptionsEnabledInProduction": false
+}

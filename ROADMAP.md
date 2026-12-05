@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-05
 Repository: `Skyspiriit/Amin-Live-TV`  
-Original-app release checkpoint: **3.13.0/code 22**; remote catalogue **revision 13**, unchanged. The owner authorised publication on 5 December so the installed original app can discover the signed update. See [release notes](docs/releases/v3.13.0.md) and GitHub Releases for publication status. Physical family-device access/install remains forbidden.
+Published original-app baseline: **3.13.0/code 22**; remote catalogue **revision 13**, unchanged. Owner-authorised publication completed on 5 December; the old original app detected and installed this public signed update on a disposable emulator with data preserved. See [release notes](docs/releases/v3.13.0.md). Physical family-device access/install remains forbidden and physical QA remains pending. Live-caption acceptance gates remain unresolved; its controls are development-only.
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 
