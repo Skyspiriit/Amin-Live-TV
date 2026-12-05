@@ -75,6 +75,27 @@
       "sourceDialogFocus": true,
       "pauseDuringLoadingWithAcceleratedWatchdog": true,
       "finalHomeAndGoldenTests": 10
+    },
+    "additionalDeliveryCi": {
+      "mainRun": 47523549821,
+      "mainResult": "success",
+      "signedReleaseRun": 47523863846,
+      "signedReleaseResult": "success",
+      "tagRun": 47523863892,
+      "tagFinalResult": "success",
+      "initial720Failure": {
+        "test": "remoteEntryEnglishTypingClearAndBackRestoreHomeFocus",
+        "expectedQuery": "",
+        "observedQuery": "irib",
+        "rendererWarningObserved": true,
+        "causeEstablished": false
+      },
+      "unchanged720Rerun": {
+        "job": 145689450525,
+        "tests": 22,
+        "result": "success"
+      },
+      "releasedApkChanged": false
     }
   },
   "originalSignedUpgrade": {
@@ -123,5 +144,9 @@
     "tested": false
   },
   "performance": "../verification/cinema-player-3.14-performance.json",
-  "screenshots": "../cinema-player-gallery-3.14.md"
+  "screenshots": "../cinema-player-gallery-3.14.md",
+  "cleanup": {
+    "privateHarnessUninstalled": true,
+    "namedDisposableEmulatorStopped": true
+  }
 }
