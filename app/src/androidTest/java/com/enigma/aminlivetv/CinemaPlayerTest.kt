@@ -89,6 +89,31 @@ class CinemaPlayerTest {
                 scenario.onActivity { assertEquals("native-pause", it.currentFocus?.tag) }
                 key(KeyEvent.KEYCODE_BACK)
                 scenario.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("cinematic-grid")) }
+                // Also verify a real licensed widescreen film through the same production UI.
+                P1aFixtureServer(instrumentation.context.assets.open("p1a-fixture.mp4").use { it.readBytes() }).use { film ->
+                    val movie = channel.copy(id = "cinema-film-test", name = "آزمایش پخش فیلم · Sintel",
+                        streams = listOf(Stream(film.base + "/ok.mp4", "progressive", 1)))
+                    scenario.onActivity { activity ->
+                        MainActivity::class.java.getDeclaredField("currentList").apply { isAccessible = true }.set(activity, listOf(movie))
+                        MainActivity::class.java.getDeclaredMethod("beginPlayback", Int::class.javaPrimitiveType).apply { isAccessible = true }.invoke(activity, 0)
+                    }
+                    waitFor { evidence().let { it.confirmed && it.videoFrames > 10 && it.audioBuffers > 10 } }
+                    scenario.onActivity { activity ->
+                        (MainActivity::class.java.getDeclaredField("playerView").apply { isAccessible = true }.get(activity) as PlayerView).player!!.seekTo(24000)
+                    }
+                    waitFor {
+                        var hidden = false
+                        scenario.onActivity { hidden = !it.window.decorView.findViewWithTag<View>("playback-overlay").isShown }
+                        hidden && evidence().let { it.playing && it.positionMs > 24500 }
+                    }
+                    // Let the disappearing focus layer reach the compositor before capture.
+                    SystemClock.sleep(1000)
+                    instrumentation.waitForIdleSync()
+                    scenario.onActivity { assertFalse(it.window.decorView.findViewWithTag<View>("playback-overlay").isShown) }
+                    shot("fullscreen-film")
+                    key(KeyEvent.KEYCODE_BACK)
+                    scenario.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("cinematic-grid")) }
+                }
             }
         }
     }

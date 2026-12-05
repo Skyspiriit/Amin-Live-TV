@@ -25,7 +25,9 @@ class CinemaYouTubeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
     private val catalogue get() = CatalogueStore(context).load()
-    private val title get() = catalogue.iranianSeries.single { it.id == "hezartou" }
+    private val title get() = catalogue.iranianSeries.single {
+        it.id == InstrumentationRegistry.getArguments().getString("seriesId", "shahrzad")
+    }
     private val selected get() = title.episodes.first()
     @Before fun isolate() {
         assumeTrue("Explicit live YouTube check required", InstrumentationRegistry.getArguments().getString("realYouTube") == "true")
@@ -69,17 +71,19 @@ class CinemaYouTubeTest {
             key(KeyEvent.KEYCODE_BACK)
             waitFor { SeriesProgress(context).position(title, selected)?.seconds?.let { it >= 137 } == true }
             val saved = SeriesProgress(context).position(title, selected)!!
-            File(context.filesDir, "cinema-real-resume.json").writeText(JSONObject().put("seconds", saved.seconds).toString())
+            File(context.filesDir, "cinema-real-resume.json").writeText(JSONObject().put("seriesId", title.id).put("seconds", saved.seconds).toString())
             scenario.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("series-detail")) }
             shot("series-detail-resume")
-            report("save", JSONObject().put("videoId", selected.videoId).put("savedSeconds", saved.seconds)
+            report("save", JSONObject().put("seriesId", title.id).put("videoId", selected.videoId).put("savedSeconds", saved.seconds)
                 .put("pauseStable", true).put("fullscreenViewport", true).put("overlayAutoHide", true).put("captionsOff", true))
         }
     }
 
     /** Run after force-stopping the QA app between instrumentation invocations. */
     @Test fun resumeAfterProcessRestartThenRestartAndNaturalNext() {
-        val saved = JSONObject(File(context.filesDir, "cinema-real-resume.json").readText()).getDouble("seconds")
+        val record = JSONObject(File(context.filesDir, "cinema-real-resume.json").readText())
+        assertEquals(title.id, record.getString("seriesId"))
+        val saved = record.getDouble("seconds")
         ActivityScenario.launch(MainActivity::class.java).use { home ->
             SystemClock.sleep(700)
             home.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("resume-series")) }
@@ -113,12 +117,41 @@ class CinemaYouTubeTest {
         }
     }
 
+    @Test fun comparePublishedPlayerOnSameVideo() {
+        @Suppress("DEPRECATION") val version = context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+        assertEquals("Only the old QA counterpart for this diagnostic", 22, version)
+        ActivityScenario.launch(IranianSeriesActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                IranianSeriesActivity::class.java.getDeclaredMethod("play", IranianSeries::class.java,
+                    Episode::class.java, Boolean::class.javaPrimitiveType, Boolean::class.javaPrimitiveType)
+                    .apply { isAccessible = true }.invoke(activity, title, selected, false, false)
+            }
+            var unavailable = false
+            waitFor {
+                scenario.onActivity { unavailable = IranianSeriesActivity::class.java.getDeclaredField("unavailable")
+                    .apply { isAccessible = true }.getBoolean(it) }
+                unavailable || state(scenario).optInt("state") == 1
+            }
+            report("old-player-comparison", JSONObject().put("versionCode", version).put("seriesId", title.id)
+                .put("videoId", selected.videoId).put("unavailable", unavailable).put("playerState", state(scenario)))
+        }
+    }
+
     private fun startEpisode(scenario: ActivityScenario<IranianSeriesActivity>) {
         scenario.onActivity { activity ->
             IranianSeriesActivity::class.java.getDeclaredMethod("showEpisodes", IranianSeries::class.java, String::class.java)
                 .apply { isAccessible = true }.invoke(activity, title, null)
         }
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(500)
+        scenario.onActivity { activity ->
+            val card = activity.window.decorView.findViewWithTag<View>("series-featured-episode")
+            assertNotNull("Compact episode card exists", card)
+            assertTrue("Episode card takes remote focus", card.requestFocus())
+            assertTrue("Series window is ready for remote input", activity.window.decorView.hasWindowFocus())
+        }
         key(KeyEvent.KEYCODE_DPAD_CENTER)
+        scenario.onActivity { assertNotNull("Remote OK started the actual player", it.window.decorView.findViewWithTag<View>("series-playback")) }
     }
     private fun player(activity: IranianSeriesActivity) = IranianSeriesActivity::class.java.getDeclaredField("player")
         .apply { isAccessible = true }.get(activity) as YouTubePlayer
