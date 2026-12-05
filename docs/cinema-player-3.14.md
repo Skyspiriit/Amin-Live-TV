@@ -2,6 +2,8 @@
 
 Owner-requested implementation, 5 December 2026. Branch `feature/cinema-fullscreen-314`, based on published original-app `main` `1a21800`. Production candidate: **3.14.0/code 23**, `com.enigma.aminlivetv`, original certificate. Publication is explicitly authorised; **family-device access/installation is not**. The three photos mentioned in the request were not present in the available attachments; implementation follows the written issues and the read-only Amin Player reference.
 
+**Delivered:** normal latest [v3.14.0 release](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.14.0), source `235725a`, **4,630,657 bytes**, SHA-256 `00bc69504dbb106749e445e24161781fb6466baaec8d3cfd9429e7a799b0afb5`. Clean development APK **5,761,546 bytes**. The old original 3.13 app detected/downloaded/installed the actual public release; separate post-install original-key checks confirmed data preservation. The controller had an ADB timeout during installer transition; no exact confirmation-screen claim. [Structured evidence](releases/v3.14.0-verification.json). Her box was not accessed/updated.
+
 ## Structural changes
 
 - Home collections use static illustrated backdrops (television, globe, stadium, film reel, landscape, planet, theatre buildings and tickets), readable lower titles and compact counts. Live, recorded and series rows have different proportions; the two series collections use wide cards. Continue Watching, section shortcuts, search, Settings, hidden-channel health rules and category order remain.
@@ -34,7 +36,7 @@ Network playback was attempted through the real, unmodified official IFrame play
 
 **Real YouTube save/resume, process-restart playback, restart, natural completion/next and rendered caption behaviour could not be verified in this run.** The opt-in tests remain available and intentionally fail when playback is blocked. The reference diagnostic's `OK (1 test)` means the diagnostic collected an unavailable result, not a successful playback. Fractional bookmark persistence, continuation policies, episode order, focus and off-by-default caption policy passed their separate deterministic/data checks. Existing official-app fallback remains; exact resume in another app is not claimed. A permitted real-device session is needed to close this acceptance gap.
 
-The original-package signed candidate is approximately **4.63 MB**, about **10.4 KB** larger than 3.13.0; development APK approximately **5.76 MB**. No packaged native libraries, minimum API 26, no ABI filter: **ARMv7-compatible by packaging**, not ARM execution/performance proof. Final public binary hash/size are recorded with release verification. [New emulator screenshots](cinema-player-gallery-3.14.md).
+The original-package signed APK is **4,630,657 bytes**, **10,548 bytes** (~0.23%) larger than 3.13.0; clean development APK **5,761,546 bytes**. No packaged native libraries, minimum API 26, no ABI filter: **ARMv7-compatible by packaging**, not ARM execution/performance proof. Final public binary hash/size are recorded with release verification. [New emulator screenshots](cinema-player-gallery-3.14.md).
 
 ### Measured focus optimisation
 

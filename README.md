@@ -1,20 +1,20 @@
 # Amin Live TV
 
-**Original-app update: 3.13.0/code 22**, package `com.enigma.aminlivetv`, signed with the original certificate. [Published release/download](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.13.0). The owner authorised publication on 5 December 2026 so the existing app can offer its normal update; the family device is not installed or operated by this work.
+**Original-app update: 3.14.0/code 23**, package `com.enigma.aminlivetv`, signed with the original certificate. [Published release/download](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.14.0). The owner authorised publication on 5 December 2026 so the existing app can offer its normal update; the family device was not accessed or updated. The real old-client updater and retained data were verified on a disposable emulator.
 
-The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 13. No new runtime dependency.
+The Persian Android TV app now has illustrated cinematic home collections, compact series detail plus a separate chronological episode grid, and fullscreen aspect-preserving video with three-second remote overlays. Golden Cinema, all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching and catalogue revision 13 remain. Large home cards use immediate 3.5%/gold focus to reduce drawing work; other controls keep the existing reduced-motion-aware transitions. No new runtime dependency.
 
-[Design](docs/golden-cinema-design.md) · [Verification / performance](docs/golden-cinema-verification.md) · [Before/after screenshots](docs/golden-cinema-gallery.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
+[3.14 verification / limitations](docs/cinema-player-3.14.md) · [New screenshots](docs/cinema-player-gallery-3.14.md) · [Delivery evidence](docs/releases/v3.14.0-verification.json) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
 
 ## Updating the original app
 
 Open the existing Amin TV app and return to its home screen. It checks GitHub Releases and downloads a newer compatible APK while browsing. Select the update action when ready, then accept Android's installation confirmation if requested. No uninstall or data reset is needed. Checks are deferred during playback; a fresh app launch starts another check. The updater does not discover GitHub Actions preview artifacts.
 
-The production APK includes the tested Golden Cinema/search/source improvements. Live Persian news translation is still experimental and its setup/toggle controls are hidden in production. No AI runtime/models are installed on the box. [Release notes and verification](docs/releases/v3.13.0.md).
+The production APK includes the home/series/fullscreen and Golden/search/source improvements. Actual native 4:3 and licensed widescreen playback and the original signed upgrade passed on emulators. **Real YouTube resume/end/captions were not verified in this run:** returned error150 affected old/new/reference embeds; see the linked limitations. Live Persian news translation remains experimental with setup/toggle controls hidden in production. No AI runtime/models are installed on the box. [Release notes](docs/releases/v3.14.0.md).
 
 ## Separate development preview
 
-GitHub Actions also produces a debug-signed **Captions Preview**, package `com.enigma.aminlivetv.captions.qa`. It is separate from the original app and cannot serve as its update. The original-key release is built through the authorised local signing setup; the key is not uploaded to source or CI. Minimum Android 26, no packaged native libraries/ABI filter. Physical low-end performance remains **NOT TESTED**.
+GitHub Actions also produces a debug-signed **Amin TV UI Preview**, retaining the isolated `com.enigma.aminlivetv.captions.qa` package. It is separate from the original app and cannot serve as its update. The original-key release is built through the authorised local signing setup; the key is not uploaded to source or CI. Minimum Android 26, no packaged native libraries/ABI filter. Physical low-end performance remains **NOT TESTED**.
 
 Low-end physical acceptance remains pending separate device permission. The historical benchmark compares matched before/after builds on one named emulator; it does not claim Xiaomi speed or 60fps.
 
@@ -32,16 +32,16 @@ P1A preserves the home, grids, Iranian/international libraries, Settings and pla
 
 ## Manual installation of the original-app update
 
-1. Copy `Amin-Live-TV-v3.13.0.apk` from GitHub Releases to a USB drive and plug it into the box. Existing users can use the in-app update instead.
+1. Copy `Amin-Live-TV-v3.14.0.apk` from GitHub Releases to a USB drive and plug it into the box. Existing users can use the in-app update instead.
 2. Open the drive from the box’s file manager and select the APK. If Android asks, allow the file manager to install unknown apps, then return to the APK and select **Install**. The setting’s name varies by model and firmware.
 3. Open **Amin Live TV** from **Apps**. Choose a tile under **پخش زنده**, **فیلم و مستند** or **سریال‌ها**, and press OK.
-4. While watching, press Up for the previous station and Down for the next one. Press OK to show or hide the channel strip. Left and Right switch stations while the strip is visible. Back returns to the grid. **ادامهٔ تماشا** on the home screen resumes the last station that played successfully when it is still available.
+4. While watching native TV, Up selects the previous station and Down the next. OK reveals controls; Left/Right selects an action and OK activates it. Controls hide after about three seconds. Back returns to the grid. **ادامهٔ تماشا** resumes the last successfully played station when still available. Series use the same reveal/activate controls; hidden-control Left/Right seeks ten seconds, while the episode actions offer restart/list/next.
 
 If the box cannot open the USB file, install with [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) and [Xiaomi’s developer-options instructions](https://www.mi.com/global/support/article/KA-06513/). Connect only to your own TV on your local network. Confirm the pairing prompt on the TV.
 
 ```sh
 adb devices
-adb -s <tv-device-id> install -r --user 0 Amin-Live-TV-v3.9.2.apk
+adb -s <tv-device-id> install -r --user 0 Amin-Live-TV-v3.14.0.apk
 ```
 
 Always pass `--user 0`. Without it, ADB installs the app into every Android user, including the hidden work profile on Xiaomi boxes. That second copy then hides the main copy's switch in **Install unknown apps**, and in-app updates can't be allowed. See [UPDATE-PERMISSION-3.3.md](UPDATE-PERMISSION-3.3.md).
@@ -50,7 +50,7 @@ See [Xiaomi’s APK installation guide](https://www.mi.com/uk/support/article/KA
 
 ## Persian series
 
-Open **سریال ایرانی** on the home screen and select a title and episode. **ادامهٔ تماشا** opens the saved episode. Choose **از ابتدا** to restart, **فهرست قسمت‌ها** to choose a different episode, or **قسمت بعد** when an episode ends. **قسمت‌های موجود** marks titles with some episodes unavailable. Amin Live TV stores positions from the embedded YouTube player on the device. If YouTube blocks embedding, **تماشا در یوتیوب** opens the episode in the official YouTube TV app, where Amin Live TV cannot track position.
+Open **سریال‌های ایرانی** and choose a title. Its compact header has one highlighted start/resume/next episode; **همه قسمت‌ها** opens the separate chronological multi-column grid. **ادامهٔ تماشا** opens the saved episode directly. During playback press OK for pause, restart, all episodes, captions or next; Back saves the current episode/position. Captions start off. **قسمت‌های موجود** marks partial titles without renumbering entries. Progress is local to the embedded player; **تماشا در یوتیوب** uses the official external app if embedding is blocked, where Amin TV cannot track exact position. See the current emulator embedding limitation above.
 
 The remote catalogue lists complete, consecutive runs under `iranianSeries`. Each entry has a stable `id`, a Persian `title` and an `episodes` array. Each episode has a stable `id`, a numeric `season` and `number`, and the exact YouTube `videoId`. Use `iranianSeriesInProgress` for a free, verified subset of a finished series (`"status": "partial"`) or an ongoing series (`"status": "ongoing"`). The app keeps the original episode numbers for those titles even when some are missing. Move a title to `iranianSeries` once the complete run is verified. Keep IDs stable when editing or moving a series. A replaced YouTube video starts from the beginning. [Series inventory and sources](docs/persian-series-inventory.md)
 

@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-05",
+  "repository": "Skyspiriit/Amin-Live-TV",
+  "release": {
+    "tag": "v3.14.0",
+    "url": "https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.14.0",
+    "source": "235725aaa091d2a9f8d41de0ad443793c6d9c8ac",
+    "runtimeCommit": "5d77043e67944e58f5ba7328f6690551e8ff7ac8",
+    "mergedPr": 9,
+    "mergeCommit": "ad461af4bbf03e2ead8ff138852661f48336876f",
+    "draft": false,
+    "prerelease": false,
+    "latest": true
+  },
+  "apk": {
+    "name": "Amin-Live-TV-v3.14.0.apk",
+    "package": "com.enigma.aminlivetv",
+    "version": "3.14.0",
+    "code": 23,
+    "bytes": 4630657,
+    "sha256": "00bc69504dbb106749e445e24161781fb6466baaec8d3cfd9429e7a799b0afb5",
+    "certificateSha256": "ce108de5ce0ebdb7e5d118dc60ac8a2a87899f2553cdb3e9eb6abea1dfe16b3d",
+    "debuggable": false,
+    "minSdk": 26,
+    "packagedNativeLibraries": false,
+    "armv7CompatibleByPackaging": true,
+    "previousReleaseBytes": 4620109,
+    "growthBytes": 10548
+  },
+  "developmentApk": {
+    "name": "Amin-TV-v3.14.0-development.apk",
+    "package": "com.enigma.aminlivetv.captions.qa",
+    "label": "Amin TV UI Preview",
+    "bytes": 5761546,
+    "productionUpdate": false
+  },
+  "preservation": {
+    "catalogueRevision": 13,
+    "catalogueSha256": "68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6",
+    "existingChannelProgrammeIds": 257,
+    "iranianSeries": 38,
+    "playableEpisodeRecords": 1134,
+    "idsOrderStoreFormatsUnchanged": true
+  },
+  "checks": {
+    "jvm": {
+      "debug": 43,
+      "release": 43,
+      "failures": 0
+    },
+    "lint": {
+      "debugErrors": 0,
+      "releaseErrors": 0,
+      "debugWarnings": 33,
+      "releaseWarnings": 32
+    },
+    "auditTests": 7,
+    "cloud": {
+      "run": 47522838826,
+      "url": "https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47522838826",
+      "result": "success",
+      "api30Tv720p": 22,
+      "api30Tv1080p": 22,
+      "backendTests": 13
+    },
+    "local": {
+      "api34Layout720p": 22,
+      "api34Layout1080p": 22,
+      "finalNativeEdgeChecksAtBothSizes": true,
+      "actual4x3VideoAudio": true,
+      "fullPerimeterSideBarsVerified": true,
+      "actualLicensedWidescreenVideoAudio": true,
+      "threeSecondOverlayAndOkSemantics": true,
+      "realPauseSeconds": 26.5,
+      "sourceDialogFocus": true,
+      "pauseDuringLoadingWithAcceleratedWatchdog": true,
+      "finalHomeAndGoldenTests": 10
+    }
+  },
+  "originalSignedUpgrade": {
+    "fromCode": 22,
+    "toCode": 23,
+    "syntheticDataOnly": true,
+    "savedEpisodeSeconds": 91.25,
+    "viewingHistoryPreserved": true,
+    "documentaryHistoryPreserved": true,
+    "introThemePreferencesPreserved": true,
+    "physicalDevice": false
+  },
+  "actualPublicUpdater": {
+    "fromVersion": "3.13.0",
+    "offeredVersion": "v3.14.0",
+    "readyLabel": "نسخهٔ v3.14.0 آماده است · برای نصب OK را بزنید",
+    "installedVersion": "3.14.0",
+    "downloadedRealPublicRelease": true,
+    "savedDataVerificationPassed": true,
+    "physicalDevice": false,
+    "systemConfirmationObserved": null,
+    "controllerLimitation": "An ADB query timed out during installer transition; independent installed-version and original-key data checks then passed."
+  },
+  "youtube": {
+    "acceptancePassed": false,
+    "error": 150,
+    "qaEpisodes": [
+      "D_VP8L4z0X0",
+      "B2C_2VCzdd0"
+    ],
+    "originalSignedEpisodes": [
+      "B2C_2VCzdd0",
+      "qZIfnhFEWOY"
+    ],
+    "sameHezartouFailureInOldPlayer": true,
+    "officialReferenceAlsoUnavailable": "M7lc1UVf-VE",
+    "emulatorWebView": "113.0.5672.136",
+    "actualSaveResumeRestartCompletionCaptions": "not verified because playback was blocked",
+    "restrictionBypass": false,
+    "catalogueAltered": false,
+    "externalAppExactResumeClaimed": false
+  },
+  "physicalDevice": {
+    "accessed": false,
+    "installed": false,
+    "tested": false
+  },
+  "performance": "../verification/cinema-player-3.14-performance.json",
+  "screenshots": "../cinema-player-gallery-3.14.md"
+}
