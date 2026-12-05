@@ -8,6 +8,10 @@ Published original-app baseline: **3.13.0/code 22**; remote catalogue **revision
 
 ## Product direction
 
+### Active owner-authorised UI/player correction — 3.14.0
+
+Implemented on `feature/cinema-fullscreen-314` from published `1a21800`: illustrated home collection layouts, compact series detail plus separate chronological episode grid, and true fullscreen video with three-second native overlays. Added native pause/watchdog handling while retaining channel-key direction, source failover and subtitle defaults. Catalogue revision 13, identity and stores remain unchanged. The owner explicitly requests normal signed publication after checks, **without family-device installation/access**. First clean build/unit/lint/catalogue checks and a corrected 22-test API 34 1080p run passed; final evidence/status will be recorded in [3.14 verification](docs/cinema-player-3.14.md). Physical ARMv7 acceptance remains open. This current request supersedes historical preview-only stopping points below.
+
 A reliable, simple, Persian-language Android TV app for family use, particularly on a low-resource **32-bit ARMv7 Xiaomi TV box**, with large remote-friendly controls and a consistent visual identity inspired by Amin Player. Offer legitimate, free, independently verified live channels and official recorded content. Keep the existing app stable and its catalogue remotely maintainable.
 
 **Non-negotiables**

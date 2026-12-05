@@ -76,13 +76,15 @@ class GoldenVisualTest {
             s.onActivity { a -> checkSelection(all(a.window.decorView).filterIsInstance<GridView>().single()) }
             shot("poster-focus-spacing")
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER); idle()
-            s.onActivity { a -> checkSelection(all(a.window.decorView).filterIsInstance<ListView>().single()) }
+            s.onActivity { a -> a.window.decorView.findViewWithTag<View>("series-all-episodes").requestFocus() }
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER); idle()
+            s.onActivity { a -> checkSelection(all(a.window.decorView).filterIsInstance<GridView>().single()) }
             shot("episode-focus-spacing")
             // Render the real series controls; external YouTube A/V availability is NOT asserted.
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER); idle()
             s.onActivity { a ->
                 assertNotNull(a.window.decorView.findViewWithTag<View>("series-playback"))
-                all(a.window.decorView).filterIsInstance<TextView>().single { it.text.toString() == context.getString(R.string.series_episode_list) }.requestFocus()
+                a.window.decorView.findViewWithTag<View>("series-player-episodes").requestFocus()
             }
             idle()
             s.onActivity { a ->
@@ -102,7 +104,7 @@ class GoldenVisualTest {
             shot("long-persian-mixed-label")
             s.onActivity { a ->
                 val tile = a.window.decorView.findViewWithTag<ViewGroup>(Category.DOMESTIC)
-                val text = all(tile).filterIsInstance<TextView>().single()
+                val text = all(tile).filterIsInstance<TextView>().last()
                 text.text = label
                 tile.contentDescription = label
                 tile.requestFocus()
@@ -119,7 +121,7 @@ class GoldenVisualTest {
             idle()
             s.onActivity { a ->
                 val tile = a.window.decorView.findViewWithTag<ViewGroup>(Category.DOMESTIC)
-                val text = all(tile).filterIsInstance<TextView>().single()
+                val text = all(tile).filterIsInstance<TextView>().last()
                 assertTrue(text.lineCount in 1..2)
                 assertTrue("Text bottom=${text.layout.getLineBottom(text.lineCount - 1)} height=${text.height} padding=${text.compoundPaddingBottom}", text.layout.getLineBottom(text.lineCount - 1) <= text.height - text.compoundPaddingTop - text.compoundPaddingBottom)
                 assertEquals(label, tile.contentDescription.toString())

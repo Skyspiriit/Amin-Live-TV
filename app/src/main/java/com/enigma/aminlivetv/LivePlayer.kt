@@ -57,6 +57,7 @@ internal class LivePlayer(
     private var closed = false
     private var firstFrame = false
     private var started = false
+    private var userPaused = false
     private var manualAttempt = false
     private val attemptedPriorities = LinkedHashSet<Int>()
     private var diagnosticError: String? = null
@@ -77,6 +78,11 @@ internal class LivePlayer(
             }
             val now = SystemClock.elapsedRealtime()
             session?.save(now)
+            if (userPaused) {
+                lastProgress = now
+                handler.postDelayed(this, 1000)
+                return
+            }
             val position = player.currentPosition
             if (started && player.isPlaying && position != lastPosition) lastProgress = now
             lastPosition = position
@@ -117,6 +123,14 @@ internal class LivePlayer(
         channel?.let(::select)
     }
 
+    fun setPlaying(playing: Boolean) {
+        userPaused = !playing
+        lastProgress = SystemClock.elapsedRealtime()
+        if (playing) player.play() else player.pause()
+    }
+
+    fun togglePause() = setPlaying(userPaused)
+
     fun alternativeSources(): List<SourceChoice> = SourceChoice.alternatives(
         channel?.streams.orEmpty(), orderedSources.getOrNull(nextSource)?.priority, attemptedPriorities
     )
@@ -153,6 +167,7 @@ internal class LivePlayer(
 
     private fun attempt() {
         resetAttempt()
+        userPaused = false
         val selected = channel ?: return
         if (selected.streams.isEmpty()) {
             onStatus(R.string.no_source, false)

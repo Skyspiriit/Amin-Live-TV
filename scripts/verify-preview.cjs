@@ -11,7 +11,7 @@ const aapt = path.join(sdk, 'build-tools/35.0.0', process.platform === 'win32' ?
 const metadata = execFileSync(aapt, ['dump', 'badging', apk], { encoding: 'utf8' });
 assert.match(metadata, /package: name='com\.enigma\.aminlivetv\.captions\.qa'/, 'Golden preview must not replace production or other previews');
 assert.match(metadata, /application-debuggable/);
-assert.match(metadata, /application-label:'Amin TV Captions Preview'/);
+assert.match(metadata, /application-label:'Amin TV UI Preview'/);
 const output = path.join(root, 'app/build/outputs/preview');
 fs.mkdirSync(output, { recursive: true });
 const bytes = fs.readFileSync(apk);

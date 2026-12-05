@@ -1,3 +1,9 @@
+# Active UI/player checkpoint — 5 December 2026
+
+Branch `feature/cinema-fullscreen-314`, baseline published `main` `1a21800`, candidate **3.14.0/code 23**. Implemented the owner's three structural UI/player corrections. See [design, preservation and verification](cinema-player-3.14.md). First clean signed candidate: 43 JVM tests/variant, zero lint errors, exact catalogue preservation and seven audit tests. An initial emulator run found and led to fixes for an outdated text-layout assertion and real channel-key handling while the overlay is visible. Corrected **22/22 API 34 1080p** checks passed, including decoded 4:3 A/V, temporary controls, stable 26.5-second pause, source handling and Back. Final clean build, final two-resolution regressions, representative official YouTube resume/restart/completion, signed upgrade and release verification are being completed before normal publication. No family-device connection or install; no catalogue, VPN, Player or caption-backend edits.
+
+---
+
 # Original-app release checkpoint — 5 December 2026
 
 **PUBLISHED:** [v3.13.0](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.13.0), code **22**, original package `com.enigma.aminlivetv` and certificate `ce108d…b3d`, on 5 December 2026. Owner-authorised release PR #8 was merged as `2d01d67`; the tag points to that source. This includes tested cinematic/P1A/Golden/P1C components, without unrelated PR #2 series/cloud-interface changes. The two unfinished live-caption controls are debug-only; normal viewers receive the tested UI/search/source improvements without an unavailable translation setup flow.

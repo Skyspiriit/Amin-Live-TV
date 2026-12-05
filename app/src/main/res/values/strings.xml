@@ -110,4 +110,14 @@
     <string name="live_captions_pair_invalid">نشانی، اثر انگشت یا کد صحیح نیست</string>
     <string name="live_captions_pair_failed">اتصال انجام نشد؛ گواهی، کد و دسترسی شبکه را بررسی کنید</string>
     <string name="live_captions_paired">اتصال ذخیره شد؛ زیرنویس در پخش با دکمهٔ زیرنویس یا منو روشن می‌شود</string>
+    <string name="series_all_episodes">همه قسمت‌ها</string>
+    <string name="series_your_evening">برای تماشای امشب</string>
+    <string name="series_resume_at">ادامه از %1$s</string>
+    <string name="series_start_watching">شروع تماشا  ◀</string>
+    <string name="series_watched">دیده‌شده</string>
+    <string name="home_discover">یک دنیا تماشا، به سلیقهٔ شما</string>
+    <string name="previous_channel">شبکهٔ قبلی</string>
+    <string name="next_channel">شبکهٔ بعدی</string>
+    <string name="home_collection_count">%1$s انتخاب</string>
+    <string name="home_iranian_archive">قصه‌های ماندگار ایران</string>
 </resources>
