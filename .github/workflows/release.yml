@@ -23,7 +23,30 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Ensure the APK verification tools exist
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          fi
+
+      # Some historical releases are signed locally with the owner's existing key.
+      # Verify their published binary instead of failing because CI signing secrets are absent.
+      - name: Verify an already published signed release
+        id: published
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            mkdir -p published
+            gh release download "$TAG" --pattern "Amin-Live-TV-$TAG.apk" --dir published
+            node scripts/verify-production-apk.cjs "published/Amin-Live-TV-$TAG.apk"
+            echo 'exists=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'exists=false' >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check the tag matches the app version
         run: |
@@ -32,6 +55,7 @@ jobs:
           test "v$version" = "$TAG" || test "v$version.0" = "$TAG" || { echo "Tag $TAG does not match versionName $version"; exit 1; }
 
       - name: Restore the release key
+        if: steps.published.outputs.exists != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.AMIN_LIVE_TV_KEYSTORE_BASE64 }}
         run: |
@@ -40,6 +64,7 @@ jobs:
           echo "AMIN_LIVE_TV_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Test and build the signed APK
+        if: steps.published.outputs.exists != 'true'
         env:
           AMIN_LIVE_TV_STORE_PASSWORD: ${{ secrets.AMIN_LIVE_TV_STORE_PASSWORD }}
           AMIN_LIVE_TV_KEY_ALIAS: ${{ secrets.AMIN_LIVE_TV_KEY_ALIAS }}
@@ -47,6 +72,7 @@ jobs:
         run: bash ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
 
       - name: Check the certificate matches the previous release
+        if: steps.published.outputs.exists != 'true'
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           apk=app/build/outputs/apk/release/app-release.apk
@@ -58,8 +84,10 @@ jobs:
           test -n "$new" && test "$new" = "$old"
           cp "$apk" "Amin-Live-TV-$TAG.apk"
           sha256sum "Amin-Live-TV-$TAG.apk"
+          node scripts/verify-production-apk.cjs "$apk" previous/*.apk
 
       - name: Publish the release
+        if: steps.published.outputs.exists != 'true'
         run: |
           notes="docs/releases/$TAG.md"
           gh release create "$TAG" "Amin-Live-TV-$TAG.apk" --title "Amin Live TV $TAG" --notes-file "$notes"

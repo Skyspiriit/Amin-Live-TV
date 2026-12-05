@@ -1,8 +1,8 @@
 # Amin Live TV — Development Roadmap
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 Repository: `Skyspiriit/Amin-Live-TV`  
-Current documented app baseline: **3.9.2**; remote catalogue **revision 13** (owner-requested channel exclusion; app binary unchanged).
+Original-app release checkpoint: **3.13.0/code 22**; remote catalogue **revision 13**, unchanged. The owner authorised publication on 5 December so the installed original app can discover the signed update. See [release notes](docs/releases/v3.13.0.md) and GitHub Releases for publication status. Physical family-device access/install remains forbidden.
 
 > This file is the source of truth for future development priorities. The README explains the released product; release notes and verification reports document what was actually delivered. **Planned does not mean implemented.** Update this roadmap when a task starts, is blocked, or has passed its acceptance tests.
 

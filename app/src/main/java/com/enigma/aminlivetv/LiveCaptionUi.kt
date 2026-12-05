@@ -52,7 +52,7 @@ internal class LiveCaptionUi(private val activity: Activity, content: FrameLayou
             bottomMargin = dp(108); leftMargin = dp(56); rightMargin = dp(56)
         })
     }
-    fun supports(channel: Channel?) = channel?.id in liveCaptionChannels && channel?.streams?.isNotEmpty() == true
+    fun supports(channel: Channel?) = BuildConfig.DEBUG && channel?.id in liveCaptionChannels && channel?.streams?.isNotEmpty() == true
     fun toggle(channel: Channel?) {
         if (!supports(channel)) return
         if (enabled) { reset(); return }

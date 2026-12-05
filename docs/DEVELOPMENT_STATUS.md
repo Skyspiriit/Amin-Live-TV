@@ -1,4 +1,14 @@
-# Current checkpoint — P1C live-caption components, 4 December 2026
+# Original-app release checkpoint — 5 December 2026
+
+The owner explicitly requested publishing the newer work for the original installation so the family's updater can discover it. Candidate **3.13.0/code 22**, package `com.enigma.aminlivetv`, original certificate `ce108d…b3d`. Branch `release/v3.13.0` includes tested cinematic/P1A/Golden/P1C work, without unrelated PR #2 series/cloud-interface changes. The two unfinished live-caption controls are now debug-only; normal viewers receive the tested UI/search/source improvements without an unavailable translation setup flow.
+
+The original signing key/password were found in the pre-existing private local signing setup and remain local. Historical GitHub signed-release jobs failed because signing secrets were absent; previews were not discoverable as updates. The release workflow can now verify an already-published, locally signed original APK instead of failing its missing-secret step. It still supports cloud signing when separately configured. Public APK verification enforces the original certificate, package, numeric version, increasing code, non-debuggable flag and ARMv7-compatible packaging. A separate opt-in original-key instrumentation source set verifies saved data across an actual original-app upgrade on a named disposable emulator; its test APK is never published.
+
+Release status and evidence: [v3.13.0 notes](releases/v3.13.0.md), GitHub release page and release PR. Publication is authorised; installation/access to the physical family box is **not**. Catalogue revision 13 and Iran International exclusion remain byte-for-byte unchanged. No paid services or new key storage.
+
+---
+
+# Previous checkpoint — P1C live-caption components, 4 December 2026
 
 Branch **feature/live-persian-news-subtitles**, preview **3.13.0/code 22**, separate **com.enigma.aminlivetv.captions.qa**, stacked on Golden `28f122f` / PR #6. P1A/P1B are inherited without merging their PRs. Main `5b5da3f`, revision 13 and the Iran International exclusion remain intact. No production key, stable tag/release, catalogue publication or family-device connection/installation.
 

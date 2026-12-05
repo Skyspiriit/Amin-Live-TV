@@ -1,5 +1,9 @@
 # Amin TV — P1C live Persian news captions
 
+## Current release authorization — 5 December 2026
+
+The owner explicitly requested publishing an update for the original app so the family's installed copy can discover it. Prepare/release 3.13.0 with the original package/key and preserved data; this supersedes the older no-production-publication checkpoint restrictions below. Do not install/access the physical family box. Production keeps the unready live-caption pilot controls hidden; the tested backend/QA preview remain available for development. Do not merge unrelated series/cloud-interface work. Validate the signed APK and update eligibility before publishing. Private key/password stay local, outside source/logs/artifacts; use the existing authorised local signing/publishing setup.
+
 Read `ROADMAP.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/cinematic-design-3.10.md` and the verification report before changes.
 
 - Implement the requested P1C off-device English ASR/Persian translation pilot for `dw-english` first, then `france24-english`. Inherit Golden/P1A without redesigning or overwriting them.

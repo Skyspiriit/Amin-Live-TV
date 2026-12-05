@@ -596,7 +596,7 @@ class MainActivity : Activity() {
         soundButton.setOnClickListener { sound = !sound; AppTheme.setIntro(this, animation, sound); refresh() }
         panel.addView(animationButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(18) })
         panel.addView(soundButton, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
-        panel.addView(actionButton(getString(R.string.live_captions_pair), 18).apply {
+        if (BuildConfig.DEBUG) panel.addView(actionButton(getString(R.string.live_captions_pair), 18).apply {
             tag = "live-captions-pair"
             setOnClickListener { dialog.dismiss(); showCaptionPairing(this@MainActivity) }
         }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })

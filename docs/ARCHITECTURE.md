@@ -1,6 +1,6 @@
 # Amin TV architecture
 
-P1C captions development preview: **3.13.0/code 22**, stacked on Golden Cinema `28f122f` / PR #6, including P1A `4eca2c9` / PR #5 and main `5b5da3f`. Public production remains 3.9.2. The current task forbids connecting to or modifying the family device.
+Original-app release checkpoint: **3.13.0/code 22**, incorporating Golden Cinema `28f122f`, P1A `4eca2c9` and the P1C components. Owner-authorised publication on 5 December uses the original package/certificate. Preview identity remains separate; live-caption setup/toggle controls are debug-only until the live-input gates are resolved. No connection to or modification of the family device is authorised.
 
 One Kotlin Android application with native Activity/View screens. JDK 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, SDK 35, minimum Android 26. Runtime dependencies remain Media3 1.8.0 player/HLS/DASH/UI. The new AndroidX dependencies are instrumentation-only.
 

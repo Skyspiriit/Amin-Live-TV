@@ -1,16 +1,22 @@
 # Amin Live TV
 
-**Golden Cinema development preview: 3.12.0/code 21**, branch `feature/golden-cinema-ui`, stacked on P1A PR #5 (`4eca2c9`). Public production remains **3.9.2**. This task forbids all access or installation on the family's Xiaomi.
+**Original-app update: 3.13.0/code 22**, package `com.enigma.aminlivetv`, signed with the original certificate. [Published release/download](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.13.0). The owner authorised publication on 5 December 2026 so the existing app can offer its normal update; the family device is not installed or operated by this work.
 
 The existing Persian Android TV app now has a shared native Art Deco system: charcoal/bronze gradients, chamfered gold frames, stepped ornaments, cinematic lighting, coordinated vectors and 3.5% remote focus over 180ms. It retains all three saved themes, bundled Vazirmatn, original intro, P1A search/source choices, Continue Watching, playback and catalogue revision 13. No new runtime dependency.
 
 [Design](docs/golden-cinema-design.md) · [Verification / performance](docs/golden-cinema-verification.md) · [Before/after screenshots](docs/golden-cinema-gallery.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Roadmap](ROADMAP.md).
 
-## Development preview
+## Updating the original app
 
-Download **Amin TV Golden Preview** from this branch's GitHub Actions artifact. Its debug-signed package is `com.enigma.aminlivetv.golden.qa`, separate from production and earlier previews. It supports minimum Android 26, with no packaged native library or ABI restriction, preserving ARMv7 compatibility. Physical low-end performance remains **NOT TESTED**. No production key is provisioned in CI; release signing configuration and the production updater remain unchanged. Do not merge, publish a stable release or install on the family box in this checkpoint.
+Open the existing Amin TV app and return to its home screen. It checks GitHub Releases and downloads a newer compatible APK while browsing. Select the update action when ready, then accept Android's installation confirmation if requested. No uninstall or data reset is needed. Checks are deferred during playback; a fresh app launch starts another check. The updater does not discover GitHub Actions preview artifacts.
 
-Full P1B acceptance is pending owner visual review and separately authorised low-end hardware verification. The local benchmark compares matched before/after builds on one named emulator; it does not claim Xiaomi speed or 60fps.
+The production APK includes the tested Golden Cinema/search/source improvements. Live Persian news translation is still experimental and its setup/toggle controls are hidden in production. No AI runtime/models are installed on the box. [Release notes and verification](docs/releases/v3.13.0.md).
+
+## Separate development preview
+
+GitHub Actions also produces a debug-signed **Captions Preview**, package `com.enigma.aminlivetv.captions.qa`. It is separate from the original app and cannot serve as its update. The original-key release is built through the authorised local signing setup; the key is not uploaded to source or CI. Minimum Android 26, no packaged native libraries/ABI filter. Physical low-end performance remains **NOT TESTED**.
+
+Low-end physical acceptance remains pending separate device permission. The historical benchmark compares matched before/after builds on one named emulator; it does not claim Xiaomi speed or 60fps.
 
 ## Existing P1A controls
 
@@ -24,9 +30,9 @@ P1A's [off-device source audit](tools/p1a-audit/README.md), [reviewed proposals]
 
 P1A preserves the home, grids, Iranian/international libraries, Settings and playback overlays prepared in 3.10.0. [Original before/after gallery](docs/cinematic-gallery-3.10.md), [design mapping](docs/cinematic-design-3.10.md), and [dated 3.10 verification](docs/verification-3.10.0.md) remain historical evidence. The later episode/gap architecture in PR #2 stays separate.
 
-## Install the published 3.9.2 release on a Xiaomi Android TV Box
+## Manual installation of the original-app update
 
-1. Copy `Amin-Live-TV-v3.9.2.apk` to a USB drive and plug it into the box.
+1. Copy `Amin-Live-TV-v3.13.0.apk` from GitHub Releases to a USB drive and plug it into the box. Existing users can use the in-app update instead.
 2. Open the drive from the box’s file manager and select the APK. If Android asks, allow the file manager to install unknown apps, then return to the APK and select **Install**. The setting’s name varies by model and firmware.
 3. Open **Amin Live TV** from **Apps**. Choose a tile under **پخش زنده**, **فیلم و مستند** or **سریال‌ها**, and press OK.
 4. While watching, press Up for the previous station and Down for the next one. Press OK to show or hide the channel strip. Left and Right switch stations while the strip is visible. Back returns to the grid. **ادامهٔ تماشا** on the home screen resumes the last station that played successfully when it is still available.

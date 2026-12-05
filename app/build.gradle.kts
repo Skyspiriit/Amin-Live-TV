@@ -7,6 +7,8 @@ android {
     namespace = "com.enigma.aminlivetv"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
+    // Opt-in signed instrumentation for an original-app upgrade on a disposable emulator.
+    testBuildType = if (providers.gradleProperty("productionUpgradeTest").orNull == "true") "release" else "debug"
 
     defaultConfig {
         applicationId = "com.enigma.aminlivetv"
@@ -60,6 +62,12 @@ android {
     sourceSets.named("main") {
         assets.srcDir(rootProject.layout.buildDirectory.dir("generated/catalogue"))
     }
+    if (providers.gradleProperty("productionUpgradeTest").orNull == "true") {
+        sourceSets.named("androidTest") {
+            java.setSrcDirs(listOf("src/productionUpgradeTest/java"))
+            assets.setSrcDirs(emptyList<String>())
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -67,6 +75,12 @@ android {
     }
 
     kotlin.jvmToolchain(17)
+}
+
+if (providers.gradleProperty("productionUpgradeTest").orNull == "true") {
+    kotlin.sourceSets.named("androidTest") {
+        kotlin.setSrcDirs(listOf("src/productionUpgradeTest/java"))
+    }
 }
 
 val bundleCatalogue by tasks.registering(Copy::class) {
