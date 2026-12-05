@@ -62,19 +62,19 @@ internal object CinematicUi {
     // The activated child owns the complete frame, avoiding two overlaid focus borders.
     fun selector(): Drawable = ColorDrawable(Color.TRANSPARENT)
 
-    fun focus(view: View) {
+    fun focus(view: View, animate: Boolean = true) {
         val previous = view.onFocusChangeListener
         view.setOnFocusChangeListener { target, focused ->
             previous?.onFocusChange(target, focused)
-            illuminate(target, focused)
+            illuminate(target, focused, animate)
         }
     }
 
-    private fun illuminate(target: View, focused: Boolean) {
+    private fun illuminate(target: View, focused: Boolean, animate: Boolean = true) {
         target.animate().cancel()
         target.isActivated = focused
         val scale = if (focused) FOCUS_SCALE else 1f
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (animate && ValueAnimator.areAnimatorsEnabled()) {
             // Cache only this small control during its transition, not the whole TV surface.
             // Android restores the original layer on completion/cancellation; reduced motion
             // never creates a layer. Avoid replaying decorative paths on every scaled frame.

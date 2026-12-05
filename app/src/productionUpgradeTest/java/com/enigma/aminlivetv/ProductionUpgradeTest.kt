@@ -19,6 +19,7 @@ import java.io.File
 class ProductionUpgradeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
+    private val fromVersion get() = InstrumentationRegistry.getArguments().getString("fromVersionCode", "22").toInt()
     @Before fun isolate() {
         assumeTrue("Explicit original-app emulator upgrade trial required",
             InstrumentationRegistry.getArguments().getString("originalUpgrade") == "true")
@@ -28,7 +29,7 @@ class ProductionUpgradeTest {
     }
     @Test fun seedOldInstallation() {
         @Suppress("DEPRECATION") val version = context.packageManager.getPackageInfo(context.packageName, 0).versionCode
-        assertEquals(18, version)
+        assertEquals(fromVersion, version)
         context.getSharedPreferences("viewing", 0).edit().putString("watched-channel", "tv1")
             .putString("watched-category", "domestic").putString("category", "news")
             .putString("position-news", "dw-english").putString("release-test-marker", "preserve-viewing").commit()
@@ -41,14 +42,14 @@ class ProductionUpgradeTest {
         context.getSharedPreferences("documentary-rounds", 0).edit().putLong("order", 42)
             .putLong("video:D_VP8L4z0X0", -42).putString("release-test-marker", "preserve-rounds").commit()
         context.getSharedPreferences("update", 0).edit().putString("release-test-marker", "preserve-update").commit()
-        File(context.filesDir, "original-upgrade-seed").writeText("v3.9.2-to-v3.13.0")
+        File(context.filesDir, "original-upgrade-seed").writeText("from:$fromVersion")
         evidence(JSONObject().put("seededVersionCode", version).put("syntheticDataOnly", true))
     }
     @Test fun verifyUpgradedInstallation() {
-        assertEquals("v3.9.2-to-v3.13.0", File(context.filesDir, "original-upgrade-seed").readText())
+        assertEquals("from:$fromVersion", File(context.filesDir, "original-upgrade-seed").readText())
         @Suppress("DEPRECATION") val installed = context.packageManager.getPackageInfo(context.packageName, 0)
-        @Suppress("DEPRECATION") assertEquals(22, installed.versionCode)
-        assertEquals("3.13.0", installed.versionName)
+        @Suppress("DEPRECATION") assertEquals(BuildConfig.VERSION_CODE, installed.versionCode)
+        assertEquals(BuildConfig.VERSION_NAME, installed.versionName)
         val viewing = context.getSharedPreferences("viewing", 0)
         assertEquals("preserve-viewing", viewing.getString("release-test-marker", null))
         assertEquals("tv1", viewing.getString("watched-channel", null))
@@ -71,7 +72,7 @@ class ProductionUpgradeTest {
         val appearance = context.getSharedPreferences("appearance", 0)
         assertEquals("cinema", appearance.getString("theme", null))
         assertFalse(appearance.getBoolean("intro-animation", true)); assertFalse(appearance.getBoolean("intro-sound", true))
-        evidence(JSONObject().put("fromVersionCode", 18).put("toVersionCode", 22).put("package", context.packageName)
+        evidence(JSONObject().put("fromVersionCode", fromVersion).put("toVersionCode", BuildConfig.VERSION_CODE).put("package", context.packageName)
             .put("inPlaceUpgrade", true).put("viewingPreserved", true).put("episodePositionSeconds", 91.25)
             .put("documentaryHistoryPreserved", true).put("introPreferencesPreserved", true)
             .put("themeMigratedAsExpected", true).put("physicalDevice", false))

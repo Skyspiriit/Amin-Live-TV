@@ -64,13 +64,11 @@ class MainActivity : Activity() {
     private lateinit var history: ChannelHistory
     private lateinit var monitor: ChannelMonitor
     private lateinit var playerView: PlayerView
-    private lateinit var rail: LinearLayout
     private lateinit var message: TextView
     private lateinit var channelName: TextView
     private val ui = Handler(Looper.getMainLooper())
     private val updates = Executors.newSingleThreadExecutor()
     private val preferences by lazy { getSharedPreferences("viewing", MODE_PRIVATE) }
-    private val hideChannelName = Runnable { channelName.visibility = View.GONE }
     private val fetchUpdates = Runnable { refreshUpdates() }
 
     private var screen = Screen.HOME
@@ -80,7 +78,8 @@ class MainActivity : Activity() {
     private var livePlayer: LivePlayer? = null
     private var liveCaptions: LiveCaptionUi? = null
     private var youTubePlayer: YouTubePlayer? = null
-    private var documentaryControls: View? = null
+    private var playerChrome: PlaybackOverlay? = null
+    private var documentaryNext: View? = null
     private var failureActions: LinearLayout? = null
     private var alternativeAction: View? = null
     private var sourceDialog: AlertDialog? = null
@@ -95,8 +94,6 @@ class MainActivity : Activity() {
     private var searchKeyboardRequested = false
     private var playbackFromSearch = false
     private var pendingCatalogue: Catalogue? = null
-    private var overlay = false
-    private var showRetry = false
     private var latestRelease: String? = null
     private lateinit var appUpdate: AppUpdate
     private var readyUpdate: java.io.File? = null
@@ -330,9 +327,9 @@ class MainActivity : Activity() {
             }
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         } else {
-            content.addView(text(getString(R.string.home_tagline), 16, MUTED).apply {
+            content.addView(text(getString(R.string.home_discover), 24, bold = true).apply {
                 gravity = Gravity.START
-            }, LinearLayout.LayoutParams(-1, dp(30)).apply { topMargin = dp(6) })
+            }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         }
 
         val byCategory = HashMap<Category, View>()
@@ -343,7 +340,13 @@ class MainActivity : Activity() {
             }
             content.addView(title, LinearLayout.LayoutParams(-1, dp(28)).apply { topMargin = dp(10) })
             val row = LinearLayout(this).apply { clipChildren = false; clipToPadding = false }
-            for (index in 0 until 4) {
+            val slots = if (heading == R.string.home_series) 2 else 4
+            val height = when (heading) {
+                R.string.home_films_docs -> 142
+                R.string.home_series -> 114
+                else -> 116
+            }
+            for (index in 0 until slots) {
                 val entry = entries.getOrNull(index)
                 val tile = if (entry != null) homeTile(entry) else View(this)
                 if (entry != null) {
@@ -351,8 +354,8 @@ class MainActivity : Activity() {
                     entry.covers.forEach { byCategory[it] = tile }
                     if (index == 0) sectionStarts[heading] = title to tile
                 }
-                row.addView(tile, LinearLayout.LayoutParams(0, dp(70), 1f).apply {
-                    if (index < 3) marginEnd = dp(12)
+                row.addView(tile, LinearLayout.LayoutParams(0, dp(height), 1f).apply {
+                    if (index < slots - 1) marginEnd = dp(14)
                 })
             }
             content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
@@ -450,26 +453,34 @@ class MainActivity : Activity() {
         return HomeTile(hub, hub.title, icon, hub.members) { openHub(hub) }
     }
 
-    private fun homeTile(entry: HomeTile) = LinearLayout(this).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14), dp(4), dp(14), dp(4))
+    private fun homeTile(entry: HomeTile) = FrameLayout(this).apply {
+        setPadding(dp(3), dp(3), dp(3), dp(3))
         background = cardSurface()
         isFocusable = true
         isClickable = true
         tag = entry.tag
         contentDescription = getString(entry.label)
-        addView(when (entry.icon) {
-            Category.SERIES -> decoIcon(R.drawable.deco_series)
-            Category.MOVIES, Category.CINEMA -> decoIcon(R.drawable.deco_films)
-            Category.DOMESTIC -> decoIcon(R.drawable.deco_live)
-            else -> CategoryIcon(this@MainActivity, entry.icon, ACCENT)
-        }, LinearLayout.LayoutParams(dp(26), dp(26)))
-        addView(text(getString(entry.label), 19, bold = true).apply {
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        addView(View(this@MainActivity).apply {
+            background = CinemaCardArt(entry.icon)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, frame(-1, -1))
+        val count = if (entry.tag == IRANIAN_SERIES_TAG) catalogue.iranianSeries.size
+            else entry.covers.sumOf { visibleIn(it).size }
+        addView(text(if (entry.tag == IRANIAN_SERIES_TAG) getString(R.string.home_iranian_archive)
+            else getString(R.string.home_collection_count, persianNumber(count)), 12, AppTheme.current.muted).apply {
+            gravity = Gravity.START
+            maxLines = 1
+        }, frame(-1, dp(24), Gravity.TOP).apply { topMargin = dp(8); marginStart = dp(14); marginEnd = dp(12) })
+        addView(text(getString(entry.label), 21, bold = true).apply {
+            gravity = Gravity.START or Gravity.BOTTOM
             maxLines = 2
-        }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(12) })
+            setShadowLayer(2f, 0f, 1f, Color.BLACK)
+            setPadding(dp(14), dp(2), dp(14), dp(10))
+        }, frame(-1, -2, Gravity.BOTTOM))
         setOnClickListener { entry.open() }
-        liftOnFocus()
+        // Large illustrated cards keep an immediate gold focus/scale instead of animating
+        // a full card texture for 180ms on the older TV box.
+        CinematicUi.focus(this, animate = false)
     }
 
     // A category is shown only when it has something to play, so no tile opens an empty screen.
@@ -1011,20 +1022,15 @@ class MainActivity : Activity() {
         monitor.setEnabled(false)
         scheduleUpdates()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        overlay = false
         val content = FrameLayout(this).apply { tag = "native-player"; setBackgroundColor(Color.BLACK) }
         playerView = PlayerView(this).apply {
             useController = false
+            resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
             isFocusable = false
             isClickable = false
             setShutterBackgroundColor(Color.BLACK)
         }
         content.addView(playerView, frame(-1, -1))
-        channelName = CinematicUi.playerTitle(this, "")
-        content.addView(channelName, frame(-2, -2, Gravity.TOP or Gravity.START).apply {
-            topMargin = dp(20)
-            marginStart = dp(32)
-        })
         message = text("", 22).apply {
             background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(24), dp(13), dp(24), dp(13))
@@ -1048,24 +1054,22 @@ class MainActivity : Activity() {
         }
         status.addView(failureActions, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12) })
         content.addView(status, frame(-2, -2, Gravity.CENTER))
-        rail = column().apply {
-            visibility = View.GONE
-            background = CinematicUi.panel(this@MainActivity)
-            setPadding(dp(12), dp(6), dp(12), dp(8))
+        val chrome = PlaybackOverlay(content, "")
+        playerChrome = chrome
+        channelName = chrome.titleView
+        chrome.action(getString(R.string.series_play_pause), "native-pause") { livePlayer?.togglePause() }
+        chrome.action(getString(R.string.previous_channel), "native-previous") { stepChannel(-1) }
+        chrome.action(getString(R.string.next_channel), "native-next") { stepChannel(1) }
+        chrome.action(getString(R.string.alternative_source), "native-source") { showSourcePicker() }.apply {
+            visibility = if (currentList[index].streams.size > 1) View.VISIBLE else View.GONE
         }
-        content.addView(rail, frame(-1, -2, Gravity.BOTTOM).apply {
-            bottomMargin = dp(18)
-            leftMargin = dp(32)
-            rightMargin = dp(32)
-        })
         install(content)
         content.isFocusableInTouchMode = true
         content.requestFocus()
         tune(index)
     }
 
-    // Official YouTube content inside the app. OK pauses, Up and Down change programme, Back
-    // returns to the grid.
+    // Official embedded playback. OK reveals temporary controls; Back returns to the grid.
     private fun playYouTube(index: Int) {
         val selected = currentList.getOrNull(index) ?: return
         val youtube = selected.youtube ?: return
@@ -1077,54 +1081,31 @@ class MainActivity : Activity() {
         scheduleUpdates()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val content = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        val controls = LinearLayout(this).apply {
-            visibility = View.GONE
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = CinematicUi.panel(this@MainActivity)
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-        }
-        val pause = button(getString(R.string.series_play_pause), 18).apply {
-            isFocusableInTouchMode = true
-            setOnClickListener { youTubePlayer?.togglePause() }
-        }
-        val next = button(getString(R.string.next_documentary), 18).apply {
-            setOnClickListener { youTubePlayer?.skipDocumentary(continuePlaying = true) }
-        }
-        controls.addView(pause, LinearLayout.LayoutParams(dp(140), dp(48)).apply { marginEnd = dp(8) })
-        controls.addView(next, LinearLayout.LayoutParams(dp(140), dp(48)))
-        documentaryControls = controls
         val player = YouTubePlayer(this, { label ->
             message.visibility = if (label == null) View.GONE else View.VISIBLE
             if (label != null) message.setText(label)
         }, ::openYouTubeApp) {
-            controls.visibility = View.VISIBLE
-            pause.requestFocus()
+            documentaryNext?.visibility = View.VISIBLE
         }
         youTubePlayer = player
         content.addView(player.view, frame(-1, -1))
-        channelName = CinematicUi.playerTitle(this, selected.name).apply {
-            // Leave room for documentary actions on the opposite upper edge.
-            maxWidth = dp((resources.configuration.screenWidthDp - 400).coerceAtLeast(240))
-        }
-        content.addView(channelName, frame(-2, -2, Gravity.TOP or Gravity.START).apply {
-            topMargin = dp(20)
-            marginStart = dp(32)
-        })
         message = text("", 22).apply {
             background = CinematicUi.panel(this@MainActivity)
             setPadding(dp(24), dp(13), dp(24), dp(13))
             visibility = View.GONE
         }
         content.addView(message, frame(-2, -2, Gravity.CENTER))
-        content.addView(controls, frame(-2, -2, Gravity.TOP or Gravity.END).apply {
-            // Keep the original upper placement clear of YouTube captions and bottom branding.
-            topMargin = dp(20)
-            marginEnd = dp(32)
-        })
+        val chrome = PlaybackOverlay(content, selected.name, actionsAtTop = true)
+        playerChrome = chrome
+        channelName = chrome.titleView
+        chrome.action(getString(R.string.series_play_pause), "documentary-pause") { youTubePlayer?.togglePause() }
+        documentaryNext = chrome.action(getString(R.string.next_documentary), "documentary-next") {
+            youTubePlayer?.skipDocumentary(continuePlaying = true)
+        }.apply { visibility = View.GONE }
         install(content)
         content.isFocusableInTouchMode = true
         content.requestFocus()
-        ui.postDelayed(hideChannelName, 4000)
+        chrome.show()
         val documentary = if (category in DOCUMENTARY_GROUPS) {
             youtube.playlist?.let { DocumentaryQueue(this, selected.id, it) }
         } else null
@@ -1157,9 +1138,8 @@ class MainActivity : Activity() {
         val selected = currentList[index]
         rememberPosition(selected)
         channelName.text = selected.name
-        channelName.visibility = View.VISIBLE
-        ui.removeCallbacks(hideChannelName)
-        if (overlay) renderRail()
+        playerChrome?.layer?.findViewWithTag<View>("native-source")?.visibility =
+            if (selected.streams.size > 1) View.VISIBLE else View.GONE
         if (livePlayer == null) {
             livePlayer = LivePlayer(this, playerView, history, ::showPlayerStatus, ::onPlaybackStarted)
         }
@@ -1175,6 +1155,8 @@ class MainActivity : Activity() {
         val choices = player.alternativeSources()
         val captionsAvailable = liveCaptions?.supports(channel) == true
         if ((!captionsAvailable && choices.isEmpty()) || sourceDialog?.isShowing == true) return
+        // The modal owns focus until dismissal; don't leave a visible but unfocused control bar.
+        playerChrome?.hide()
         val list = column().apply { tag = "source-picker"; setPadding(dp(20), dp(8), dp(20), dp(12)) }
         val title = if (captionsAvailable) getString(R.string.live_player_options) else getString(R.string.alternative_source_title, channel.name)
         val dialog = AlertDialog.Builder(this).setCustomTitle(text(title, 22, bold = true).apply {
@@ -1222,14 +1204,13 @@ class MainActivity : Activity() {
     }
 
     private fun showPlayerStatus(label: Int?, retry: Boolean) {
-        showRetry = retry
+        if (retry) playerChrome?.hide()
         message.visibility = if (label == null) View.GONE else View.VISIBLE
         if (label != null) message.setText(label)
         failureActions?.visibility = if (retry) View.VISIBLE else View.GONE
         alternativeAction?.visibility = if (livePlayer?.alternativeSources()?.isNotEmpty() == true) View.VISIBLE else View.GONE
         if (retry) failureActions?.getChildAt(0)?.requestFocus()
         else if (screen == Screen.PLAYER) (playerView.parent as? View)?.requestFocus()
-        if (overlay) renderRail()
     }
 
     private fun onPlaybackStarted(channel: Channel) {
@@ -1237,37 +1218,11 @@ class MainActivity : Activity() {
             .putString("watched-channel", channel.id)
             .putString("watched-category", category.key)
             .apply()
-        channelName.visibility = View.VISIBLE
-        ui.removeCallbacks(hideChannelName)
-        ui.postDelayed(hideChannelName, 2400)
-        if (overlay) renderRail()
+        playerChrome?.show()
     }
 
     private fun rememberPosition(channel: Channel) {
         preferences.edit().putString("position-${category.key}", channel.id).apply()
-    }
-
-    private fun renderRail() {
-        rail.removeAllViews()
-        val caption = if (showRetry) R.string.retry else R.string.select_channel
-        rail.addView(text("${currentList[currentIndex].name} · ${getString(caption)}", 14, MUTED), LinearLayout.LayoutParams(-1, -2))
-        val items = LinearLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val visible = visiblePlaybackIndices()
-        val windowSize = minOf(visible.size, 5)
-        val anchor = visible.count { it < currentIndex }
-        val first = (anchor - 2).coerceIn(0, visible.size - windowSize)
-        for (index in visible.subList(first, first + windowSize)) {
-            val selected = index == currentIndex
-            val label = text(currentList[index].name, 16, if (selected) INK else MUTED, selected).apply {
-                background = CinematicUi.control(this@MainActivity, highlighted = selected)
-                setPadding(dp(7), dp(2), dp(7), dp(2))
-                maxLines = 2
-            }
-            items.addView(label, LinearLayout.LayoutParams(0, dp(52), 1f).apply {
-                setMargins(dp(4), dp(6), dp(4), 0)
-            })
-        }
-        rail.addView(items, LinearLayout.LayoutParams(-1, -2))
     }
 
     private fun visiblePlaybackIndices(): List<Int> {
@@ -1306,51 +1261,34 @@ class MainActivity : Activity() {
             (isOk || event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             return super.dispatchKeyEvent(event)
         }
-        if (screen == Screen.YOUTUBE) {
-            if (event.action == KeyEvent.ACTION_DOWN) {
-                channelName.visibility = View.VISIBLE
-                ui.removeCallbacks(hideChannelName)
-                ui.postDelayed(hideChannelName, 4000)
-            }
-            if (documentaryControls?.isShown == true) {
-                if (isOk) return super.dispatchKeyEvent(event)
-                if (event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
-                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                        if (event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT) youTubePlayer?.skipDocumentary(continuePlaying = true)
-                        else youTubePlayer?.togglePause()
-                    }
-                    return true
-                }
-            }
-            val offset = when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_UP -> -1
-                KeyEvent.KEYCODE_DPAD_DOWN -> 1
-                else -> if (isOk) 0 else return super.dispatchKeyEvent(event)
-            }
+        if (!watching) return super.dispatchKeyEvent(event)
+        if (event.keyCode in intArrayOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                if (isOk) youTubePlayer?.togglePause() else stepYouTube(offset)
+                if (screen == Screen.YOUTUBE) when (event.keyCode) {
+                    KeyEvent.KEYCODE_MEDIA_NEXT -> youTubePlayer?.skipDocumentary(continuePlaying = true)
+                    KeyEvent.KEYCODE_MEDIA_PLAY -> youTubePlayer?.resumePlayback()
+                    KeyEvent.KEYCODE_MEDIA_PAUSE -> youTubePlayer?.pauseEpisode()
+                    else -> youTubePlayer?.togglePause()
+                } else when (event.keyCode) {
+                    KeyEvent.KEYCODE_MEDIA_NEXT -> stepChannel(1)
+                    KeyEvent.KEYCODE_MEDIA_PLAY -> livePlayer?.setPlaying(true)
+                    KeyEvent.KEYCODE_MEDIA_PAUSE -> livePlayer?.setPlaying(false)
+                    else -> livePlayer?.togglePause()
+                }
             }
             return true
         }
-        if (!watching) return super.dispatchKeyEvent(event)
+        if (playerChrome?.dispatch(event) == true) return true
+        if (playerChrome?.visible == true && event.keyCode !in intArrayOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN))
+            return super.dispatchKeyEvent(event)
         val offset = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> -1
             KeyEvent.KEYCODE_DPAD_DOWN -> 1
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (overlay) 1 else 0
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (overlay) -1 else 0
-            else -> if (isOk) 0 else return super.dispatchKeyEvent(event)
+            else -> return super.dispatchKeyEvent(event)
         }
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            if (isOk) {
-                if (overlay && showRetry) livePlayer?.retry()
-                overlay = !overlay
-                rail.visibility = if (overlay) View.VISIBLE else View.GONE
-                if (overlay) {
-                    renderRail()
-                    channelName.visibility = View.VISIBLE
-                    ui.removeCallbacks(hideChannelName)
-                } else ui.postDelayed(hideChannelName, 2400)
-            } else if (offset != 0) stepChannel(offset)
+            if (screen == Screen.YOUTUBE) stepYouTube(offset) else stepChannel(offset)
         }
         return true
     }
@@ -1378,7 +1316,7 @@ class MainActivity : Activity() {
         showPendingCatalogue()
         monitor.setEnabled(!watching)
         scheduleUpdates()
-        if (screen == Screen.PLAYER && livePlayer == null) tune(currentIndex)
+        if (screen == Screen.PLAYER && livePlayer == null) beginPlayback(currentIndex)
         if (screen == Screen.YOUTUBE && youTubePlayer == null) playYouTube(currentIndex)
         resumeUpdate()
     }
@@ -1403,14 +1341,15 @@ class MainActivity : Activity() {
     }
 
     private fun closePlayer() {
-        ui.removeCallbacks(hideChannelName)
+        playerChrome?.close()
+        playerChrome = null
+        documentaryNext = null
         liveCaptions?.close()
         liveCaptions = null
         livePlayer?.close()
         livePlayer = null
         youTubePlayer?.close()
         youTubePlayer = null
-        documentaryControls = null
         sourceDialog?.dismiss()
         sourceDialog = null
         failureActions = null

@@ -104,6 +104,13 @@ internal class YouTubePlayer(
 
     fun togglePause() = view.evaluateJavascript("toggle()", null)
 
+    fun resumePlayback() = view.evaluateJavascript("if (player && player.playVideo) player.playVideo()", null)
+
+    fun seekBy(seconds: Int) {
+        require(seconds in -60..60)
+        view.evaluateJavascript("if (player && player.seekTo) player.seekTo(Math.max(0, Math.min(player.getDuration(), player.getCurrentTime() + $seconds)), true)", null)
+    }
+
     fun skipDocumentary(continuePlaying: Boolean) {
         if (!usingPlaylist || documentary == null || discovering) return
         if (documentaryVideo != null) {
@@ -150,9 +157,8 @@ internal class YouTubePlayer(
             .put("iv_load_policy", 3).put("playsinline", 1).put("hl", "fa").put("origin", ORIGIN)
         if (subtitles) vars.put("cc_load_policy", 1).put("cc_lang_pref", "fa")
         val videoId = if (selected != null) {
-            vars.put("controls", 1).put("disablekb", 0).put("start", initialSeconds)
+            vars.put("start", initialSeconds)
             if (!suppressEpisodeCaptions) vars.put("cc_load_policy", 1)
-            view.isFocusable = true
             selected.videoId
         } else if (documentaryVideo != null) {
             documentaryVideo.orEmpty()

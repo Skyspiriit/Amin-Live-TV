@@ -58,15 +58,22 @@ class CinematicNavigationTest {
         }
     }
 
-    @Test fun homeHasEqualCardsAndRtlRemoteRestoresTheGridPosition() {
+    @Test fun homeHasIllustratedCollectionsAndRtlRemoteRestoresTheGridPosition() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             idle()
             scenario.onActivity { activity ->
                 val cards = all(activity.window.decorView).filter { it.tag is Category || it.tag == "iranian-series" }
                     .filter { it.isClickable }
                 assertTrue(cards.size >= 8)
-                assertEquals(1, cards.map { it.height }.distinct().size)
-                assertTrue(cards.maxOf { it.width } - cards.minOf { it.width } <= 1)
+                assertTrue("Different collection layouts", cards.map { it.height }.distinct().size >= 2)
+                val live = cards.filter { it.tag in setOf(Category.DOMESTIC, Category.NEWS, Category.SPORTS, Category.FILM) }
+                assertEquals(1, live.map { it.height }.distinct().size)
+                assertTrue(live.maxOf { it.width } - live.minOf { it.width } <= 1)
+                assertTrue(cards.all { all(it).any { child -> child.background is CinemaCardArt } })
+                val homeCard = find(activity.window.decorView, Category.DOMESTIC)!!
+                homeCard.requestFocus()
+                assertEquals("Illustrated card focus is immediate", 1.035f, homeCard.scaleX, .001f)
+                assertEquals(View.LAYER_TYPE_NONE, homeCard.layerType)
                 assertNotNull(find(activity.window.decorView, "resume-series"))
                 assertTrue(find(activity.window.decorView, Category.DOMESTIC)!!.requestFocus())
             }
@@ -140,12 +147,21 @@ class CinematicNavigationTest {
             idle()
             scenario.onActivity { activity ->
                 assertNotNull(find(activity.window.decorView, "series-detail"))
-                val list = all(activity.window.decorView).filterIsInstance<ListView>().single()
-                val title = selected!!
-                val expectedSize = title.episodes.size + if (SeriesProgress(context).resumable(title) == null) 0 else 1
-                assertEquals(expectedSize, list.adapter.count)
+                assertNotNull(find(activity.window.decorView, "series-featured-episode"))
+                assertTrue(all(activity.window.decorView).none { it is ListView })
             }
             shot("series-detail")
+            key(KeyEvent.KEYCODE_DPAD_DOWN)
+            scenario.onActivity { assertEquals("series-all-episodes", it.currentFocus?.tag) }
+            key(KeyEvent.KEYCODE_DPAD_CENTER)
+            scenario.onActivity { activity ->
+                val grid = find(activity.window.decorView, "episode-grid") as GridView
+                assertTrue(grid.numColumns >= 4)
+                assertEquals(selected!!.episodes, (0 until grid.count).map { grid.adapter.getItem(it) })
+            }
+            shot("episode-grid")
+            key(KeyEvent.KEYCODE_BACK)
+            scenario.onActivity { assertEquals("series-all-episodes", it.currentFocus?.tag) }
             key(KeyEvent.KEYCODE_BACK)
             idle()
             scenario.onActivity { activity ->

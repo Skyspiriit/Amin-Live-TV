@@ -1,5 +1,7 @@
 # Amin TV architecture
 
+Current UI/player candidate **3.14.0/code 23** is based on published `main` `1a21800`. `CinemaCardArt` supplies static native home illustrations; `PlaybackOverlay` owns independent transient video chrome with a three-second remote-interaction deadline. `IranianSeriesActivity` now has library → compact detail → recycling episode grid, plus full-viewport playback. Bookmark/catalogue models are unchanged. `LivePlayer` explicitly distinguishes user pause from stream stalls; `PlayerView` uses FIT. See [3.14 design and checks](cinema-player-3.14.md). The debug package remains the existing isolated `.captions.qa` identity, now labelled **Amin TV UI Preview**; the production identity/key is unchanged. Normal signed publication is authorised, family-device access/install is not.
+
 Original-app release checkpoint: **3.13.0/code 22**, incorporating Golden Cinema `28f122f`, P1A `4eca2c9` and the P1C components. Owner-authorised publication on 5 December uses the original package/certificate. Preview identity remains separate; live-caption setup/toggle controls are debug-only until the live-input gates are resolved. No connection to or modification of the family device is authorised.
 
 One Kotlin Android application with native Activity/View screens. JDK 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, SDK 35, minimum Android 26. Runtime dependencies remain Media3 1.8.0 player/HLS/DASH/UI. The new AndroidX dependencies are instrumentation-only.

@@ -1,5 +1,9 @@
 # Amin TV — P1C live Persian news captions
 
+## Active UI/player task — 5 December 2026
+
+The owner requests a structural cinematic home redesign, compact series detail plus a separate chronological episode grid, and true fullscreen aspect-preserving playback with three-second remote overlays. Implement/test on a dedicated branch and publish a normal original-key update (3.14.0/code 23) after checks. This explicit publication request supersedes historical preview-only restrictions below. Never connect to/install on the family box. Keep Amin Player read-only; preserve catalogue revision 13 byte-for-byte, all stores/IDs, subtitle defaults, working failover and the production package/certificate. No new runtime dependency or VPN/backend changes. Update tests for the intentionally changed layouts, exercise real video/remote controls on disposable emulators, document limitations and capture actual rendered screenshots.
+
 ## Current release authorization — 5 December 2026
 
 The owner explicitly requested publishing an update for the original app so the family's installed copy can discover it. Prepare/release 3.13.0 with the original package/key and preserved data; this supersedes the older no-production-publication checkpoint restrictions below. Do not install/access the physical family box. Production keeps the unready live-caption pilot controls hidden; the tested backend/QA preview remain available for development. Do not merge unrelated series/cloud-interface work. Validate the signed APK and update eligibility before publishing. Private key/password stay local, outside source/logs/artifacts; use the existing authorised local signing/publishing setup.
