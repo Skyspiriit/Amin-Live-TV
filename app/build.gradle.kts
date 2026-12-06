@@ -37,7 +37,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".captions.qa"
-            versionNameSuffix = "-ui-preview"
+            versionNameSuffix = "-p3a-preview"
             resValue("string", "app_name", "Amin TV UI Preview")
             manifestPlaceholders["networkPolicy"] = "@xml/network_security_qa"
             providers.gradleProperty("testCatalogUrl").orNull?.let { url ->

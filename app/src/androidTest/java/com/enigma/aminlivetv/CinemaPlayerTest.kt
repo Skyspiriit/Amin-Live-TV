@@ -62,6 +62,10 @@ class CinemaPlayerTest {
                 }
                 shot("fullscreen-4x3")
                 key(KeyEvent.KEYCODE_DPAD_CENTER)
+                scenario.onActivity { assertTrue(it.window.decorView.findViewWithTag<View>("live-channel-list").isShown) }
+                assertTrue("Opening the list must not pause", evidence().playing)
+                shot("live-channel-list")
+                key(KeyEvent.KEYCODE_DPAD_LEFT)
                 scenario.onActivity { assertEquals("native-pause", it.currentFocus?.tag) }
                 assertTrue("Revealing controls must not also pause", evidence().playing)
                 shot("fullscreen-controls")
@@ -79,6 +83,7 @@ class CinemaPlayerTest {
                 key(KeyEvent.KEYCODE_MEDIA_PLAY)
                 waitFor { evidence().let { it.playing && it.positionMs > paused + 700 } }
                 key(KeyEvent.KEYCODE_DPAD_CENTER)
+                key(KeyEvent.KEYCODE_DPAD_LEFT)
                 repeat(3) { key(KeyEvent.KEYCODE_DPAD_LEFT) }
                 scenario.onActivity { assertEquals("native-source", it.currentFocus?.tag) }
                 key(KeyEvent.KEYCODE_DPAD_CENTER)
@@ -86,6 +91,7 @@ class CinemaPlayerTest {
                     .apply { isAccessible = true }.get(it) as android.app.AlertDialog).isShowing) }
                 key(KeyEvent.KEYCODE_BACK)
                 key(KeyEvent.KEYCODE_DPAD_CENTER)
+                key(KeyEvent.KEYCODE_DPAD_LEFT)
                 scenario.onActivity { assertEquals("native-pause", it.currentFocus?.tag) }
                 key(KeyEvent.KEYCODE_BACK)
                 scenario.onActivity { assertNotNull(it.window.decorView.findViewWithTag<View>("cinematic-grid")) }

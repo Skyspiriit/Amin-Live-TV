@@ -206,7 +206,11 @@ CI follow-up: the duplicate 3.14 tag build had one 720p search-clear assertion f
 
 **Done when:** a focused change passes remote-navigation and regression tests on the Android TV emulator and, when relevant, the physical Xiaomi box.
 
-## P3A — UI/UX Pro Max guided design pilot (PLANNED; Amin TV only)
+## P3A — UI/UX Pro Max guided design pilot (IMPLEMENTED; owner/device acceptance pending)
+
+**6 December implementation:** branch `feature/p3a-series-playback`, baseline `9721317`. Balanced series artwork/continuation stage, explicit **همه قسمت‌ها**, six-column recycled chapter cards (four on narrower screens), prominent Persian numbers and saved/watched text. The owner's added playback scope implements natural-end series autoplay with exit/background cancellation, plus a native live-channel OK list over uninterrupted fullscreen video. LEFT or **کنترل پخش** retains access to the existing playback controls; MENU/source failover and subtitles remain intact.
+
+See [design decisions, acceptance checks and verification](docs/p3a-pilot.md) and [actual matched before/after screenshots](docs/p3a/gallery.md). Both variants build, 43 JVM tests per variant and catalogue/audit checks pass; corrected 28-test API 34 regressions and separate fresh-process resume checks passed at 1080p and 720p. Actual Hezartou YouTube playback/resume/restart/natural-end → episode 2 also passed; caption-off configuration is verified, while a cached YouTube track getter cannot prove rendered caption visibility. Final live-row sizing checks and cloud results are recorded in the pilot report. No new runtime dependency or native library; release-format APK size **4,633,753 bytes**, QA development APK **6,023,104 bytes**. Production package/code/signing and catalogue revision 13 are unchanged. Physical Xiaomi/Android 8/ARMv7 performance, audible TV output and family remote acceptance remain pending. **No production release or family-device install; owner visual approval is the next gate.**
 
 **Reference:** `nextlevelbuilder/ui-ux-pro-max-skill`, particularly `.claude/skills/ui-ux-pro-max/SKILL.md`. This is a **design-review and decision-support skill**, not an Android TV UI library. Its searchable style, RTL, UX, interaction and accessibility guidance may inform our decisions; suggestions do not override existing project requirements.
 

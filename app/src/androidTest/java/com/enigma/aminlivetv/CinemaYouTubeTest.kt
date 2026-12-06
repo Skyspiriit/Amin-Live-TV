@@ -37,10 +37,13 @@ class CinemaYouTubeTest {
     }
 
     @Test fun saveRealPlaybackWithTemporaryControlsAndCaptionsOff() {
-        SeriesProgress(context).clear(title, selected)
+        // The featured card correctly prefers the most recent saved episode. Isolate this
+        // emulator-only title so a previous natural-next run cannot select episode 2 here.
+        title.episodes.forEach { SeriesProgress(context).clear(title, it) }
         ActivityScenario.launch(IranianSeriesActivity::class.java).use { scenario ->
             startEpisode(scenario)
-            waitFor { state(scenario).optInt("state") == 1 && state(scenario).optDouble("seconds") > 2 }
+            waitFor { state(scenario).let { it.optString("videoId") == selected.videoId &&
+                it.optInt("state") == 1 && it.optDouble("seconds") > 2 } }
             evaluate(scenario, "player.seekTo(137.25, true); true")
             waitFor { state(scenario).optDouble("seconds") >= 137 }
             SystemClock.sleep(3500)
@@ -104,8 +107,7 @@ class CinemaYouTubeTest {
             assertTrue("Full-length episode", duration > 2000)
             evaluate(scenario, "player.seekTo(player.getDuration() - 2, true); true")
             waitFor { SeriesProgress(context).position(title, selected)?.completed == true }
-            scenario.onActivity { assertEquals("series-next", it.currentFocus?.tag) }
-            key(KeyEvent.KEYCODE_DPAD_CENTER)
+            // Natural completion now advances itself; never press Next and accidentally skip twice.
             waitFor { state(scenario).optString("videoId") == title.episodes[1].videoId && state(scenario).optInt("state") == 1 }
             assertCaptionsOff(scenario)
             key(KeyEvent.KEYCODE_BACK)
@@ -165,6 +167,10 @@ class CinemaYouTubeTest {
         runCatching { JSONObject(evaluate(scenario, "episodeProgress()")) }.getOrDefault(JSONObject())
     private fun assertCaptionsOff(scenario: ActivityScenario<IranianSeriesActivity>) {
         assertEquals("false", evaluate(scenario, "subtitles"))
+        // getOption('captions', 'track') can retain metadata after unload and is not a
+        // documented visibility API. Report it as a diagnostic, never a false visibility claim.
+        instrumentation.sendStatus(2, Bundle().apply { putString("captionDiagnostic", evaluate(scenario,
+            "JSON.stringify({modules: player.getOptions(), track: player.getOption('captions', 'track') || null})")) })
         scenario.onActivity { activity ->
             assertTrue(YouTubePlayer::class.java.getDeclaredField("suppressEpisodeCaptions").apply { isAccessible = true }.getBoolean(player(activity)))
         }

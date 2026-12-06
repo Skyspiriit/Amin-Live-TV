@@ -1,4 +1,16 @@
-# Active UI/player checkpoint — 5 December 2026
+# Active P3A development checkpoint — 6 December 2026
+
+Branch `feature/p3a-series-playback`, latest main baseline `9721317` (rechecked before review preparation). Implemented the internal series-detail/chapter-grid pilot and the owner's two playback additions: natural-end series autoplay and live-channel OK overlay. [Design, checks, evidence and limits](p3a-pilot.md).
+
+Development APK: isolated `com.enigma.aminlivetv.captions.qa`, **3.14.0-p3a-preview/code 23**, Android Debug certificate. Production package/version/signing, catalogue revision 13 and all preference schemas are preserved; the original key was not used. No production release, tag, main merge or family-device access/install is authorized for this checkpoint.
+
+Both build variants, 43 JVM tests/variant, zero lint errors (28 debug/26 release warnings), exact catalogue preservation and seven discovery-tool regressions pass. The first 28-test emulator run caught three visual failures caused by fixed text heights; corrected full **28-test API 34 suites and separate fresh-process resume checks pass at 1080p and 720p**, including all three palettes, larger text and reduced motion. Actual official Hezartou episode 1 playback/seek/pause/Back/resume/restart and natural end → episode 2 passed too; a final live-row readability refinement has targeted checks, with final-tree/cloud verification in the review checkpoint. Caption-off configuration and request suppression are preserved; an unsupported cached track getter is diagnostic only, not a visibility assertion. Licensed fixture results are clearly distinguished from real YouTube results. Original package/signing/user stores remain untouched; final QA APK **6,023,104 bytes**, release-format unsigned build **4,633,753 bytes**.
+
+Next: review the development PR, APK, actual screenshots and cloud checks. Physical Xiaomi/Android 8/ARMv7 responsiveness, actual TV audio and older WebView caption preferences remain untested. Stop for owner visual review before extending this pilot or making a production release.
+
+---
+
+# Historical UI/player checkpoint — 5 December 2026
 
 **PUBLISHED:** [v3.14.0](https://github.com/Skyspiriit/Amin-Live-TV/releases/tag/v3.14.0), original package/code **23**, original certificate, release source **`235725a`**. APK **4,630,657 bytes**, SHA-256 `00bc69504dbb106749e445e24161781fb6466baaec8d3cfd9429e7a799b0afb5`. Separate installable development APK **5,761,546 bytes**. [Structured delivery/limits](releases/v3.14.0-verification.json).
 

@@ -33,7 +33,7 @@ internal class YouTubePlayer(
     private val onStatus: (label: Int?) -> Unit,
     private val openInYouTubeApp: (url: String) -> Boolean,
     private val onDocumentaryMode: () -> Unit = {}
-) {
+) : SeriesEpisodePlayer {
     private val ui = Handler(Looper.getMainLooper())
     private val lookups = Executors.newSingleThreadExecutor()
     private var source: YouTube? = null
@@ -59,7 +59,7 @@ internal class YouTubePlayer(
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    val view = WebView(context).apply {
+    override val view = WebView(context).apply {
         setBackgroundColor(Color.BLACK)
         isFocusable = false
         isFocusableInTouchMode = false
@@ -94,7 +94,7 @@ internal class YouTubePlayer(
         if (usingPlaylist && queue != null) beginDocumentaries() else load()
     }
 
-    fun playEpisode(selected: Episode, seconds: Double, captions: Boolean) {
+    override fun playEpisode(selected: Episode, seconds: Double, captions: Boolean) {
         episode = selected
         initialSeconds = seconds.toInt()
         subtitles = false
@@ -102,11 +102,11 @@ internal class YouTubePlayer(
         load()
     }
 
-    fun togglePause() = view.evaluateJavascript("toggle()", null)
+    override fun togglePause() = view.evaluateJavascript("toggle()", null)
 
-    fun resumePlayback() = view.evaluateJavascript("if (player && player.playVideo) player.playVideo()", null)
+    override fun resumePlayback() = view.evaluateJavascript("if (player && player.playVideo) player.playVideo()", null)
 
-    fun seekBy(seconds: Int) {
+    override fun seekBy(seconds: Int) {
         require(seconds in -60..60)
         view.evaluateJavascript("if (player && player.seekTo) player.seekTo(Math.max(0, Math.min(player.getDuration(), player.getCurrentTime() + $seconds)), true)", null)
     }
@@ -124,9 +124,9 @@ internal class YouTubePlayer(
         }
     }
 
-    fun pauseEpisode() = view.evaluateJavascript("if (player && player.pauseVideo) player.pauseVideo()", null)
+    override fun pauseEpisode() = view.evaluateJavascript("if (player && player.pauseVideo) player.pauseVideo()", null)
 
-    fun sampleEpisode(callback: (EpisodePlayback?) -> Unit) {
+    override fun sampleEpisode(callback: (EpisodePlayback?) -> Unit) {
         view.evaluateJavascript("episodeProgress()") { value ->
             val sample = runCatching {
                 val json = JSONObject(value)
@@ -137,7 +137,10 @@ internal class YouTubePlayer(
         }
     }
 
-    fun close() {
+    override fun hostResume() = view.onResume()
+    override fun hostPause() = view.onPause()
+
+    override fun close() {
         ++pageId
         ui.removeCallbacksAndMessages(null)
         lookups.shutdownNow()

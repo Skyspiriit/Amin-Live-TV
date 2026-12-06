@@ -25,7 +25,7 @@ import android.widget.FrameLayout
 import android.widget.GridView
 import java.util.concurrent.Executors
 
-class IranianSeriesActivity : Activity() {
+open class IranianSeriesActivity : Activity() {
     private lateinit var catalogue: Catalogue
     private lateinit var progress: SeriesProgress
     private val ui = Handler(Looper.getMainLooper())
@@ -33,7 +33,9 @@ class IranianSeriesActivity : Activity() {
     private val thumbnails = Logos()
     private var series: IranianSeries? = null
     private var episode: Episode? = null
-    private var player: YouTubePlayer? = null
+    private var player: SeriesEpisodePlayer? = null
+    private var playbackGeneration = 0
+    private var autoplay: Runnable? = null
     private var lastSample: EpisodePlayback? = null
     private var lastSaved: EpisodePlayback? = null
     private var savedAt = 0L
@@ -193,50 +195,60 @@ class IranianSeriesActivity : Activity() {
         episodeGrid = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val content = column(dp(32)).apply { tag = "series-detail" }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            background = outline(AppTheme.current.surface)
-            clipToOutline = true
-            thumbnails.load(title.thumbnail, this)
-        }, LinearLayout.LayoutParams(dp(160), dp(100)).apply { marginEnd = dp(22) })
-        header.addView(column(0).apply {
-            setBackgroundColor(Color.TRANSPARENT)
-            addView(label(title.title, 30).apply { gravity = Gravity.START; maxLines = 2 })
-            addView(label(getString(R.string.series_episode_count, persianNumber(title.episodes.size)), 17).apply {
-                gravity = Gravity.START; setTextColor(AppTheme.current.muted)
-            })
-            statusLabel(title)?.let { addView(label(getString(it), 16).apply { gravity = Gravity.START }) }
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        content.addView(header, LinearLayout.LayoutParams(-1, dp(112)))
-        content.addView(label(getString(R.string.series_your_evening), 18).apply {
-            gravity = Gravity.START; setTextColor(AppTheme.current.muted)
-        }, LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(22) })
+        content.addView(label(title.title, 32).apply { gravity = Gravity.START; maxLines = 1 },
+            LinearLayout.LayoutParams(-1, dp(64)))
+        val metadata = getString(R.string.series_episode_count, persianNumber(title.episodes.size)) +
+            (statusLabel(title)?.let { " · ${getString(it)}" } ?: "")
+        content.addView(label(metadata, 18).apply { gravity = Gravity.START; setTextColor(AppTheme.current.muted) },
+            LinearLayout.LayoutParams(-1, dp(36)))
         val target = continuation(title)?.first ?: progress.continuation(title)?.first ?: title.episodes.first()
         val position = progress.position(title, target)
+        val stage = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         val card = LinearLayout(this).apply {
             tag = "series-featured-episode"
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(12), dp(20), dp(12))
+            setPadding(dp(24), dp(16), dp(24), dp(16))
             background = CinematicUi.control(this@IranianSeriesActivity, highlighted = true)
             isFocusable = true; isClickable = true
-            addView(label(episodeLabel(title, target), 25).apply { gravity = Gravity.START })
+            addView(label(getString(if (position != null && !position.completed) R.string.series_continue_watching
+                else R.string.series_your_evening), 18).apply { gravity = Gravity.START; setTextColor(AppTheme.current.accent) },
+                LinearLayout.LayoutParams(-1, dp(36)))
+            addView(label(episodeLabel(title, target), if (title.multipleSeasons) 26 else 32).apply { gravity = Gravity.START; maxLines = 1 },
+                LinearLayout.LayoutParams(-1, 0, 1f))
             val hint = if (position != null && !position.completed) getString(R.string.series_resume_at, positionLabel(position.seconds))
                 else getString(R.string.series_start_watching)
-            addView(label(hint, 17).apply { gravity = Gravity.START; setTextColor(AppTheme.current.muted) })
+            addView(label(hint, 20).apply { gravity = Gravity.START; maxLines = 1; setTextColor(AppTheme.current.muted) },
+                LinearLayout.LayoutParams(-1, dp(40)))
+            contentDescription = "${title.title}، ${episodeLabel(title, target)}، $hint"
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             setOnClickListener { play(title, target) }
-            CinematicUi.focus(this)
+            CinematicUi.focus(this, animate = false)
         }
-        content.addView(card, LinearLayout.LayoutParams(dp(350), dp(104)))
+        stage.addView(card, LinearLayout.LayoutParams(0, -1, 1f))
+        stage.addView(FrameLayout(this).apply {
+            tag = "series-landscape-art"
+            background = CinematicUi.panel(this@IranianSeriesActivity)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            addView(ImageView(this@IranianSeriesActivity).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                thumbnails.load(title.thumbnail, this)
+            }, FrameLayout.LayoutParams(-1, -1))
+        }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(24) })
+        content.addView(stage, LinearLayout.LayoutParams(-1, dp(176)).apply { topMargin = dp(20) })
         val all = label(getString(R.string.series_all_episodes), 20).apply {
             tag = "series-all-episodes"
             background = CinematicUi.control(this@IranianSeriesActivity)
             isFocusable = true; isClickable = true
             setOnClickListener { showEpisodeGrid(title, focusId ?: target.id) }
-            CinematicUi.focus(this)
+            CinematicUi.focus(this, animate = false)
         }
-        content.addView(all, LinearLayout.LayoutParams(dp(260), dp(52)).apply { topMargin = dp(18) })
+        content.addView(all, LinearLayout.LayoutParams(dp(300), dp(52)).apply { topMargin = dp(20) })
+        content.addView(label(getString(R.string.series_remote_hint), 16).apply {
+            gravity = Gravity.START; setTextColor(AppTheme.current.muted)
+        }, LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(12) })
         display(content)
         card.requestFocus()
     }
@@ -252,7 +264,8 @@ class IranianSeriesActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, dp(50)))
         val grid = GridView(this).apply {
             tag = "episode-grid"
-            numColumns = GridView.AUTO_FIT; columnWidth = dp(140)
+            numColumns = if (resources.configuration.screenWidthDp >= 800) 6 else 4
+            columnWidth = dp(128)
             stretchMode = GridView.STRETCH_COLUMN_WIDTH
             horizontalSpacing = dp(12); verticalSpacing = dp(12)
             setPadding(dp(8), dp(8), dp(8), dp(12))
@@ -266,20 +279,7 @@ class IranianSeriesActivity : Activity() {
                 override fun getItemId(position: Int) = position.toLong()
                 override fun getView(position: Int, recycled: View?, parent: ViewGroup): View {
                     val entry = getItem(position)
-                    val saved = progress.position(title, entry)
-                    return (recycled as? TextView ?: label("", 21).apply {
-                        layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(78))
-                        maxLines = 2
-                        background = CinematicUi.control(this@IranianSeriesActivity)
-                    }).apply {
-                        tag = "episode-${entry.id}"
-                        text = episodeLabel(title, entry) + when {
-                            saved?.completed == true -> "\n✓ ${getString(R.string.series_watched)}"
-                            saved != null -> "\n${positionLabel(saved.seconds)}"
-                            else -> ""
-                        }
-                        contentDescription = text
-                    }
+                    return (recycled as? EpisodeCard ?: EpisodeCard()).apply { bind(title, entry) }
                 }
             }
             setOnItemClickListener { _, _, index, _ -> play(title, title.episodes[index]) }
@@ -288,6 +288,39 @@ class IranianSeriesActivity : Activity() {
         display(content)
         grid.requestFocus()
         grid.setSelection(title.episodes.indexOfFirst { it.id == focusId }.coerceAtLeast(0))
+    }
+
+    /** Recycled chapter tickets: no per-episode images or new progress schema. */
+    private inner class EpisodeCard : LinearLayout(this@IranianSeriesActivity) {
+        private val number = label("", 24).apply { includeFontPadding = false; setTextColor(AppTheme.current.accent) }
+        private val name = label("", 17).apply { includeFontPadding = false; maxLines = 1 }
+        private val state = label("", 15).apply { includeFontPadding = false; maxLines = 1; setTextColor(AppTheme.current.muted) }
+        init {
+            orientation = VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            layoutParams = android.widget.AbsListView.LayoutParams(-1, dp(92))
+            background = CinematicUi.control(this@IranianSeriesActivity)
+            addView(LinearLayout(context).apply {
+                gravity = Gravity.CENTER
+                addView(name, LayoutParams(0, -1, 1f))
+                addView(number, LayoutParams(dp(54), -1))
+            }, LayoutParams(-1, dp(48)))
+            addView(state, LayoutParams(-1, dp(28)))
+        }
+        fun bind(title: IranianSeries, entry: Episode) {
+            tag = "episode-${entry.id}"
+            number.text = persianNumber(entry.number).padStart(2, '۰')
+            name.text = if (title.multipleSeasons) getString(R.string.series_season, persianNumber(entry.season))
+                else getString(R.string.series_episode_label)
+            val saved = progress.position(title, entry)
+            state.text = when {
+                saved?.completed == true -> "✓ ${getString(R.string.series_watched)}"
+                saved != null -> getString(R.string.series_resume_at, positionLabel(saved.seconds))
+                else -> getString(R.string.series_not_watched)
+            }
+            contentDescription = "${episodeLabel(title, entry)}، ${state.text}"
+        }
     }
 
     private fun statusLabel(title: IranianSeries): Int? = when (title.availability) {
@@ -344,7 +377,7 @@ class IranianSeriesActivity : Activity() {
                 status.setText(R.string.series_youtube_missing)
             }
         }.apply { visibility = View.GONE }
-        val embed = YouTubePlayer(this, { message ->
+        val embed = createEpisodePlayer { message ->
             status.visibility = if (message == null) View.GONE else View.VISIBLE
             if (message != null) status.setText(message)
             val blocked = message == R.string.series_embed_blocked
@@ -354,7 +387,7 @@ class IranianSeriesActivity : Activity() {
             captionsButton.visibility = if (unavailable) View.GONE else View.VISIBLE
             restartButton.visibility = if (blocked) View.GONE else View.VISIBLE
             if (unavailable) overlay.show(if (blocked) outside else episodesButton, keepVisible = true)
-        }, ::openYouTube)
+        }
         player = embed
         content.addView(embed.view, FrameLayout.LayoutParams(-1, -1))
         content.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
@@ -368,6 +401,10 @@ class IranianSeriesActivity : Activity() {
         if (BuildConfig.DEBUG) Log.i("AminSeries", "Open ${title.id}/${selected.id} at $resumeSeconds")
         ui.post(sampleTick)
     }
+
+    // Debug fixtures override only this seam; production always uses the official IFrame player.
+    internal open fun createEpisodePlayer(onStatus: (Int?) -> Unit): SeriesEpisodePlayer =
+        YouTubePlayer(this, onStatus, ::openYouTube)
 
     private fun recordSample(value: EpisodePlayback, leaving: Boolean = false) {
         val selected = episode ?: return
@@ -384,11 +421,22 @@ class IranianSeriesActivity : Activity() {
         if (ended || value.state != lastSaved?.state || SystemClock.elapsedRealtime() - savedAt >= SAVE_INTERVAL) {
             saveProgress(ended)
         }
-        if (ended) {
+        if (ended && !finished) {
             finished = true
-            if (series?.after(selected) != null) {
-                nextButton.visibility = View.VISIBLE
-                chrome?.show(nextButton, keepVisible = true)
+            val title = series ?: return
+            val next = title.after(selected)
+            if (next != null && active && !leavingEpisode && !leaving) {
+                val generation = playbackGeneration
+                val current = player
+                val advance = Runnable {
+                    autoplay = null
+                    if (generation == playbackGeneration && player === current && active &&
+                        !leavingEpisode && episode == selected && !isFinishing && !isDestroyed) play(title, next)
+                }
+                autoplay = advance
+                ui.post(advance)
+            } else if (next == null && active && !leavingEpisode) {
+                chrome?.show(window.decorView.findViewWithTag("series-player-episodes"), keepVisible = true)
             }
         }
     }
@@ -404,6 +452,7 @@ class IranianSeriesActivity : Activity() {
     }
 
     private fun closePlayer() {
+        cancelAutoplay()
         chrome?.close()
         chrome = null
         ui.removeCallbacks(sampleTick)
@@ -423,6 +472,7 @@ class IranianSeriesActivity : Activity() {
     }
 
     private fun leaveEpisode(after: () -> Unit) {
+        cancelAutoplay()
         val current = player ?: return
         if (leavingEpisode) return
         leavingEpisode = true
@@ -444,6 +494,12 @@ class IranianSeriesActivity : Activity() {
                 finish.run()
             }
         }
+    }
+
+    private fun cancelAutoplay() {
+        playbackGeneration++
+        autoplay?.let(ui::removeCallbacks)
+        autoplay = null
     }
 
     private fun openYouTube(url: String): Boolean {
@@ -475,6 +531,10 @@ class IranianSeriesActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (player != null) {
+            if (event.keyCode == KeyEvent.KEYCODE_MEDIA_STOP) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) returnToEpisodes()
+                return true
+            }
             if (chrome?.dispatch(event) == true) return true
             val seek = when (event.keyCode) {
                 KeyEvent.KEYCODE_MEDIA_REWIND -> -10
@@ -512,17 +572,18 @@ class IranianSeriesActivity : Activity() {
     override fun onResume() {
         super.onResume()
         active = true
-        player?.view?.onResume()
+        player?.hostResume()
         ui.post(sampleTick)
     }
 
     override fun onPause() {
         chrome?.hide()
         active = false
+        cancelAutoplay()
         ui.removeCallbacks(sampleTick)
         saveProgress()
         player?.pauseEpisode()
-        player?.view?.onPause()
+        player?.hostPause()
         super.onPause()
     }
 

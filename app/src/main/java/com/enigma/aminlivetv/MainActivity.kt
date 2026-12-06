@@ -79,6 +79,10 @@ class MainActivity : Activity() {
     private var liveCaptions: LiveCaptionUi? = null
     private var youTubePlayer: YouTubePlayer? = null
     private var playerChrome: PlaybackOverlay? = null
+    private var liveChannelList: LiveChannelList? = null
+    private var explicitPlaybackControls = false
+    private var listOpeningKey: Int? = null
+    private var documentaryMode = false
     private var documentaryNext: View? = null
     private var failureActions: LinearLayout? = null
     private var alternativeAction: View? = null
@@ -1063,6 +1067,7 @@ class MainActivity : Activity() {
         chrome.action(getString(R.string.alternative_source), "native-source") { showSourcePicker() }.apply {
             visibility = if (currentList[index].streams.size > 1) View.VISIBLE else View.GONE
         }
+        attachLiveChannelList(content)
         install(content)
         content.isFocusableInTouchMode = true
         content.requestFocus()
@@ -1081,10 +1086,13 @@ class MainActivity : Activity() {
         scheduleUpdates()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val content = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        documentaryMode = false
         val player = YouTubePlayer(this, { label ->
             message.visibility = if (label == null) View.GONE else View.VISIBLE
             if (label != null) message.setText(label)
         }, ::openYouTubeApp) {
+            documentaryMode = true
+            if (liveChannelList?.visible == true) liveChannelList?.hide()
             documentaryNext?.visibility = View.VISIBLE
         }
         youTubePlayer = player
@@ -1102,6 +1110,7 @@ class MainActivity : Activity() {
         documentaryNext = chrome.action(getString(R.string.next_documentary), "documentary-next") {
             youTubePlayer?.skipDocumentary(continuePlaying = true)
         }.apply { visibility = View.GONE }
+        attachLiveChannelList(content)
         install(content)
         content.isFocusableInTouchMode = true
         content.requestFocus()
@@ -1204,13 +1213,15 @@ class MainActivity : Activity() {
     }
 
     private fun showPlayerStatus(label: Int?, retry: Boolean) {
-        if (retry) playerChrome?.hide()
+        if (retry && liveChannelList?.visible != true) playerChrome?.hide()
         message.visibility = if (label == null) View.GONE else View.VISIBLE
         if (label != null) message.setText(label)
         failureActions?.visibility = if (retry) View.VISIBLE else View.GONE
         alternativeAction?.visibility = if (livePlayer?.alternativeSources()?.isNotEmpty() == true) View.VISIBLE else View.GONE
-        if (retry) failureActions?.getChildAt(0)?.requestFocus()
-        else if (screen == Screen.PLAYER) (playerView.parent as? View)?.requestFocus()
+        if (liveChannelList?.visible != true) {
+            if (retry) failureActions?.getChildAt(0)?.requestFocus()
+            else if (screen == Screen.PLAYER) (playerView.parent as? View)?.requestFocus()
+        }
     }
 
     private fun onPlaybackStarted(channel: Channel) {
@@ -1218,6 +1229,45 @@ class MainActivity : Activity() {
             .putString("watched-channel", channel.id)
             .putString("watched-category", category.key)
             .apply()
+        if (liveChannelList?.visible != true) playerChrome?.show()
+    }
+
+    private fun attachLiveChannelList(root: FrameLayout) {
+        liveChannelList?.close()
+        explicitPlaybackControls = false
+        liveChannelList = LiveChannelList(root, { channel ->
+            liveChannelList?.hide()
+            val index = currentList.indexOfFirst { it.id == channel.id }
+            if (index >= 0 && index != currentIndex && history.isVisible(channel, System.currentTimeMillis())) {
+                when {
+                    channel.youtube != null -> playYouTube(index)
+                    channel.officialLiveUrl != null -> openOfficialLive(channel)
+                    screen == Screen.PLAYER -> tune(index)
+                    else -> { closePlayer(); beginPlayback(index) }
+                }
+            }
+        }, ::showPlaybackControls)
+    }
+
+    private fun isLivePlayback(): Boolean = currentList.getOrNull(currentIndex)?.let {
+        !it.isProgramme && (screen == Screen.PLAYER ||
+            (screen == Screen.YOUTUBE && it.youtube?.channel != null && !documentaryMode))
+    } == true
+
+    private fun showChannelList() {
+        val channels = visiblePlaybackIndices().map(currentList::get).filter {
+            it.listedInApp && !it.isProgramme &&
+                (it.streams.isNotEmpty() || it.youtube?.channel != null || it.officialLiveUrl != null)
+        }
+        if (channels.isEmpty()) return
+        explicitPlaybackControls = false
+        playerChrome?.hide()
+        liveChannelList?.show(channels, currentList[currentIndex].id)
+    }
+
+    private fun showPlaybackControls() {
+        liveChannelList?.hide()
+        explicitPlaybackControls = true
         playerChrome?.show()
     }
 
@@ -1243,6 +1293,24 @@ class MainActivity : Activity() {
             return true
         }
         val isOk = event.keyCode in setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+        if (event.keyCode == listOpeningKey) {
+            if (event.action == KeyEvent.ACTION_UP) listOpeningKey = null
+            return true
+        }
+        if (watching && liveChannelList?.visible == true) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_UP) liveChannelList?.hide()
+                return true
+            }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (event.action == KeyEvent.ACTION_UP) showPlaybackControls()
+                return true
+            }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true
+            // Let the native list own UP/DOWN/OK; browsing cannot tune the underlying channel.
+            if (event.keyCode != KeyEvent.KEYCODE_MENU) return super.dispatchKeyEvent(event)
+            liveChannelList?.hide()
+        }
         if (event.keyCode == KeyEvent.KEYCODE_SEARCH && !watching) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) openSearch()
             return true
@@ -1262,6 +1330,20 @@ class MainActivity : Activity() {
             return super.dispatchKeyEvent(event)
         }
         if (!watching) return super.dispatchKeyEvent(event)
+        if (isLivePlayback()) {
+            if (playerChrome?.visible != true) explicitPlaybackControls = false
+            if (isOk && !explicitPlaybackControls) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    listOpeningKey = event.keyCode
+                    showChannelList()
+                }
+                return true
+            }
+            if (!explicitPlaybackControls && event.keyCode in intArrayOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                if (event.action == KeyEvent.ACTION_UP) showPlaybackControls()
+                return true
+            }
+        }
         if (event.keyCode in intArrayOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY,
                 KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
@@ -1296,6 +1378,7 @@ class MainActivity : Activity() {
     @Deprecated("Used for the Android TV Back key on API 26 and later")
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        if (liveChannelList?.visible == true) { liveChannelList?.hide(); return }
         when (screen) {
             Screen.PLAYER, Screen.YOUTUBE -> {
                 youTubePlayer?.skipDocumentary(continuePlaying = false)
@@ -1341,6 +1424,11 @@ class MainActivity : Activity() {
     }
 
     private fun closePlayer() {
+        liveChannelList?.close()
+        liveChannelList = null
+        listOpeningKey = null
+        explicitPlaybackControls = false
+        documentaryMode = false
         playerChrome?.close()
         playerChrome = null
         documentaryNext = null
