@@ -68,7 +68,7 @@ jobs:
         run: node scripts/verify-preview.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: Amin-TV-Captions-Preview-${{ github.sha }}
+          name: Amin-TV-P3A-Preview-${{ github.sha }}
           path: app/build/outputs/preview/
           if-no-files-found: error
           retention-days: 30

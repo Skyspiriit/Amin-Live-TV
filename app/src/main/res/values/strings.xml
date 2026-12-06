@@ -120,4 +120,14 @@
     <string name="next_channel">شبکهٔ بعدی</string>
     <string name="home_collection_count">%1$s انتخاب</string>
     <string name="home_iranian_archive">قصه‌های ماندگار ایران</string>
+    <string name="series_continue_watching">ادامهٔ تماشا</string>
+    <string name="series_remote_hint">تأیید (OK): پخش قسمت · پایین: همه قسمت‌ها · بازگشت: سریال‌ها</string>
+    <string name="series_episode_label">قسمت</string>
+    <string name="series_season">فصل %1$s</string>
+    <string name="series_not_watched">دیده‌نشده</string>
+    <string name="live_channel_list">شبکه‌ها</string>
+    <string name="live_channel_hint">بالا / پایین: انتخاب · OK: پخش · بازگشت: بستن</string>
+    <string name="live_controls">کنترل پخش</string>
+    <string name="live_controls_hint">چپ: کنترل پخش · OK: شبکه‌ها</string>
+    <string name="live_now_playing">در حال پخش</string>
 </resources>
