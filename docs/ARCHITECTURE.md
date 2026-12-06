@@ -1,6 +1,6 @@
 # Amin TV architecture
 
-**Current work:** [P3A development checkpoint below](#p3a-development-checkpoint--6-december-2026). Development preview only; the previous production-release authorization does **not** authorize releasing or installing this pilot.
+**Current work:** owner-approved promotion of P3A to original **3.15.0/code 24**, preserving package/signing/data formats. Publication is authorized; **installing/updating the family box is forbidden**. Only its installed 3.14 baseline can be physically tested. See [current development status](DEVELOPMENT_STATUS.md); the [P3A development checkpoint below](#p3a-development-checkpoint--6-december-2026) records the historical preview-only gate.
 
 Published original-app baseline is now **3.14.0/code 23**, release source `235725a`, runtime `5d77043` merged through PR #9. [Public binary / actual updater evidence](releases/v3.14.0-verification.json). Catalogue/store formats and package/certificate are unchanged. The old original 3.13 app detected/installed the public release on an emulator with synthetic data retained. Physical family-device access/install remains forbidden; real YouTube acceptance remains blocked in this emulator environment and is not reported as passed.
 

@@ -1,4 +1,16 @@
-# Active P3A development checkpoint — 6 December 2026
+# Original-app 3.15.0 release checkpoint — 6 December 2026
+
+The owner approved testing and normal GitHub publication, but explicitly **forbids installing/updating the family box** so he can check the updater himself. Candidate **3.15.0/code 24** promotes the tested P3A changes through PR #10. Use the existing original package/certificate; no catalogue, store schema, VPN, Amin Player or backend changes.
+
+**Physical baseline tested, not the new version:** the reachable Xiaomi **MiTV-AFKR0, Android 11, armeabi-v7a** has original **3.14.0/code 23**. Read-only APK comparison matches the published 3.14 binary and the production certificate. Its official France 24 YouTube feed and native Maah TV playback worked; ADB D-pad navigation, transient controls, pause/resume input and Back were exercised. New 3.15 screens/autoplay/list are **not physically tested**, because installing any copy is forbidden. No audible-TV or physical remote-handset claim. Family screenshots/history stay private and are not uploaded to GitHub. Installed version and install timestamps remain unchanged.
+
+**Release candidate checked:** original-key APK **4,641,945 bytes**, SHA-256 `524a142e6403105057b7cb2f6d0414d076bd141c55af0da03ebe967ec2e6e85a`, certificate `ce108d…b3d`, non-debuggable, minimum Android 26, no native libraries. Both variants build with 43 JVM tests each and no lint errors. A guarded disposable-emulator **original-signed 3.14/code 23 → 3.15/code 24** upgrade passed, retaining the exact **91.25-second** synthetic bookmark, viewing/history, documentary history, theme and intro/update preferences. The P3A code tree previously passed [all cloud checks](https://github.com/Skyspiriit/Amin-Live-TV/actions/runs/47659431348), 28 TV regressions plus separate process checks at both resolutions, and actual Hezartou save/resume/restart/natural-end → next episode.
+
+Publish only the verified original asset `Amin-Live-TV-v3.15.0.apk` as a normal release after release checks. Test the family's existing updater notification without pressing its installation action; retain 3.14.0/code 23 on that box. Publication and final cloud/updater evidence belong to the release handoff. Historical preview-only restrictions below apply to the earlier checkpoint, not this new owner authorization.
+
+---
+
+# Historical P3A development checkpoint — 6 December 2026
 
 Branch `feature/p3a-series-playback`, latest main baseline `9721317` (rechecked before review preparation). Implemented the internal series-detail/chapter-grid pilot and the owner's two playback additions: natural-end series autoplay and live-channel OK overlay. [Design, checks, evidence and limits](p3a-pilot.md).
 

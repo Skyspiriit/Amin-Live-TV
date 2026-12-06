@@ -1,5 +1,9 @@
 # Amin TV — P1C live Persian news captions
 
+## Active original-app release authorization — 6 December 2026
+
+The owner approved testing and publishing the P3A pilot as the next original-app release: **3.15.0/code 24**. He explicitly allows operating the existing Xiaomi installation, but **do not install or update anything on the family device**; leave its original 3.14.0 installed for his updater check. This overrides earlier no-access/no-release checkpoint restrictions below. Verify new code on emulators/cloud; distinguish those results from baseline installed-app tests on the physical box. Preserve the original package/certificate, catalogue revision 13 and all data formats. Use the existing private local key without exposing it. Publish the exact asset `Amin-Live-TV-v3.15.0.apk` as a normal GitHub release after checks. No VPN, Amin Player, backend/provider or unrelated work.
+
 ## Active UI/player task — 5 December 2026
 
 The owner requests a structural cinematic home redesign, compact series detail plus a separate chronological episode grid, and true fullscreen aspect-preserving playback with three-second remote overlays. Implement/test on a dedicated branch and publish a normal original-key update (3.14.0/code 23) after checks. This explicit publication request supersedes historical preview-only restrictions below. Never connect to/install on the family box. Keep Amin Player read-only; preserve catalogue revision 13 byte-for-byte, all stores/IDs, subtitle defaults, working failover and the production package/certificate. No new runtime dependency or VPN/backend changes. Update tests for the intentionally changed layouts, exercise real video/remote controls on disposable emulators, document limitations and capture actual rendered screenshots.

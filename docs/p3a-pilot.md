@@ -1,6 +1,6 @@
 # P3A series interface and remote playback pilot
 
-Baseline: main `9721317` (3.14.0 runtime). Development only; no release, catalogue revision or family-device installation is authorized.
+Baseline: main `9721317` (3.14.0 runtime). This report records the original development-only pilot. **Subsequent owner approval** promotes it to normal 3.15.0/code 24 publication; see [current release checkpoint](DEVELOPMENT_STATUS.md). Family-device installation/update and catalogue revisions remain forbidden. Its installed 3.14 baseline may be operated for testing; new-version physical acceptance remains pending.
 
 ## Before implementation: three visible improvements and acceptance checks
 

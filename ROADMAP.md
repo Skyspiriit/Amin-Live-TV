@@ -206,7 +206,9 @@ CI follow-up: the duplicate 3.14 tag build had one 720p search-clear assertion f
 
 **Done when:** a focused change passes remote-navigation and regression tests on the Android TV emulator and, when relevant, the physical Xiaomi box.
 
-## P3A — UI/UX Pro Max guided design pilot (IMPLEMENTED; owner/device acceptance pending)
+## P3A — UI/UX Pro Max guided design pilot (IMPLEMENTED; original 3.15 release approved)
+
+**Release authorization — 6 December:** owner approved normal publication as **3.15.0/code 24** and testing the existing physical app, but **no installation/update on the family box**. Baseline physical Xiaomi is Android 11/ARMv7 running 3.14/code 23; official France 24 YouTube and native Maah TV playback, D-pad/control/Back input were checked. This does not constitute new-feature testing on that hardware. Original-key 3.14→3.15 upgrade/data preservation passed on the disposable emulator (91.25-second bookmark and history/preferences retained). Signed candidate is **4,641,945 bytes**; original certificate and revision-13 catalogue match. Publish a correctly named normal release for the installed updater, then check notification without accepting installation. See [current release checkpoint](docs/DEVELOPMENT_STATUS.md) and [release notes](docs/releases/v3.15.0.md). The preview's former no-release gate below is historical; physical new-version/performance/audible-output acceptance remains pending until the owner updates.
 
 **6 December implementation:** branch `feature/p3a-series-playback`, baseline `9721317`. Balanced series artwork/continuation stage, explicit **همه قسمت‌ها**, six-column recycled chapter cards (four on narrower screens), prominent Persian numbers and saved/watched text. The owner's added playback scope implements natural-end series autoplay with exit/background cancellation, plus a native live-channel OK list over uninterrupted fullscreen video. LEFT or **کنترل پخش** retains access to the existing playback controls; MENU/source failover and subtitles remain intact.
 
