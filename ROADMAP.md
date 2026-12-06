@@ -1,6 +1,6 @@
 # Amin Live TV — Development Roadmap
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 Repository: `Skyspiriit/Amin-Live-TV`  
 Published original-app baseline: **3.14.0/code 23**; remote catalogue **revision 13**, unchanged. Owner-authorised publication completed on 5 December from source `235725a`, using the original package/certificate. The old original **3.13.0** detected, downloaded and installed the real public update on a disposable emulator; saved-data verification passed afterwards. See [release notes](docs/releases/v3.14.0.md) / [delivery evidence](docs/releases/v3.14.0-verification.json). The family device was not accessed or updated. Physical QA and real YouTube acceptance remain open; live-caption setup stays development-only.
 
@@ -205,6 +205,22 @@ CI follow-up: the duplicate 3.14 tag build had one 720p search-clear assertion f
 - Continue reducing dead tiles and duplicate content while keeping catalogue history stable.
 
 **Done when:** a focused change passes remote-navigation and regression tests on the Android TV emulator and, when relevant, the physical Xiaomi box.
+
+## P3A — UI/UX Pro Max guided design pilot (PLANNED; Amin TV only)
+
+**Reference:** `nextlevelbuilder/ui-ux-pro-max-skill`, particularly `.claude/skills/ui-ux-pro-max/SKILL.md`. This is a **design-review and decision-support skill**, not an Android TV UI library. Its searchable style, RTL, UX, interaction and accessibility guidance may inform our decisions; suggestions do not override existing project requirements.
+
+**Scope — small pilot only:** Select **one existing internal series-detail / episode-selection screen** (or one clearly identified alternative screen if the series screen has no actionable defect). Review the actual 3.14.0 UI and owner feedback, then apply only practical guidance: compact episodes, a useful last-watched/next-episode action, predictable `همه قسمت‌ها`, strong Persian RTL readability, and obvious D-pad focus. Retain the **Golden Cinema / Amin Player-inspired artistic identity**; do not replace it with generic minimalism, boilerplate gradients or long full-width episode boxes.
+
+**Execution rules**
+1. Read the skill's relevant instructions and use **targeted** `ux` / `style --rtl` searches; optionally check `jetpack-compose` stack guidance for transferable principles, but **the app uses native Android Views/Kotlin** — do not migrate to Compose, React, WebView, or install the skill/runtime in the TV APK.
+2. Before implementation, capture the current UI and define **three concrete, visible improvements** and objective pass/fail checks. Prefer fewer, better components, not decoration for its own sake.
+3. Implement a focused change on a development branch. Preserve episode catalogue/order, viewing progress, playback/fullscreen, subtitles, player controls, saved data, automatic failover, themes and existing navigation semantics.
+4. Keep Xiaomi **Android 8 / 32-bit ARMv7** performance as a hard gate. Use only lightweight built-in drawables/vectors; no heavy motion, GPU effects, new UI frameworks or sizeable runtime dependencies. Compare screen readability, D-pad focus/Back, startup/responsiveness where relevant, memory and APK size against the current baseline.
+5. Produce actual **before/after emulator screenshots** of the same view and a short comparison explaining which skill suggestions were accepted/rejected. Run applicable tests; clearly label physical Xiaomi tests as **NOT TESTED** until authorised. Do not publish, install or change the production catalogue.
+6. Only after owner visual review of this **single Amin TV experiment** should the skill be considered for other screens or other projects (including Amin Player and Morphent).
+
+**Acceptance:** an unmistakably better, compact and usable real screen without regression or meaningful low-end resource cost; evidence includes before/after screenshots, D-pad/playback tests, and a concise measured report. **A design document or minor border recolour alone is not completion.**
 
 ## Deferred / out of scope
 
