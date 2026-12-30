@@ -1,5 +1,5 @@
 {
-  "requiredBaseSha256": "68e406bab6ee9baf431157a69426e86eba7b5eeec10510d732f589ba857d62e6",
+  "requiredBaseSha256": "48d6b037bc758f14e067587db7fc89fdf47749bbcacae79f5a3d0c953385d100",
   "publicationApproved": false,
   "applied": false,
   "revisionBumpRequiredOnPublication": true,
@@ -7,7 +7,7 @@
     {
       "op": "test",
       "path": "/revision",
-      "value": 13
+      "value": 14
     },
     {
       "op": "test",

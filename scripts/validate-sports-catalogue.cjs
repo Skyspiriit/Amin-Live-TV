@@ -36,6 +36,19 @@ for (const [collection, oldEntries] of Object.entries(baseline.collections)) {
       retained++;
       continue;
     }
+    // Revision 14 (owner-approved 2026-12-30): Persiana Sports 1-4 enabled from Persiana Sports' own
+    // host after in-app playback from Portugal. Pinned exactly; no other entry may change.
+    const revision14 = {
+      'persiana-sport': '6cfccb4b0b6e44688917b2432aae6114c18f40fca4e48100010d352acbe825ce',
+      'persiana-sports-2': 'f31d38e5e877dfb383d68259b1fecfdf13c75083ac9c6dda243372826df59975',
+      'persiana-sports-3': 'a035f6e8ae2e4f0b3eede073a8f3e80f445e76282a1279b316e8b529c764c32b',
+      'persiana-women-sports': 'dcc02d117682966f5fcc9a1c63bfb68129fad129ee8c1db11b90ae83101b8954'
+    };
+    if (revision14[entry.id] && catalogue.revision >= 14) {
+      assert.equal(hash(comparable), revision14[entry.id], `Preserve the exact approved revision-14 ${entry.id} source`);
+      retained++;
+      continue;
+    }
     assert.equal(hash(comparable), old.sha256, `Preserve ${old.id} source, metadata and stable ID`);
     retained++;
   }

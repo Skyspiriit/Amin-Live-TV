@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 13,
+  "revision": 14,
   "channels": [
     {
       "id": "tv1",
@@ -2108,13 +2108,22 @@
         "sports"
       ],
       "logo": "https://salintv.com/wp-content/uploads/2024/01/persiana-sport.png",
-      "streams": [],
+      "streams": [
+        {
+          "url": "https://live.persianasports.net/hls/psports1.m3u8",
+          "type": "hls",
+          "priority": 1,
+          "attribution": "https://persianasports.com/",
+          "lastVerified": "2026-12-30"
+        }
+      ],
       "sourceAttribution": [
+        "https://persianasports.com/",
         "https://persianagroup.tv/live.html",
         "https://salintv.com/video/persiana-sport/"
       ],
-      "status": "unavailable",
-      "lastVerified": "2026-11-17",
+      "status": "verified",
+      "lastVerified": "2026-12-30",
       "origin": "satellite"
     },
     {
@@ -2125,12 +2134,21 @@
         "sports"
       ],
       "logo": null,
-      "streams": [],
+      "streams": [
+        {
+          "url": "https://live.persianasports.net/hls/psports2.m3u8",
+          "type": "hls",
+          "priority": 1,
+          "attribution": "https://persianasports.com/",
+          "lastVerified": "2026-12-30"
+        }
+      ],
       "sourceAttribution": [
+        "https://persianasports.com/",
         "https://persianagroup.tv/live.html"
       ],
-      "status": "unavailable",
-      "lastVerified": "2026-11-17",
+      "status": "verified",
+      "lastVerified": "2026-12-30",
       "origin": "satellite"
     },
     {
@@ -2141,12 +2159,21 @@
         "sports"
       ],
       "logo": null,
-      "streams": [],
+      "streams": [
+        {
+          "url": "https://live.persianasports.net/hls/psports3.m3u8",
+          "type": "hls",
+          "priority": 1,
+          "attribution": "https://persianasports.com/",
+          "lastVerified": "2026-12-30"
+        }
+      ],
       "sourceAttribution": [
+        "https://persianasports.com/",
         "https://persianagroup.tv/live.html"
       ],
-      "status": "unavailable",
-      "lastVerified": "2026-11-17",
+      "status": "verified",
+      "lastVerified": "2026-12-30",
       "origin": "satellite"
     },
     {
@@ -2157,12 +2184,21 @@
         "sports"
       ],
       "logo": null,
-      "streams": [],
+      "streams": [
+        {
+          "url": "https://live.persianasports.net/hls/psports4.m3u8",
+          "type": "hls",
+          "priority": 1,
+          "attribution": "https://persianasports.com/",
+          "lastVerified": "2026-12-30"
+        }
+      ],
       "sourceAttribution": [
+        "https://persianasports.com/",
         "https://persianagroup.tv/live.html"
       ],
-      "status": "unavailable",
-      "lastVerified": "2026-11-17",
+      "status": "verified",
+      "lastVerified": "2026-12-30",
       "origin": "satellite"
     },
     {
